@@ -1,0 +1,29 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  jpa:
+    open-in-view: false
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      minimumIdle: ${DATABASE_MINIMUM_IDLE:1}
+      maximumPoolSize: ${DATABASE_MAXIMUM_POOL_SIZE:5}
+  flyway:
+    enabled: false
+    locations: classpath:db/migration/
+
+logging:
+  level:
+    org.zalando.logbook: TRACE
+    es.tatai.accounting: DEBUG
+
+logbook:
+  obfuscate:
+    headers:
+      - dummy
+  predicate:
+    exclude:
+      - path: /ping
