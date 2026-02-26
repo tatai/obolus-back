@@ -12,7 +12,7 @@ spring:
       minimumIdle: ${DATABASE_MINIMUM_IDLE:1}
       maximumPoolSize: ${DATABASE_MAXIMUM_POOL_SIZE:5}
   flyway:
-    enabled: false
+    enabled: true
     locations: classpath:db/migration/
 
 logging:

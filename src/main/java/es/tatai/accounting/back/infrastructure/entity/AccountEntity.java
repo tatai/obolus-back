@@ -1,0 +1,27 @@
+package es.tatai.accounting.back.infrastructure.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Table(name = "account")
+@Entity
+@Data
+@Accessors(chain = true)
+public class AccountEntity {
+
+	@Id
+	@GeneratedValue(generator = "UUID")
+	@Column(name = "id", nullable = false, updatable = false)
+	private UUID id;
+
+	@Column(name = "name", nullable = false)
+	private String name;
+
+	@Column(name = "created_at", nullable = false)
+	private LocalDateTime createdAt;
+
+}

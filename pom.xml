@@ -19,6 +19,7 @@
 		<hibernate.version>6.6.6.Final</hibernate.version>
 		<postgresql.version>42.7.10</postgresql.version>
 		<flyway.version>11.20.2</flyway.version>
+		<database-query.version>1.0.0</database-query.version>
 		<jakarta-persistence-api.version>3.1.0</jakarta-persistence-api.version>
 		<jakarta-annotation-api.version>2.1.1</jakarta-annotation-api.version>
 		<jakarta-xml.version>3.0.1</jakarta-xml.version>
@@ -150,6 +151,18 @@
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-core</artifactId>
 			<version>${flyway.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+			<version>${flyway.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>es.tatai.tools</groupId>
+			<artifactId>database-query</artifactId>
+			<version>${database-query.version}</version>
 		</dependency>
 
 		<!-- Logging -->

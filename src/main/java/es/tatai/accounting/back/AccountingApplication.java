@@ -5,6 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication(
 	scanBasePackages = {
+		"es.tatai.accounting.back.application.bean",
+		"es.tatai.accounting.back.application.configuration",
 		"es.tatai.accounting.back.application.controller",
 	}
 )

@@ -1,0 +1,56 @@
+package es.tatai.accounting.back.application.controller.account;
+
+import es.tatai.accounting.back.application.validation.AccountIsAvailable;
+import es.tatai.accounting.back.domain.exception.ResourceCreateException;
+import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
+import es.tatai.accounting.back.domain.model.Account;
+import es.tatai.accounting.back.domain.repository.AccountRepository;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RequiredArgsConstructor
+@RestController
+public class AccountController {
+
+	private final AccountRepository accountRepository;
+
+	@GetMapping("/accounts")
+	public ResponseEntity<AccountListResponse> list() {
+		return ResponseEntity.ok(
+			new AccountListResponse(
+				this.accountRepository.findAll()
+					.stream()
+					.map(this::map)
+					.toList()
+			)
+		);
+	}
+
+	@GetMapping("/accounts/{id}")
+	public ResponseEntity<AccountResponse> detail(@PathVariable("id") Account account) {
+		return ResponseEntity.ok(this.map(account));
+	}
+
+	@PostMapping("/accounts")
+	public ResponseEntity<AccountResponse> create(@RequestBody @Valid AccountCreateRequest request) throws ResourceCreateException {
+		return ResponseEntity.ok(this.map(this.accountRepository.create(request.getName())));
+	}
+
+	@PutMapping("/accounts/{id}")
+	public ResponseEntity<AccountResponse> update(
+		@PathVariable("id") @AccountIsAvailable UUID id,
+		@RequestBody @Valid AccountUpdateRequest request
+	) throws ResourceUpdateException, ResourceNotAvailableException {
+		return ResponseEntity.ok(this.map(this.accountRepository.update(id, request.getName())));
+	}
+
+	private AccountResponse map(Account account) {
+		return new AccountResponse(account.id(), account.name());
+	}
+
+}
