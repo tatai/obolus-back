@@ -18,6 +18,7 @@ import java.util.UUID;
 public class AccountController {
 
 	private final AccountRepository accountRepository;
+	private final AccountResponseMapper accountResponseMapper;
 
 	@GetMapping("/accounts")
 	public ResponseEntity<AccountListResponse> list() {
@@ -25,7 +26,7 @@ public class AccountController {
 			new AccountListResponse(
 				this.accountRepository.findAll()
 					.stream()
-					.map(this::map)
+					.map(this.accountResponseMapper::map)
 					.toList()
 			)
 		);
@@ -33,12 +34,12 @@ public class AccountController {
 
 	@GetMapping("/accounts/{id}")
 	public ResponseEntity<AccountResponse> detail(@PathVariable("id") Account account) {
-		return ResponseEntity.ok(this.map(account));
+		return ResponseEntity.ok(this.accountResponseMapper.map(account));
 	}
 
 	@PostMapping("/accounts")
 	public ResponseEntity<AccountResponse> create(@RequestBody @Valid AccountCreateRequest request) throws ResourceCreateException {
-		return ResponseEntity.ok(this.map(this.accountRepository.create(request.getName())));
+		return ResponseEntity.ok(this.accountResponseMapper.map(this.accountRepository.create(request.getName())));
 	}
 
 	@PutMapping("/accounts/{id}")
@@ -46,11 +47,7 @@ public class AccountController {
 		@PathVariable("id") @AccountIsAvailable UUID id,
 		@RequestBody @Valid AccountUpdateRequest request
 	) throws ResourceUpdateException, ResourceNotAvailableException {
-		return ResponseEntity.ok(this.map(this.accountRepository.update(id, request.getName())));
-	}
-
-	private AccountResponse map(Account account) {
-		return new AccountResponse(account.id(), account.name());
+		return ResponseEntity.ok(this.accountResponseMapper.map(this.accountRepository.update(id, request.getName())));
 	}
 
 }

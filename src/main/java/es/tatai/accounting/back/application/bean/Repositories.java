@@ -1,10 +1,14 @@
 package es.tatai.accounting.back.application.bean;
 
 import es.tatai.accounting.back.domain.repository.AccountRepository;
+import es.tatai.accounting.back.domain.repository.ProductRepository;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
+import es.tatai.accounting.back.infrastructure.entity.ProductEntity;
 import es.tatai.accounting.back.infrastructure.repository.AccountMapper;
 import es.tatai.accounting.back.infrastructure.repository.LocalAccountRepository;
 import es.tatai.accounting.back.infrastructure.repository.LocalAccountRepositoryHelper;
+import es.tatai.accounting.back.infrastructure.repository.LocalProductRepository;
+import es.tatai.accounting.back.infrastructure.repository.ProductMapper;
 import es.tatai.tools.database_query.Repository;
 import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Bean;
@@ -36,6 +40,19 @@ public class Repositories {
 		AccountMapper accountMapper
 	) {
 		return new LocalAccountRepositoryHelper(accountEntityRepository, accountMapper);
+	}
+
+	@Bean
+	public ProductRepository productRepository(
+		Repository<ProductEntity> productEntityRepository,
+		ProductMapper productMapper
+	) {
+		return new LocalProductRepository(productEntityRepository, productMapper);
+	}
+
+	@Bean
+	public Repository<ProductEntity> productEntityRepository(EntityManager entityManager) {
+		return new Repository<>(entityManager);
 	}
 
 }

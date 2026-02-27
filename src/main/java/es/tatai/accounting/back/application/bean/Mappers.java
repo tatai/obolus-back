@@ -1,6 +1,8 @@
 package es.tatai.accounting.back.application.bean;
 
+import es.tatai.accounting.back.application.controller.account.AccountResponseMapper;
 import es.tatai.accounting.back.infrastructure.repository.AccountMapper;
+import es.tatai.accounting.back.infrastructure.repository.ProductMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -10,6 +12,16 @@ public class Mappers {
 	@Bean
 	public AccountMapper accountMapper() {
 		return new AccountMapper();
+	}
+
+	@Bean
+	public ProductMapper productMapper(AccountMapper accountMapper) {
+		return new ProductMapper(accountMapper);
+	}
+
+	@Bean
+	public AccountResponseMapper accountResponseMapper() {
+		return new AccountResponseMapper();
 	}
 
 }

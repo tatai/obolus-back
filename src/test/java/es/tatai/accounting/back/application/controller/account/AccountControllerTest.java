@@ -35,20 +35,37 @@ class AccountControllerTest {
 		@Mock
 		private AccountRepository accountRepository;
 
+		@Mock
+		private AccountResponseMapper accountResponseMapper;
+
 		@Test
-		void given_request_then_load_origins() {
+		void given_request_then_load_accounts() {
 			this.controller.list();
 
 			verify(this.accountRepository).findAll();
 		}
 
 		@Test
-		void given_request_when_origins_are_available_then_return_them() {
+		void given_request_when_accounts_are_loaded_then_map_them() {
 			when(this.accountRepository.findAll())
 				.thenReturn(Arrays.asList(
-					new Account(FakeUuid.uuid(8), "::name-1::", FakeClock.dateTime(7)),
-					new Account(FakeUuid.uuid(6), "::name-2::", FakeClock.dateTime(4))
+					new AccountBuilder().build(8),
+					new AccountBuilder().build(6)
 				));
+
+			this.controller.list();
+
+			verify(this.accountResponseMapper).map(new AccountBuilder().build(8));
+			verify(this.accountResponseMapper).map(new AccountBuilder().build(6));
+		}
+
+		@Test
+		void given_request_when_accounts_are_available_then_return_them() {
+			when(this.accountRepository.findAll())
+				.thenReturn(new AccountBuilder().buildList(2));
+			when(this.accountResponseMapper.map(any()))
+				.thenReturn(new AccountResponseBuilder().build(8))
+				.thenReturn(new AccountResponseBuilder().build(6));
 
 			ResponseEntity<AccountListResponse> response = this.controller.list();
 
@@ -56,8 +73,8 @@ class AccountControllerTest {
 			assertEquals(
 				new AccountListResponse(
 					Arrays.asList(
-						new AccountResponse(FakeUuid.uuid(8), "::name-1::"),
-						new AccountResponse(FakeUuid.uuid(6), "::name-2::")
+						new AccountResponseBuilder().build(8),
+						new AccountResponseBuilder().build(6)
 					)
 				),
 				response.getBody()
@@ -71,18 +88,24 @@ class AccountControllerTest {
 		@InjectMocks
 		private AccountController controller;
 
+		@Mock
+		private AccountResponseMapper accountResponseMapper;
+
+		@Test
+		void given_account_then_map_it() {
+			this.controller.detail(new AccountBuilder().build(8));
+
+			verify(this.accountResponseMapper).map(new AccountBuilder().build(8));
+		}
+
 		@Test
 		void given_account_then_return_data() {
-			ResponseEntity<AccountResponse> response = this.controller.detail(
-				new Account(
-					FakeUuid.uuid(8),
-					"::name::",
-					FakeClock.dateTime(1)
-				)
-			);
+			when(this.accountResponseMapper.map(any())).thenReturn(new AccountResponseBuilder().build(5));
+
+			ResponseEntity<AccountResponse> response = this.controller.detail(new AccountBuilder().build(8));
 
 			assertEquals(200, response.getStatusCode().value());
-			assertEquals(new AccountResponse(FakeUuid.uuid(8), "::name::"), response.getBody());
+			assertEquals(new AccountResponseBuilder().build(5), response.getBody());
 		}
 	}
 
@@ -95,6 +118,9 @@ class AccountControllerTest {
 		@Mock
 		private AccountRepository accountRepository;
 
+		@Mock
+		private AccountResponseMapper accountResponseMapper;
+
 		@Test
 		void given_request_then_create_account() throws ResourceCreateException {
 			when(this.accountRepository.create(any())).thenReturn(new AccountBuilder().build(2));
@@ -105,17 +131,23 @@ class AccountControllerTest {
 		}
 
 		@Test
+		void given_request_when_account_is_created_then_map_it() throws ResourceCreateException {
+			when(this.accountRepository.create(any())).thenReturn(new AccountBuilder().build(7));
+
+			this.controller.create(new AccountCreateRequestBuilder().build(6));
+
+			verify(this.accountResponseMapper).map(new AccountBuilder().build(7));
+		}
+
+		@Test
 		void given_request_when_account_is_ready_then_return_it() throws ResourceCreateException {
-			when(this.accountRepository.create(any())).thenReturn(new Account(
-				FakeUuid.uuid(2),
-				"::name::",
-				FakeClock.dateTime(3)
-			));
+			when(this.accountRepository.create(any())).thenReturn(new AccountBuilder().build(2));
+			when(this.accountResponseMapper.map(any())).thenReturn(new AccountResponseBuilder().build(5));
 
 			ResponseEntity<AccountResponse> response = this.controller.create(new AccountCreateRequestBuilder().build(6));
 
 			assertEquals(200, response.getStatusCode().value());
-			assertEquals(new AccountResponse(FakeUuid.uuid(2), "::name::"), response.getBody());
+			assertEquals(new AccountResponseBuilder().build(5), response.getBody());
 		}
 
 		@Test
@@ -138,6 +170,9 @@ class AccountControllerTest {
 		@Mock
 		private AccountRepository accountRepository;
 
+		@Mock
+		private AccountResponseMapper accountResponseMapper;
+
 		@Test
 		void given_request_then_update_account() throws ResourceUpdateException, ResourceNotAvailableException {
 			when(this.accountRepository.update(any(), any())).thenReturn(new AccountBuilder().build(5));
@@ -148,12 +183,18 @@ class AccountControllerTest {
 		}
 
 		@Test
+		void given_request_when_account_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.accountRepository.update(any(), any())).thenReturn(new AccountBuilder().build(7));
+
+			this.controller.update(FakeUuid.uuid(3), new AccountUpdateRequestBuilder().build(3));
+
+			verify(this.accountResponseMapper).map(new AccountBuilder().build(7));
+		}
+
+		@Test
 		void given_request_when_account_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.accountRepository.update(any(), any())).thenReturn(new Account(
-				FakeUuid.uuid(7),
-				"::updated-name::",
-				FakeClock.dateTime(1)
-			));
+			when(this.accountRepository.update(any(), any())).thenReturn(new AccountBuilder().build(7));
+			when(this.accountResponseMapper.map(any())).thenReturn(new AccountResponseBuilder().build(5));
 
 			ResponseEntity<AccountResponse> response = this.controller.update(
 				FakeUuid.uuid(3),
@@ -161,7 +202,7 @@ class AccountControllerTest {
 			);
 
 			assertEquals(200, response.getStatusCode().value());
-			assertEquals(new AccountResponse(FakeUuid.uuid(7), "::updated-name::"), response.getBody());
+			assertEquals(new AccountResponseBuilder().build(5), response.getBody());
 		}
 
 		@Test
