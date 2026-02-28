@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -46,6 +47,32 @@ public class LocalProductRepository implements ProductRepository {
 				tuple.get(1, AccountEntity.class)
 			))
 			.toList();
+	}
+
+	@Override
+	public Optional<Product> find(UUID id) {
+		List<Tuple> results = this.productRepository.execute(
+			(CriteriaBuilder builder, CriteriaQuery<Tuple> query) -> {
+				Root<ProductEntity> product = query.from(ProductEntity.class);
+				Root<AccountEntity> account = query.from(AccountEntity.class);
+
+				query.multiselect(product, account)
+					.where(
+						builder.equal(product.get(ProductEntity_.id), id),
+						builder.equal(product.get(ProductEntity_.accountId), account.get(AccountEntity_.id))
+					);
+			}
+		);
+
+		if (results.isEmpty()) {
+			return Optional.empty();
+		}
+
+		Tuple tuple = results.getFirst();
+		return Optional.of(this.productMapper.map(
+			tuple.get(0, ProductEntity.class),
+			tuple.get(1, AccountEntity.class)
+		));
 	}
 
 	@Override

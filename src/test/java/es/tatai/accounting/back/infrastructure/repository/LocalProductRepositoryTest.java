@@ -110,6 +110,73 @@ class LocalProductRepositoryTest {
 	}
 
 	@Nested
+	class Find {
+
+		private LocalProductRepository repository;
+
+		@Mock
+		private Repository<ProductEntity> productRepository;
+
+		@Mock
+		private ProductMapper productMapper;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalProductRepository(
+				this.productRepository,
+				null,
+				this.productMapper,
+				null
+			);
+		}
+
+		@Test
+		void given_id_then_load_product() {
+			this.repository.find(FakeUuid.uuid(6));
+
+			verify(this.productRepository).execute(any());
+		}
+
+		@Test
+		void given_id_when_product_is_found_then_map_it() {
+			when(this.productRepository.execute(any())).thenReturn(
+				List.of(
+					new TestTuple(
+						Arrays.asList(
+							new ProductEntityBuilder().build(7),
+							new AccountEntityBuilder().build(5)
+						)
+					)
+				)
+			);
+			when(this.productMapper.map(any(), any())).thenReturn(new ProductBuilder().build(3));
+
+			this.repository.find(FakeUuid.uuid(6));
+
+			verify(this.productMapper).map(new ProductEntityBuilder().build(7), new AccountEntityBuilder().build(5));
+		}
+
+		@Test
+		void given_id_when_product_is_found_then_return_it() {
+			when(this.productRepository.execute(any())).thenReturn(List.of(new TupleBuilder().build(1)));
+			when(this.productMapper.map(any(), any())).thenReturn(new ProductBuilder().build(7));
+
+			Optional<Product> product = this.repository.find(FakeUuid.uuid(6));
+
+			assertEquals(Optional.of(new ProductBuilder().build(7)), product);
+		}
+
+		@Test
+		void given_id_when_product_is_not_found_then_return_empty() {
+			when(this.productRepository.execute(any())).thenReturn(List.of());
+
+			Optional<Product> product = this.repository.find(FakeUuid.uuid(6));
+
+			assertEquals(Optional.empty(), product);
+		}
+	}
+
+	@Nested
 	class Create {
 
 		private LocalProductRepository repository;

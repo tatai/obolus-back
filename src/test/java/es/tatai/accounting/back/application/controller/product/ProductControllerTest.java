@@ -1,14 +1,7 @@
 package es.tatai.accounting.back.application.controller.product;
 
-import es.tatai.accounting.back.FakeClock;
 import es.tatai.accounting.back.FakeUuid;
-import es.tatai.accounting.back.application.controller.account.AccountResponse;
-import es.tatai.accounting.back.application.controller.account.AccountResponseBuilder;
-import es.tatai.accounting.back.application.controller.account.AccountResponseMapper;
 import es.tatai.accounting.back.domain.exception.ResourceCreateException;
-import es.tatai.accounting.back.domain.model.Account;
-import es.tatai.accounting.back.domain.model.AccountBuilder;
-import es.tatai.accounting.back.domain.model.Product;
 import es.tatai.accounting.back.domain.model.ProductBuilder;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import org.junit.jupiter.api.Nested;
@@ -40,7 +33,7 @@ class ProductControllerTest {
 		private ProductRepository productRepository;
 
 		@Mock
-		private AccountResponseMapper accountResponseMapper;
+		private ProductResponseMapper productResponseMapper;
 
 		@Test
 		void given_request_then_load_products() {
@@ -50,49 +43,26 @@ class ProductControllerTest {
 		}
 
 		@Test
-		void given_request_when_products_are_loaded_then_map_accounts() {
+		void given_request_when_products_are_loaded_then_map_them() {
 			when(this.productRepository.findAll())
 				.thenReturn(Arrays.asList(
-					new Product(
-						FakeUuid.uuid(8),
-						"::product-name-1::",
-						new AccountBuilder().build(3),
-						FakeClock.dateTime(7)
-					),
-					new Product(
-						FakeUuid.uuid(6),
-						"::product-name-2::",
-						new AccountBuilder().build(4),
-						FakeClock.dateTime(5)
-					)
+					new ProductBuilder().build(8),
+					new ProductBuilder().build(6)
 				));
 
 			this.controller.list();
 
-			verify(this.accountResponseMapper).map(new AccountBuilder().build(3));
-			verify(this.accountResponseMapper).map(new AccountBuilder().build(4));
+			verify(this.productResponseMapper).map(new ProductBuilder().build(8));
+			verify(this.productResponseMapper).map(new ProductBuilder().build(6));
 		}
 
 		@Test
 		void given_request_when_products_are_available_then_return_them() {
 			when(this.productRepository.findAll())
-				.thenReturn(Arrays.asList(
-					new Product(
-						FakeUuid.uuid(8),
-						"::product-name-1::",
-						new Account(FakeUuid.uuid(3), "::account-name-1::", FakeClock.dateTime(1)),
-						FakeClock.dateTime(7)
-					),
-					new Product(
-						FakeUuid.uuid(6),
-						"::product-name-2::",
-						new Account(FakeUuid.uuid(4), "::account-name-2::", FakeClock.dateTime(2)),
-						FakeClock.dateTime(5)
-					)
-				));
-			when(this.accountResponseMapper.map(any()))
-				.thenReturn(new AccountResponse(FakeUuid.uuid(3), "::account-name-1::"))
-				.thenReturn(new AccountResponse(FakeUuid.uuid(4), "::account-name-2::"));
+				.thenReturn(new ProductBuilder().buildList(2));
+			when(this.productResponseMapper.map(any()))
+				.thenReturn(new ProductResponseBuilder().build(8))
+				.thenReturn(new ProductResponseBuilder().build(6));
 
 			ResponseEntity<ProductListResponse> response = this.controller.list();
 
@@ -100,20 +70,39 @@ class ProductControllerTest {
 			assertEquals(
 				new ProductListResponse(
 					Arrays.asList(
-						new ProductResponse(
-							FakeUuid.uuid(8),
-							"::product-name-1::",
-							new AccountResponse(FakeUuid.uuid(3), "::account-name-1::")
-						),
-						new ProductResponse(
-							FakeUuid.uuid(6),
-							"::product-name-2::",
-							new AccountResponse(FakeUuid.uuid(4), "::account-name-2::")
-						)
+						new ProductResponseBuilder().build(8),
+						new ProductResponseBuilder().build(6)
 					)
 				),
 				response.getBody()
 			);
+		}
+	}
+
+	@Nested
+	class Detail {
+
+		@InjectMocks
+		private ProductController controller;
+
+		@Mock
+		private ProductResponseMapper productResponseMapper;
+
+		@Test
+		void given_product_then_map_it() {
+			this.controller.detail(new ProductBuilder().build(8));
+
+			verify(this.productResponseMapper).map(new ProductBuilder().build(8));
+		}
+
+		@Test
+		void given_product_then_return_data() {
+			when(this.productResponseMapper.map(any())).thenReturn(new ProductResponseBuilder().build(5));
+
+			ResponseEntity<ProductResponse> response = this.controller.detail(new ProductBuilder().build(8));
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(new ProductResponseBuilder().build(5), response.getBody());
 		}
 	}
 
@@ -127,7 +116,7 @@ class ProductControllerTest {
 		private ProductRepository productRepository;
 
 		@Mock
-		private AccountResponseMapper accountResponseMapper;
+		private ProductResponseMapper productResponseMapper;
 
 		@Test
 		void given_request_then_create_product() throws ResourceCreateException {
@@ -139,37 +128,23 @@ class ProductControllerTest {
 		}
 
 		@Test
-		void given_request_when_product_is_created_then_map_account() throws ResourceCreateException {
+		void given_request_when_product_is_created_then_map_it() throws ResourceCreateException {
 			when(this.productRepository.create(any(), any())).thenReturn(new ProductBuilder().build(7));
 
 			this.controller.create(new ProductCreateRequestBuilder().build(6));
 
-			verify(this.accountResponseMapper).map(new ProductBuilder().build(7).account());
+			verify(this.productResponseMapper).map(new ProductBuilder().build(7));
 		}
 
 		@Test
 		void given_request_when_product_is_ready_then_return_it() throws ResourceCreateException {
-			when(this.productRepository.create(any(), any())).thenReturn(
-				new Product(
-					FakeUuid.uuid(2),
-					"::product-name::",
-					new Account(FakeUuid.uuid(5), "::account-name::", FakeClock.dateTime(1)),
-					FakeClock.dateTime(3)
-				)
-			);
-			when(this.accountResponseMapper.map(any())).thenReturn(new AccountResponseBuilder().build(5));
+			when(this.productRepository.create(any(), any())).thenReturn(new ProductBuilder().build(2));
+			when(this.productResponseMapper.map(any())).thenReturn(new ProductResponseBuilder().build(5));
 
 			ResponseEntity<ProductResponse> response = this.controller.create(new ProductCreateRequestBuilder().build(6));
 
 			assertEquals(200, response.getStatusCode().value());
-			assertEquals(
-				new ProductResponse(
-					FakeUuid.uuid(2),
-					"::product-name::",
-					new AccountResponseBuilder().build(5)
-				),
-				response.getBody()
-			);
+			assertEquals(new ProductResponseBuilder().build(5), response.getBody());
 		}
 
 		@Test

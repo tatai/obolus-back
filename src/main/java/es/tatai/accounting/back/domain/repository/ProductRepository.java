@@ -4,11 +4,14 @@ import es.tatai.accounting.back.domain.exception.ResourceCreateException;
 import es.tatai.accounting.back.domain.model.Product;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface ProductRepository {
 
 	List<Product> findAll();
+
+	Optional<Product> find(UUID id);
 
 	Product create(String name, UUID accountId) throws ResourceCreateException;
 
