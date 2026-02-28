@@ -45,9 +45,11 @@ public class Repositories {
 	@Bean
 	public ProductRepository productRepository(
 		Repository<ProductEntity> productEntityRepository,
-		ProductMapper productMapper
+		Repository<AccountEntity> accountEntityRepository,
+		ProductMapper productMapper,
+		Clock clock
 	) {
-		return new LocalProductRepository(productEntityRepository, productMapper);
+		return new LocalProductRepository(productEntityRepository, accountEntityRepository, productMapper, clock);
 	}
 
 	@Bean

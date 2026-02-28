@@ -24,6 +24,11 @@ class AccountIsAvailableValidatorTest {
 	private AccountRepository accountRepository;
 
 	@Test
+	void given_null_input_then_return_true() {
+		assertTrue(this.validator.isValid(null, null));
+	}
+
+	@Test
 	void given_input_then_check_if_it_is_valid() {
 		this.validator.isValid(FakeUuid.uuid(2), null);
 

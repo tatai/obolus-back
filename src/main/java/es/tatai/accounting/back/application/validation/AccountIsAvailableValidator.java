@@ -14,6 +14,9 @@ public class AccountIsAvailableValidator implements ConstraintValidator<AccountI
 
 	@Override
 	public boolean isValid(UUID accountId, ConstraintValidatorContext context) {
+		if (accountId == null) {
+			return true;
+		}
 		return this.accountRepository.isValid(accountId);
 	}
 
