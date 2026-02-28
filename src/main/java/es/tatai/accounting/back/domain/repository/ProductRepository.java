@@ -1,6 +1,8 @@
 package es.tatai.accounting.back.domain.repository;
 
 import es.tatai.accounting.back.domain.exception.ResourceCreateException;
+import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
 import es.tatai.accounting.back.domain.model.Product;
 
 import java.util.List;
@@ -14,6 +16,10 @@ public interface ProductRepository {
 	Optional<Product> find(UUID id);
 
 	Product create(String name, UUID accountId) throws ResourceCreateException;
+
+	Product update(UUID id, String name) throws ResourceUpdateException, ResourceNotAvailableException;
+
+	boolean isValid(UUID id);
 
 }
 

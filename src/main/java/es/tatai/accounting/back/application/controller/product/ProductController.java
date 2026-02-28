@@ -1,12 +1,22 @@
 package es.tatai.accounting.back.application.controller.product;
 
+import es.tatai.accounting.back.application.validation.ProductIsAvailable;
 import es.tatai.accounting.back.domain.exception.ResourceCreateException;
+import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
 import es.tatai.accounting.back.domain.model.Product;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @RestController
@@ -34,7 +44,18 @@ public class ProductController {
 
 	@PostMapping("/products")
 	public ResponseEntity<ProductResponse> create(@RequestBody @Valid ProductCreateRequest request) throws ResourceCreateException {
-		return ResponseEntity.ok(this.productResponseMapper.map(this.productRepository.create(request.getName(), request.getAccountId())));
+		return ResponseEntity.ok(this.productResponseMapper.map(this.productRepository.create(
+			request.getName(),
+			request.getAccountId()
+		)));
+	}
+
+	@PutMapping("/products/{id}")
+	public ResponseEntity<ProductResponse> update(
+		@PathVariable("id") @ProductIsAvailable UUID id,
+		@RequestBody @Valid ProductUpdateRequest request
+	) throws ResourceUpdateException, ResourceNotAvailableException {
+		return ResponseEntity.ok(this.productResponseMapper.map(this.productRepository.update(id, request.getName())));
 	}
 
 }

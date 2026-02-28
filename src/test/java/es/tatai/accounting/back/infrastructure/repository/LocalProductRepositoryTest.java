@@ -5,6 +5,8 @@ import es.tatai.accounting.back.FakeUuid;
 import es.tatai.accounting.back.TestTuple;
 import es.tatai.accounting.back.TupleBuilder;
 import es.tatai.accounting.back.domain.exception.ResourceCreateException;
+import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
 import es.tatai.accounting.back.domain.model.Product;
 import es.tatai.accounting.back.domain.model.ProductBuilder;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
@@ -12,6 +14,7 @@ import es.tatai.accounting.back.infrastructure.entity.AccountEntityBuilder;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntity;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntityBuilder;
 import es.tatai.tools.database_query.Repository;
+import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -27,8 +30,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -263,6 +265,129 @@ class LocalProductRepositoryTest {
 			when(this.accountRepository.fetchOne(any(), eq(AccountEntity.class))).thenReturn(Optional.empty());
 
 			assertThrows(ResourceCreateException.class, () -> this.repository.create("::name::", FakeUuid.uuid(3)));
+		}
+	}
+
+	@Nested
+	class Update {
+
+		private LocalProductRepository repository;
+
+		@Mock
+		private Repository<ProductEntity> productRepository;
+
+		@Mock
+		private ProductMapper productMapper;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalProductRepository(
+				this.productRepository,
+				null,
+				this.productMapper,
+				null
+			);
+		}
+
+		@Test
+		void given_input_then_update_entity() throws ResourceUpdateException, ResourceNotAvailableException, QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(1);
+			when(this.productRepository.execute(any())).thenReturn(List.of(new TupleBuilder().build(1)));
+			when(this.productMapper.map(any(), any())).thenReturn(new ProductBuilder().build(2));
+
+			this.repository.update(FakeUuid.uuid(6), "::new-name::");
+
+			verify(this.productRepository).update(any(), eq(ProductEntity.class));
+		}
+
+		@Test
+		void given_input_when_entity_update_fails_then_expect_error() throws QueryExecuteException {
+			when(this.productRepository.update(any(), eq(ProductEntity.class))).thenThrow(QueryExecuteException.class);
+
+			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::"));
+		}
+
+		@Test
+		void given_input_when_entity_is_not_updated_then_expect_error() throws QueryExecuteException {
+			when(this.productRepository.update(any(), eq(ProductEntity.class))).thenReturn(0);
+
+			assertThrows(
+				ResourceNotAvailableException.class,
+				() -> this.repository.update(FakeUuid.uuid(2), "::name::")
+			);
+		}
+
+		@Test
+		void given_input_when_entity_is_updated_then_load_it() throws ResourceUpdateException, ResourceNotAvailableException, QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(2);
+			when(this.productRepository.execute(any())).thenReturn(List.of(new TupleBuilder().build(1)));
+			when(this.productMapper.map(any(), any())).thenReturn(new ProductBuilder().build(5));
+
+			this.repository.update(FakeUuid.uuid(6), "::name::");
+
+			verify(this.productRepository).execute(any());
+		}
+
+		@Test
+		void given_entity_when_product_is_ready_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException, QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(4);
+			when(this.productRepository.execute(any())).thenReturn(List.of(new TupleBuilder().build(1)));
+			when(this.productMapper.map(any(), any())).thenReturn(new ProductBuilder().build(2));
+
+			Product product = this.repository.update(FakeUuid.uuid(8), "::name::");
+
+			assertEquals(new ProductBuilder().build(2), product);
+		}
+
+		@Test
+		void given_update_when_entity_is_not_available_then_expect_error() throws QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(4);
+			when(this.productRepository.execute(any())).thenReturn(List.of());
+
+			assertThrows(
+				ResourceNotAvailableException.class,
+				() -> this.repository.update(FakeUuid.uuid(5), "::name::")
+			);
+		}
+	}
+
+	@Nested
+	class IsValid {
+
+		private LocalProductRepository repository;
+
+		@Mock
+		private Repository<ProductEntity> productRepository;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalProductRepository(
+				this.productRepository,
+				null,
+				null,
+				null
+			);
+		}
+
+		@Test
+		void given_input_then_find_how_many_products() {
+			this.repository.isValid(FakeUuid.uuid(7));
+
+			verify(this.productRepository).count(any());
+		}
+
+		@Test
+		void given_input_when_there_is_at_least_one_product_then_return_true() {
+			when(this.productRepository.count(any())).thenReturn(1L);
+
+			assertTrue(this.repository.isValid(FakeUuid.uuid(3)));
+		}
+
+		@Test
+		void given_input_when_there_is_no_products_available_then_return_false() {
+			when(this.productRepository.count(any())).thenReturn(0L);
+
+			assertFalse(this.repository.isValid(FakeUuid.uuid(4)));
 		}
 	}
 

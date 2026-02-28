@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.UUID;
 
+import static java.util.Objects.isNull;
+
 @RequiredArgsConstructor
 public class AccountIsAvailableValidator implements ConstraintValidator<AccountIsAvailable, UUID> {
 
@@ -14,10 +16,7 @@ public class AccountIsAvailableValidator implements ConstraintValidator<AccountI
 
 	@Override
 	public boolean isValid(UUID accountId, ConstraintValidatorContext context) {
-		if (accountId == null) {
-			return true;
-		}
-		return this.accountRepository.isValid(accountId);
+		return isNull(accountId) || this.accountRepository.isValid(accountId);
 	}
 
 }

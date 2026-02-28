@@ -22,7 +22,7 @@ public class ProductConverter implements Converter<String, Product> {
 		UUID id;
 		try {
 			id = UUID.fromString(idAsString);
-		} catch (IllegalArgumentException exception) {
+		} catch(IllegalArgumentException exception) {
 			throw new ResourceNotFoundByConverterException();
 		}
 

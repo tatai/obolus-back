@@ -2,6 +2,8 @@ package es.tatai.accounting.back.application.controller.product;
 
 import es.tatai.accounting.back.FakeUuid;
 import es.tatai.accounting.back.domain.exception.ResourceCreateException;
+import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
 import es.tatai.accounting.back.domain.model.ProductBuilder;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import org.junit.jupiter.api.Nested;
@@ -154,6 +156,71 @@ class ProductControllerTest {
 			assertThrows(
 				ResourceCreateException.class,
 				() -> this.controller.create(new ProductCreateRequestBuilder().build(6))
+			);
+		}
+	}
+
+	@Nested
+	class Update {
+
+		@InjectMocks
+		private ProductController controller;
+
+		@Mock
+		private ProductRepository productRepository;
+
+		@Mock
+		private ProductResponseMapper productResponseMapper;
+
+		@Test
+		void given_request_then_update_product() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.update(any(), any())).thenReturn(new ProductBuilder().build(5));
+
+			this.controller.update(FakeUuid.uuid(3), new ProductUpdateRequest().setName("::name::"));
+
+			verify(this.productRepository).update(FakeUuid.uuid(3), "::name::");
+		}
+
+		@Test
+		void given_request_when_product_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.update(any(), any())).thenReturn(new ProductBuilder().build(7));
+
+			this.controller.update(FakeUuid.uuid(3), new ProductUpdateRequestBuilder().build(3));
+
+			verify(this.productResponseMapper).map(new ProductBuilder().build(7));
+		}
+
+		@Test
+		void given_request_when_product_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.update(any(), any())).thenReturn(new ProductBuilder().build(7));
+			when(this.productResponseMapper.map(any())).thenReturn(new ProductResponseBuilder().build(5));
+
+			ResponseEntity<ProductResponse> response = this.controller.update(
+				FakeUuid.uuid(3),
+				new ProductUpdateRequestBuilder().build(3)
+			);
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(new ProductResponseBuilder().build(5), response.getBody());
+		}
+
+		@Test
+		void given_request_when_product_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.update(any(), any())).thenThrow(ResourceUpdateException.class);
+
+			assertThrows(
+				ResourceUpdateException.class,
+				() -> this.controller.update(FakeUuid.uuid(8), new ProductUpdateRequestBuilder().build(4))
+			);
+		}
+
+		@Test
+		void given_request_when_product_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.update(any(), any())).thenThrow(ResourceNotAvailableException.class);
+
+			assertThrows(
+				ResourceNotAvailableException.class,
+				() -> this.controller.update(FakeUuid.uuid(6), new ProductUpdateRequestBuilder().build(2))
 			);
 		}
 	}

@@ -2,7 +2,6 @@ package es.tatai.accounting.back.infrastructure.repository;
 
 import es.tatai.accounting.back.FakeClock;
 import es.tatai.accounting.back.FakeUuid;
-import es.tatai.accounting.back.domain.model.Account;
 import es.tatai.accounting.back.domain.model.AccountBuilder;
 import es.tatai.accounting.back.domain.model.Product;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
