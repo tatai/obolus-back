@@ -1,12 +1,16 @@
 package es.tatai.accounting.back.application.bean;
 
 import es.tatai.accounting.back.domain.repository.AccountRepository;
+import es.tatai.accounting.back.domain.repository.CategoryGroupRepository;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
+import es.tatai.accounting.back.infrastructure.entity.CategoryGroupEntity;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntity;
 import es.tatai.accounting.back.infrastructure.repository.AccountMapper;
+import es.tatai.accounting.back.infrastructure.repository.CategoryGroupMapper;
 import es.tatai.accounting.back.infrastructure.repository.LocalAccountRepository;
 import es.tatai.accounting.back.infrastructure.repository.LocalAccountRepositoryHelper;
+import es.tatai.accounting.back.infrastructure.repository.LocalCategoryGroupRepository;
 import es.tatai.accounting.back.infrastructure.repository.LocalProductRepository;
 import es.tatai.accounting.back.infrastructure.repository.ProductMapper;
 import es.tatai.tools.database_query.Repository;
@@ -54,6 +58,19 @@ public class Repositories {
 
 	@Bean
 	public Repository<ProductEntity> productEntityRepository(EntityManager entityManager) {
+		return new Repository<>(entityManager);
+	}
+
+	@Bean
+	public CategoryGroupRepository categoryGroupRepository(
+		Repository<CategoryGroupEntity> categoryGroupEntityRepository,
+		CategoryGroupMapper categoryGroupMapper
+	) {
+		return new LocalCategoryGroupRepository(categoryGroupEntityRepository, categoryGroupMapper);
+	}
+
+	@Bean
+	public Repository<CategoryGroupEntity> categoryGroupEntityRepository(EntityManager entityManager) {
 		return new Repository<>(entityManager);
 	}
 
