@@ -2,18 +2,24 @@ package es.tatai.accounting.back.application.bean;
 
 import es.tatai.accounting.back.domain.repository.AccountRepository;
 import es.tatai.accounting.back.domain.repository.CategoryGroupRepository;
+import es.tatai.accounting.back.domain.repository.CategoryRepository;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
+import es.tatai.accounting.back.domain.service.LabelGenerator;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
+import es.tatai.accounting.back.infrastructure.entity.CategoryEntity;
 import es.tatai.accounting.back.infrastructure.entity.CategoryGroupEntity;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntity;
 import es.tatai.accounting.back.infrastructure.repository.AccountMapper;
 import es.tatai.accounting.back.infrastructure.repository.CategoryGroupMapper;
+import es.tatai.accounting.back.infrastructure.repository.CategoryMapper;
 import es.tatai.accounting.back.infrastructure.repository.LocalAccountRepository;
 import es.tatai.accounting.back.infrastructure.repository.LocalAccountRepositoryHelper;
 import es.tatai.accounting.back.infrastructure.repository.LocalCategoryGroupRepository;
 import es.tatai.accounting.back.infrastructure.repository.LocalCategoryGroupRepositoryHelper;
+import es.tatai.accounting.back.infrastructure.repository.LocalCategoryRepository;
 import es.tatai.accounting.back.infrastructure.repository.LocalProductRepository;
 import es.tatai.accounting.back.infrastructure.repository.ProductMapper;
+import es.tatai.accounting.back.infrastructure.service.LocalLabelGenerator;
 import es.tatai.tools.database_query.Repository;
 import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Bean;
@@ -83,6 +89,27 @@ public class Repositories {
 		CategoryGroupMapper categoryGroupMapper
 	) {
 		return new LocalCategoryGroupRepositoryHelper(categoryGroupEntityRepository, categoryGroupMapper);
+	}
+
+	@Bean
+	public CategoryRepository categoryRepository(
+		Repository<CategoryEntity> categoryEntityRepository,
+		Repository<CategoryGroupEntity> categoryGroupEntityRepository,
+		CategoryMapper categoryMapper,
+		LabelGenerator labelGenerator,
+		Clock clock
+	) {
+		return new LocalCategoryRepository(categoryEntityRepository, categoryGroupEntityRepository, categoryMapper, labelGenerator, clock);
+	}
+
+	@Bean
+	public Repository<CategoryEntity> categoryEntityRepository(EntityManager entityManager) {
+		return new Repository<>(entityManager);
+	}
+
+	@Bean
+	public LabelGenerator labelGenerator() {
+		return new LocalLabelGenerator();
 	}
 
 }
