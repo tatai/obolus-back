@@ -4,6 +4,7 @@ import es.tatai.accounting.back.application.controller.account.AccountResponseMa
 import es.tatai.accounting.back.application.controller.category.CategoryResponseMapper;
 import es.tatai.accounting.back.application.controller.category_group.CategoryGroupResponseMapper;
 import es.tatai.accounting.back.application.controller.product.ProductResponseMapper;
+import es.tatai.accounting.back.application.controller.transaction.TransactionResponseMapper;
 import es.tatai.accounting.back.infrastructure.repository.AccountMapper;
 import es.tatai.accounting.back.infrastructure.repository.CategoryGroupMapper;
 import es.tatai.accounting.back.infrastructure.repository.CategoryMapper;
@@ -52,6 +53,11 @@ public class Mappers {
 	@Bean
 	public CategoryResponseMapper categoryResponseMapper(CategoryGroupResponseMapper categoryGroupResponseMapper) {
 		return new CategoryResponseMapper(categoryGroupResponseMapper);
+	}
+
+	@Bean
+	public TransactionResponseMapper transactionResponseMapper() {
+		return new TransactionResponseMapper();
 	}
 
 }
