@@ -1,18 +1,17 @@
 package es.tatai.accounting.back.application.validation;
 
-import es.tatai.accounting.back.FakeUuid;
-import es.tatai.accounting.back.domain.repository.ProductRepository;
+import es.tatai.accounting.back.application.request.ProductOnRequest;
+import es.tatai.accounting.back.domain.model.ProductBuilder;
+import jakarta.validation.ConstraintValidatorContext;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ProductIsAvailableValidatorTest {
@@ -20,34 +19,46 @@ class ProductIsAvailableValidatorTest {
 	@InjectMocks
 	private ProductIsAvailableValidator validator;
 
-	@Mock
-	private ProductRepository productRepository;
-
 	@Test
-	void given_null_input_then_return_true() {
+	void given_value_when_it_is_null_then_return_valid() {
 		assertTrue(this.validator.isValid(null, null));
 	}
 
 	@Test
-	void given_input_then_check_if_it_is_valid() {
-		this.validator.isValid(FakeUuid.uuid(2), null);
-
-		verify(this.productRepository).isValid(FakeUuid.uuid(2));
+	void given_value_when_its_content_is_null_then_return_valid() {
+		assertTrue(this.validator.isValid(ProductOnRequest.setNull(), null));
 	}
 
 	@Test
-	void given_input_when_product_is_valid_then_return_true() {
-		when(this.productRepository.isValid(any())).thenReturn(true);
+	void given_value_when_its_content_is_invalid_then_return_invalid() {
+		ConstraintValidatorContext.ConstraintViolationBuilder constraintViolationBuilder = mock(
+			ConstraintValidatorContext.ConstraintViolationBuilder.class
+		);
+		ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
+		when(context.buildConstraintViolationWithTemplate(any())).thenReturn(constraintViolationBuilder);
 
-		assertTrue(this.validator.isValid(FakeUuid.uuid(3), null));
+		assertFalse(this.validator.isValid(ProductOnRequest.invalid(), context));
+		verify(context).disableDefaultConstraintViolation();
+		verify(context).buildConstraintViolationWithTemplate("{invalidMessage}");
+		verify(constraintViolationBuilder).addConstraintViolation();
 	}
 
 	@Test
-	void given_input_when_product_is_not_valid_then_return_false() {
-		when(this.productRepository.isValid(any())).thenReturn(false);
+	void given_value_when_its_content_is_unavailable_then_return_invalid() {
+		ConstraintValidatorContext.ConstraintViolationBuilder constraintViolationBuilder = mock(
+			ConstraintValidatorContext.ConstraintViolationBuilder.class
+		);
+		ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
+		when(context.buildConstraintViolationWithTemplate(any())).thenReturn(constraintViolationBuilder);
 
-		assertFalse(this.validator.isValid(FakeUuid.uuid(6), null));
+		assertFalse(this.validator.isValid(ProductOnRequest.unavailable(), context));
+		verify(context).disableDefaultConstraintViolation();
+		verify(context).buildConstraintViolationWithTemplate("{unavailableMessage}");
+		verify(constraintViolationBuilder).addConstraintViolation();
 	}
 
+	@Test
+	void given_value_when_its_content_is_valid_then_return_valid() {
+		assertTrue(this.validator.isValid(ProductOnRequest.available(new ProductBuilder().build(8)), null));
+	}
 }
-

@@ -1,8 +1,9 @@
 package es.tatai.accounting.back.application.controller.transaction;
 
-import es.tatai.accounting.back.FakeUuid;
+import es.tatai.accounting.back.application.request.ProductOnRequest;
 import es.tatai.accounting.back.domain.exception.InvalidCsvException;
 import es.tatai.accounting.back.domain.model.CsvMappingConfiguration;
+import es.tatai.accounting.back.domain.model.ProductBuilder;
 import es.tatai.accounting.back.domain.model.Transaction;
 import es.tatai.accounting.back.domain.model.TransactionBuilder;
 import es.tatai.accounting.back.domain.service.TabularDataParser;
@@ -48,7 +49,9 @@ class TransactionControllerTest {
 		when(this.transactionExtractor.extract(any(), any())).thenReturn(List.of());
 
 		this.controller.importTransactions(
-			new TransactionImportRequest().setProductId(FakeUuid.uuid(3)).setFile(base64Content)
+			new TransactionImportRequest()
+				.setProduct(ProductOnRequest.available(new ProductBuilder().build(5)))
+				.setFile(base64Content)
 		);
 
 		verify(this.tabularDataParser).parse(csvContent.getBytes(), ';');
@@ -56,14 +59,13 @@ class TransactionControllerTest {
 
 	@Test
 	void given_tabular_data_then_extract_transactions() throws InvalidCsvException {
-		String csvContent = "header;header\nvalue;value";
-		String base64Content = Base64.getEncoder().encodeToString(csvContent.getBytes());
 		List<String[]> parsedData = List.of(new String[]{"header", "header"}, new String[]{"value", "value"});
 		when(this.tabularDataParser.parse(any(), eq(';'))).thenReturn(parsedData);
 		when(this.transactionExtractor.extract(any(), any())).thenReturn(List.of());
 
 		this.controller.importTransactions(
-			new TransactionImportRequest().setProductId(FakeUuid.uuid(3)).setFile(base64Content)
+			new TransactionImportRequestBuilder().build(4)
+				.setFile(this.encodeBase64("::data::"))
 		);
 
 		verify(this.transactionExtractor).extract(eq(parsedData), any(CsvMappingConfiguration.class));
@@ -71,8 +73,6 @@ class TransactionControllerTest {
 
 	@Test
 	void given_transactions_then_map_them() throws InvalidCsvException {
-		String csvContent = "header";
-		String base64Content = Base64.getEncoder().encodeToString(csvContent.getBytes());
 		List<Transaction> transactions = Arrays.asList(
 			new TransactionBuilder().build(1),
 			new TransactionBuilder().build(2)
@@ -81,7 +81,8 @@ class TransactionControllerTest {
 		when(this.transactionExtractor.extract(any(), any())).thenReturn(transactions);
 
 		this.controller.importTransactions(
-			new TransactionImportRequest().setProductId(FakeUuid.uuid(3)).setFile(base64Content)
+			new TransactionImportRequestBuilder().build(3)
+				.setFile(this.encodeBase64("::data::"))
 		);
 
 		verify(this.transactionResponseMapper).map(new TransactionBuilder().build(1));
@@ -90,8 +91,6 @@ class TransactionControllerTest {
 
 	@Test
 	void given_mapped_transactions_then_return_response() throws InvalidCsvException {
-		String csvContent = "header";
-		String base64Content = Base64.getEncoder().encodeToString(csvContent.getBytes());
 		when(this.tabularDataParser.parse(any(), eq(';'))).thenReturn(List.of());
 		when(this.transactionExtractor.extract(any(), any())).thenReturn(new TransactionBuilder().buildList(2));
 		when(this.transactionResponseMapper.map(any()))
@@ -99,7 +98,8 @@ class TransactionControllerTest {
 			.thenReturn(new TransactionResponseBuilder().build(6));
 
 		ResponseEntity<TransactionImportResponse> response = this.controller.importTransactions(
-			new TransactionImportRequest().setProductId(FakeUuid.uuid(3)).setFile(base64Content)
+			new TransactionImportRequestBuilder().build(9)
+				.setFile(this.encodeBase64("::data::"))
 		);
 
 		assertEquals(200, response.getStatusCode().value());
@@ -117,38 +117,39 @@ class TransactionControllerTest {
 		assertThrows(
 			InvalidCsvException.class,
 			() -> this.controller.importTransactions(
-				new TransactionImportRequest().setProductId(FakeUuid.uuid(3)).setFile("::invalid-base64::")
+				new TransactionImportRequestBuilder().build(8).setFile("::invalid-base64::")
 			)
 		);
 	}
 
 	@Test
 	void given_tabular_data_parser_throws_exception_then_propagate_it() throws InvalidCsvException {
-		String csvContent = "header";
-		String base64Content = Base64.getEncoder().encodeToString(csvContent.getBytes());
 		when(this.tabularDataParser.parse(any(), eq(';'))).thenThrow(new InvalidCsvException("::error::"));
 
 		assertThrows(
 			InvalidCsvException.class,
 			() -> this.controller.importTransactions(
-				new TransactionImportRequest().setProductId(FakeUuid.uuid(3)).setFile(base64Content)
+				new TransactionImportRequestBuilder().build(6).setFile(this.encodeBase64("::data::"))
 			)
 		);
 	}
 
 	@Test
 	void given_transaction_extractor_throws_exception_then_propagate_it() throws InvalidCsvException {
-		String csvContent = "header";
-		String base64Content = Base64.getEncoder().encodeToString(csvContent.getBytes());
 		when(this.tabularDataParser.parse(any(), eq(';'))).thenReturn(List.of());
 		when(this.transactionExtractor.extract(any(), any())).thenThrow(new InvalidCsvException("::error::"));
 
 		assertThrows(
 			InvalidCsvException.class,
 			() -> this.controller.importTransactions(
-				new TransactionImportRequest().setProductId(FakeUuid.uuid(3)).setFile(base64Content)
+				new TransactionImportRequestBuilder().build(7)
+					.setFile(this.encodeBase64("::data::"))
 			)
 		);
+	}
+
+	private String encodeBase64(String content) {
+		return Base64.getEncoder().encodeToString(content.getBytes());
 	}
 
 }

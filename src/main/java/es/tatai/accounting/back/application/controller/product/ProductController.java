@@ -1,6 +1,6 @@
 package es.tatai.accounting.back.application.controller.product;
 
-import es.tatai.accounting.back.application.validation.ProductIsAvailable;
+import es.tatai.accounting.back.application.validation.ProductIdIsAvailable;
 import es.tatai.accounting.back.domain.exception.ResourceCreateException;
 import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
@@ -52,7 +52,7 @@ public class ProductController {
 
 	@PutMapping("/products/{id}")
 	public ResponseEntity<ProductResponse> update(
-		@PathVariable("id") @ProductIsAvailable UUID id,
+		@PathVariable("id") @ProductIdIsAvailable UUID id,
 		@RequestBody @Valid ProductUpdateRequest request
 	) throws ResourceUpdateException, ResourceNotAvailableException {
 		return ResponseEntity.ok(this.productResponseMapper.map(this.productRepository.update(id, request.getName())));

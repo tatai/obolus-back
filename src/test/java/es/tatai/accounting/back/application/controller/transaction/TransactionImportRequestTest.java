@@ -1,6 +1,7 @@
 package es.tatai.accounting.back.application.controller.transaction;
 
-import es.tatai.accounting.back.FakeUuid;
+import es.tatai.accounting.back.application.request.ProductOnRequest;
+import es.tatai.accounting.back.domain.model.ProductBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -13,10 +14,10 @@ class TransactionImportRequestTest {
 	@Test
 	void given_values_then_return_them() {
 		TransactionImportRequest request = new TransactionImportRequest()
-			.setProductId(FakeUuid.uuid(5))
+			.setProduct(ProductOnRequest.available(new ProductBuilder().build(2)))
 			.setFile("::file::");
 
-		assertEquals(FakeUuid.uuid(5), request.getProductId());
+		assertEquals(ProductOnRequest.available(new ProductBuilder().build(2)), request.getProduct());
 		assertEquals("::file::", request.getFile());
 	}
 
