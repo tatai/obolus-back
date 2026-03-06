@@ -24,6 +24,8 @@
 		<jakarta-persistence-api.version>3.1.0</jakarta-persistence-api.version>
 		<jakarta-annotation-api.version>2.1.1</jakarta-annotation-api.version>
 		<jakarta-xml.version>3.0.1</jakarta-xml.version>
+		<okhttp.version>5.3.2</okhttp.version>
+		<retrofit.version>2.12.0</retrofit.version>
 		<logbook.version>3.12.2</logbook.version>
 
 		<junit-jupiter.version>5.14.2</junit-jupiter.version>
@@ -119,7 +121,6 @@
 			<artifactId>spring-orm</artifactId>
 		</dependency>
 
-
 		<dependency>
 			<groupId>org.hibernate.orm</groupId>
 			<artifactId>hibernate-core</artifactId>
@@ -164,6 +165,25 @@
 			<groupId>es.tatai.tools</groupId>
 			<artifactId>database-query</artifactId>
 			<version>${database-query.version}</version>
+		</dependency>
+
+		<!-- Rest client -->
+		<dependency>
+			<groupId>com.squareup.okhttp3</groupId>
+			<artifactId>logging-interceptor</artifactId>
+			<version>${okhttp.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.squareup.retrofit2</groupId>
+			<artifactId>retrofit</artifactId>
+			<version>${retrofit.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.squareup.retrofit2</groupId>
+			<artifactId>converter-jackson</artifactId>
+			<version>${retrofit.version}</version>
 		</dependency>
 
 		<!-- Logging -->

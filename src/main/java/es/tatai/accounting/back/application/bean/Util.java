@@ -9,8 +9,10 @@ import es.tatai.accounting.back.infrastructure.util.JacksonJsonHydrator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.Base64;
+import java.util.Random;
 
 @Configuration
 public class Util {
@@ -33,6 +35,11 @@ public class Util {
 	@Bean
 	public JsonHydrator jsonHydrator(ObjectMapper objectMapper) {
 		return new JacksonJsonHydrator(objectMapper);
+	}
+
+	@Bean
+	public Random random() {
+		return new SecureRandom();
 	}
 
 }
