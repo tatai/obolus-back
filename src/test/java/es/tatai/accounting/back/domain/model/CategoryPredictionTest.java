@@ -1,4 +1,4 @@
-package es.tatai.accounting.back.infrastructure.api;
+package es.tatai.accounting.back.domain.model;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,5 +20,3 @@ class CategoryPredictionTest {
 	}
 
 }
-
-

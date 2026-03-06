@@ -12,10 +12,10 @@ class PredictCategoryResponseTest {
 	@Test
 	void given_values_then_return_them() {
 		PredictCategoryResponse response = new PredictCategoryResponse(
-			new CategoryPredictionBuilder().buildList(5)
+			new CategoryPredictionResponseBuilder().buildList(5)
 		);
 
-		assertEquals(new CategoryPredictionBuilder().buildList(5), response.categories());
+		assertEquals(new CategoryPredictionResponseBuilder().buildList(5), response.categories());
 	}
 
 }

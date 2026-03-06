@@ -5,8 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 public record PredictNameResponse(
-	@JsonProperty("names") List<NamePrediction> names,
-	@JsonProperty("places") List<PlacePrediction> places
+	@JsonProperty("names") List<NamePredictionResponse> names,
+	@JsonProperty("places") List<PlacePredictionResponse> places
 ) {
 }
 

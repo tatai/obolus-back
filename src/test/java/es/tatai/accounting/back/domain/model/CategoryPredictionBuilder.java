@@ -1,4 +1,4 @@
-package es.tatai.accounting.back.infrastructure.api;
+package es.tatai.accounting.back.domain.model;
 
 import es.tatai.accounting.back.Builder;
 
@@ -15,5 +15,3 @@ public class CategoryPredictionBuilder extends Builder<CategoryPrediction> {
 	}
 
 }
-
-

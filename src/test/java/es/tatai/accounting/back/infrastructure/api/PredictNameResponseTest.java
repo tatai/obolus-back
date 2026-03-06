@@ -12,12 +12,12 @@ class PredictNameResponseTest {
 	@Test
 	void given_values_then_return_them() {
 		PredictNameResponse response = new PredictNameResponse(
-			new NamePredictionBuilder().buildList(5),
-			new PlacePredictionBuilder().buildList(3)
+			new NamePredictionResponseBuilder().buildList(5),
+			new PlacePredictionResponseBuilder().buildList(3)
 		);
 
-		assertEquals(new NamePredictionBuilder().buildList(5), response.names());
-		assertEquals(new PlacePredictionBuilder().buildList(3), response.places());
+		assertEquals(new NamePredictionResponseBuilder().buildList(5), response.names());
+		assertEquals(new PlacePredictionResponseBuilder().buildList(3), response.places());
 	}
 
 }

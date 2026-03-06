@@ -4,11 +4,11 @@ import es.tatai.accounting.back.Builder;
 
 import java.math.BigDecimal;
 
-public class PlacePredictionBuilder extends Builder<PlacePrediction> {
+public class PlacePredictionResponseBuilder extends Builder<PlacePredictionResponse> {
 
 	@Override
-	public PlacePrediction build(int seed) {
-		return new PlacePrediction(
+	public PlacePredictionResponse build(int seed) {
+		return new PlacePredictionResponse(
 			"::label-" + seed + "::",
 			BigDecimal.valueOf(seed / 100.0)
 		);

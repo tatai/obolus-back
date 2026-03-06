@@ -7,7 +7,7 @@ public class PredictCategoryResponseBuilder extends Builder<PredictCategoryRespo
 	@Override
 	public PredictCategoryResponse build(int seed) {
 		return new PredictCategoryResponse(
-			new CategoryPredictionBuilder().buildList(seed)
+			new CategoryPredictionResponseBuilder().buildList(seed)
 		);
 	}
 

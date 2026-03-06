@@ -9,11 +9,11 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(MockitoExtension.class)
-class NamePredictionTest {
+class PlacePredictionResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		NamePrediction prediction = new NamePrediction("::label::", BigDecimal.valueOf(0.75));
+		PlacePredictionResponse prediction = new PlacePredictionResponse("::label::", BigDecimal.valueOf(0.75));
 
 		assertEquals("::label::", prediction.label());
 		assertEquals(BigDecimal.valueOf(0.75), prediction.confidence());

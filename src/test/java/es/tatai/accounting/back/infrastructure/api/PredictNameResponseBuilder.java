@@ -7,8 +7,8 @@ public class PredictNameResponseBuilder extends Builder<PredictNameResponse> {
 	@Override
 	public PredictNameResponse build(int seed) {
 		return new PredictNameResponse(
-			new NamePredictionBuilder().buildList(seed),
-			new PlacePredictionBuilder().buildList(seed)
+			new NamePredictionResponseBuilder().buildList(seed),
+			new PlacePredictionResponseBuilder().buildList(seed)
 		);
 	}
 
