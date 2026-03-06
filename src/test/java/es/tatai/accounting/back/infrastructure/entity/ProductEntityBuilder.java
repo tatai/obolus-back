@@ -12,6 +12,8 @@ public class ProductEntityBuilder extends Builder<ProductEntity> {
 			.setId(FakeUuid.uuid(seed))
 			.setName("::name-" + seed + "::")
 			.setAccountId(FakeUuid.uuid(100 + seed))
+			.setFileType("::file-type-" + seed + "::")
+			.setFileConfiguration("::file-configuration-" + seed + "::")
 			.setCreatedAt(FakeClock.dateTime(seed));
 	}
 

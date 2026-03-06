@@ -5,6 +5,7 @@ import es.tatai.accounting.back.domain.repository.CategoryGroupRepository;
 import es.tatai.accounting.back.domain.repository.CategoryRepository;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import es.tatai.accounting.back.domain.service.LabelGenerator;
+import es.tatai.accounting.back.domain.util.JsonHydrator;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
 import es.tatai.accounting.back.infrastructure.entity.CategoryEntity;
 import es.tatai.accounting.back.infrastructure.entity.CategoryGroupEntity;
@@ -58,9 +59,16 @@ public class Repositories {
 		Repository<ProductEntity> productEntityRepository,
 		Repository<AccountEntity> accountEntityRepository,
 		ProductMapper productMapper,
+		JsonHydrator jsonHydrator,
 		Clock clock
 	) {
-		return new LocalProductRepository(productEntityRepository, accountEntityRepository, productMapper, clock);
+		return new LocalProductRepository(
+			productEntityRepository,
+			accountEntityRepository,
+			productMapper,
+			jsonHydrator,
+			clock
+		);
 	}
 
 	@Bean
@@ -75,7 +83,12 @@ public class Repositories {
 		CategoryGroupMapper categoryGroupMapper,
 		Clock clock
 	) {
-		return new LocalCategoryGroupRepository(categoryGroupEntityRepository, localCategoryGroupRepositoryHelper, categoryGroupMapper, clock);
+		return new LocalCategoryGroupRepository(
+			categoryGroupEntityRepository,
+			localCategoryGroupRepositoryHelper,
+			categoryGroupMapper,
+			clock
+		);
 	}
 
 	@Bean
@@ -99,7 +112,13 @@ public class Repositories {
 		LabelGenerator labelGenerator,
 		Clock clock
 	) {
-		return new LocalCategoryRepository(categoryEntityRepository, categoryGroupEntityRepository, categoryMapper, labelGenerator, clock);
+		return new LocalCategoryRepository(
+			categoryEntityRepository,
+			categoryGroupEntityRepository,
+			categoryMapper,
+			labelGenerator,
+			clock
+		);
 	}
 
 	@Bean

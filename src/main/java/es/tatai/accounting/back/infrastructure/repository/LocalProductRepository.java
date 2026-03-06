@@ -4,11 +4,16 @@ import es.tatai.accounting.back.domain.exception.ResourceCreateException;
 import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
 import es.tatai.accounting.back.domain.model.Product;
+import es.tatai.accounting.back.domain.model.ProductConfiguration;
+import es.tatai.accounting.back.domain.model.ProjectFileConfiguration;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
+import es.tatai.accounting.back.domain.util.HydrationException;
+import es.tatai.accounting.back.domain.util.JsonHydrator;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity_;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntity;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntity_;
+import es.tatai.accounting.back.infrastructure.entity.ProjectFileConfigurationEntity;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
@@ -18,6 +23,7 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.CriteriaUpdate;
 import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -26,11 +32,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RequiredArgsConstructor
+@Slf4j
 public class LocalProductRepository implements ProductRepository {
 
 	private final Repository<ProductEntity> productRepository;
 	private final Repository<AccountEntity> accountRepository;
 	private final ProductMapper productMapper;
+	private final JsonHydrator jsonHydrator;
 	private final Clock clock;
 
 	@Override
@@ -77,6 +85,47 @@ public class LocalProductRepository implements ProductRepository {
 			tuple.get(0, ProductEntity.class),
 			tuple.get(1, AccountEntity.class)
 		));
+	}
+
+	@Override
+	public Optional<ProductConfiguration> configuration(UUID id) {
+		return this.productRepository.fetchOne(
+				(CriteriaBuilder builder, CriteriaQuery<Tuple> query) -> {
+					Root<ProductEntity> product = query.from(ProductEntity.class);
+					query
+						.multiselect(
+							product.get(ProductEntity_.id).alias("id"),
+							product.get(ProductEntity_.fileType).alias("fileType"),
+							product.get(ProductEntity_.fileConfiguration).alias("fileConfiguration")
+						)
+						.where(builder.equal(product.get(ProductEntity_.id), id));
+				}
+			)
+			.map((Tuple tuple) -> {
+					ProjectFileConfigurationEntity fileConfiguration;
+					try {
+						fileConfiguration = this.jsonHydrator.hydrate(
+							tuple.get("fileConfiguration", String.class),
+							ProjectFileConfigurationEntity.class
+						);
+					} catch(HydrationException e) {
+						log.error("Cannot hydrate file configuration for product with id " + id, e);
+						return null;
+					}
+					return new ProductConfiguration(
+						tuple.get("id", UUID.class),
+						tuple.get("fileType", String.class),
+						new ProjectFileConfiguration(
+							fileConfiguration.startRow(),
+							fileConfiguration.dateColumn(),
+							fileConfiguration.textColumn(),
+							fileConfiguration.amountColumn(),
+							fileConfiguration.dateFormat(),
+							fileConfiguration.separator()
+						)
+					);
+				}
+			);
 	}
 
 	@Override

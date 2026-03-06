@@ -2,24 +2,22 @@ package es.tatai.accounting.back.application.controller.transaction;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import es.tatai.accounting.back.application.request.ProductOnRequest;
-import es.tatai.accounting.back.application.request.ProductOnRequestDeserializer;
-import es.tatai.accounting.back.application.validation.ProductIsAvailable;
+import es.tatai.accounting.back.application.validation.ProductIdIsAvailable;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.experimental.Accessors;
+
+import java.util.UUID;
 
 @Data
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TransactionImportRequest {
 
-	@JsonDeserialize(using = ProductOnRequestDeserializer.class)
 	@NotNull(message = "required")
-	@ProductIsAvailable(unavailableMessage = "not_found", invalidMessage = "invalid")
+	@ProductIdIsAvailable(message = "not_found")
 	@JsonProperty("productId")
-	private ProductOnRequest product;
+	private UUID productId;
 
 	@NotNull(message = "required")
 	@JsonProperty("file")

@@ -9,17 +9,25 @@ import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
 import es.tatai.accounting.back.domain.model.Product;
 import es.tatai.accounting.back.domain.model.ProductBuilder;
+import es.tatai.accounting.back.domain.model.ProductConfiguration;
+import es.tatai.accounting.back.domain.model.ProjectFileConfiguration;
+import es.tatai.accounting.back.domain.util.HydrationException;
+import es.tatai.accounting.back.domain.util.JsonHydrator;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntityBuilder;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntity;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntityBuilder;
+import es.tatai.accounting.back.infrastructure.entity.ProjectFileConfigurationEntity;
+import es.tatai.accounting.back.infrastructure.entity.ProjectFileConfigurationEntityBuilder;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
+import org.hibernate.jpa.spi.NativeQueryTupleTransformer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -42,6 +50,7 @@ class LocalProductRepositoryTest {
 	@Nested
 	class FindAll {
 
+		@InjectMocks
 		private LocalProductRepository repository;
 
 		@Mock
@@ -49,16 +58,6 @@ class LocalProductRepositoryTest {
 
 		@Mock
 		private ProductMapper productMapper;
-
-		@BeforeEach
-		void setUp() {
-			this.repository = new LocalProductRepository(
-				this.productRepository,
-				null,
-				this.productMapper,
-				null
-			);
-		}
 
 		@Test
 		void given_input_then_load_products() {
@@ -114,6 +113,7 @@ class LocalProductRepositoryTest {
 	@Nested
 	class Find {
 
+		@InjectMocks
 		private LocalProductRepository repository;
 
 		@Mock
@@ -121,16 +121,6 @@ class LocalProductRepositoryTest {
 
 		@Mock
 		private ProductMapper productMapper;
-
-		@BeforeEach
-		void setUp() {
-			this.repository = new LocalProductRepository(
-				this.productRepository,
-				null,
-				this.productMapper,
-				null
-			);
-		}
 
 		@Test
 		void given_id_then_load_product() {
@@ -179,6 +169,100 @@ class LocalProductRepositoryTest {
 	}
 
 	@Nested
+	class Configuration {
+
+		@InjectMocks
+		private LocalProductRepository repository;
+
+		@Mock
+		private Repository<ProductEntity> productRepository;
+
+		@Mock
+		private JsonHydrator jsonHydrator;
+
+		@Test
+		void given_id_then_load_configuration() {
+			this.repository.configuration(FakeUuid.uuid(8));
+
+			verify(this.productRepository).fetchOne(any());
+		}
+
+		@Test
+		void given_id_when_configuration_is_available_then_hydrate_it() throws HydrationException {
+			when(this.productRepository.fetchOne(any()))
+				.thenReturn(
+					Optional.of(new NativeQueryTupleTransformer()
+						.transformTuple(
+							Arrays.asList(FakeUuid.uuid(6), "::file-type::", "::file-configuration::").toArray(),
+							Arrays.asList("id", "fileType", "fileConfiguration").toArray(new String[0])
+						)
+					)
+				);
+			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
+				.thenReturn(new ProjectFileConfigurationEntityBuilder().build(2));
+
+			this.repository.configuration(FakeUuid.uuid(5));
+
+			verify(this.jsonHydrator).hydrate("::file-configuration::", ProjectFileConfigurationEntity.class);
+		}
+
+		@Test
+		void given_id_when_configuration_is_available_then_return_it() throws HydrationException {
+			when(this.productRepository.fetchOne(any()))
+				.thenReturn(
+					Optional.of(new NativeQueryTupleTransformer()
+						.transformTuple(
+							Arrays.asList(FakeUuid.uuid(1), "::file-type::", "::file-configuration::").toArray(),
+							Arrays.asList("id", "fileType", "fileConfiguration").toArray(new String[0])
+						)
+					)
+				);
+			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
+				.thenReturn(new ProjectFileConfigurationEntity(2, 3, 4, 7, "::date-format::", 'w'));
+
+			Optional<ProductConfiguration> configuration = this.repository.configuration(FakeUuid.uuid(7));
+
+			assertEquals(
+				Optional.of(new ProductConfiguration(
+					FakeUuid.uuid(1),
+					"::file-type::",
+					new ProjectFileConfiguration(2, 3, 4, 7, "::date-format::", 'w')
+				)),
+				configuration
+			);
+		}
+
+		@Test
+		void given_id_when_configuration_is_not_available_then_return_empty() {
+			when(this.productRepository.fetchOne(any())).thenReturn(Optional.empty());
+
+			Optional<ProductConfiguration> configuration = this.repository.configuration(FakeUuid.uuid(4));
+
+			assertEquals(Optional.empty(), configuration);
+		}
+
+		@Test
+		void given_configuration_when_it_is_not_valid_then_expect_empty() throws HydrationException {
+			when(this.productRepository.fetchOne(any()))
+				.thenReturn(
+					Optional.of(new NativeQueryTupleTransformer()
+						.transformTuple(
+							Arrays.asList(FakeUuid.uuid(2), "::file-type::", "::file-configuration::").toArray(),
+							Arrays.asList("id", "fileType", "fileConfiguration").toArray(new String[0])
+						)
+					)
+				);
+			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
+				.thenThrow(HydrationException.class);
+
+			Optional<ProductConfiguration> configuration = this.repository.configuration(FakeUuid.uuid(7));
+
+			assertEquals(Optional.empty(), configuration);
+		}
+
+	}
+
+	@Nested
 	class Create {
 
 		private LocalProductRepository repository;
@@ -198,6 +282,7 @@ class LocalProductRepositoryTest {
 				this.productRepository,
 				this.accountRepository,
 				this.productMapper,
+				null,
 				Clock.fixed(FakeClock.dateTime(7).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
 			);
 		}
@@ -271,6 +356,7 @@ class LocalProductRepositoryTest {
 	@Nested
 	class Update {
 
+		@InjectMocks
 		private LocalProductRepository repository;
 
 		@Mock
@@ -278,16 +364,6 @@ class LocalProductRepositoryTest {
 
 		@Mock
 		private ProductMapper productMapper;
-
-		@BeforeEach
-		void setUp() {
-			this.repository = new LocalProductRepository(
-				this.productRepository,
-				null,
-				this.productMapper,
-				null
-			);
-		}
 
 		@Test
 		void given_input_then_update_entity() throws ResourceUpdateException, ResourceNotAvailableException, QueryExecuteException {
@@ -354,20 +430,11 @@ class LocalProductRepositoryTest {
 	@Nested
 	class IsValid {
 
+		@InjectMocks
 		private LocalProductRepository repository;
 
 		@Mock
 		private Repository<ProductEntity> productRepository;
-
-		@BeforeEach
-		void setUp() {
-			this.repository = new LocalProductRepository(
-				this.productRepository,
-				null,
-				null,
-				null
-			);
-		}
 
 		@Test
 		void given_input_then_find_how_many_products() {

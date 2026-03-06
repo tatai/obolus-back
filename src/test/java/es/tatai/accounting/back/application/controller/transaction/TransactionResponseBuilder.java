@@ -5,15 +5,14 @@ import es.tatai.accounting.back.FakeClock;
 
 import java.math.BigDecimal;
 
-public class TransactionResponseBuilder extends Builder<TransactionResponse> {
+public class TransactionResponseBuilder extends Builder<TransactionDraftResponse> {
 
 	@Override
-	public TransactionResponse build(int seed) {
-		return new TransactionResponse(
-			FakeClock.date(seed),
-			"::text-" + seed + "::",
-			BigDecimal.valueOf(seed / 100.0)
-		);
+	public TransactionDraftResponse build(int seed) {
+		return new TransactionDraftResponse()
+			.setDate(FakeClock.date(seed))
+			.setText("::text-" + seed + "::")
+			.setAmount(BigDecimal.valueOf(seed / 100.0));
 	}
 
 }

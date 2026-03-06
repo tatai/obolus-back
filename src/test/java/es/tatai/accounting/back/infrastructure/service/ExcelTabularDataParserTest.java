@@ -1,6 +1,7 @@
 package es.tatai.accounting.back.infrastructure.service;
 
-import es.tatai.accounting.back.domain.exception.InvalidCsvException;
+import es.tatai.accounting.back.domain.exception.InvalidTabularDataException;
+import es.tatai.accounting.back.domain.model.TabularData;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -14,9 +15,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Calendar;
-import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @ExtendWith(MockitoExtension.class)
 class ExcelTabularDataParserTest {
@@ -25,74 +26,78 @@ class ExcelTabularDataParserTest {
 	private ExcelTabularDataParser parser;
 
 	@Test
-	void given_excel_content_then_parse_into_array() throws InvalidCsvException, IOException {
+	void given_excel_content_then_parse_into_array() throws InvalidTabularDataException, IOException {
 		byte[] content = createExcelFile(new String[][]{
 			{"header1", "header2", "header3"},
 			{"value1", "value2", "value3"}
 		});
 
-		List<String[]> result = this.parser.parse(content, ';');
+		TabularData result = this.parser.parse(content, ';');
 
-		assertEquals(2, result.size());
-		assertArrayEquals(new String[]{"header1", "header2", "header3"}, result.get(0));
-		assertArrayEquals(new String[]{"value1", "value2", "value3"}, result.get(1));
+		assertEquals(2, result.rowCount());
+		assertEquals("header1", result.rows(0).iterator().next().getCell(0));
+		assertEquals("header2", result.rows(0).iterator().next().getCell(1));
+		assertEquals("header3", result.rows(0).iterator().next().getCell(2));
+		assertEquals("value1", result.rows(1).iterator().next().getCell(0));
+		assertEquals("value2", result.rows(1).iterator().next().getCell(1));
+		assertEquals("value3", result.rows(1).iterator().next().getCell(2));
 	}
 
 	@Test
-	void given_excel_with_numeric_values_then_parse_correctly() throws InvalidCsvException, IOException {
+	void given_excel_with_numeric_values_then_parse_correctly() throws InvalidTabularDataException, IOException {
 		byte[] content = createExcelFileWithNumericValues();
 
-		List<String[]> result = this.parser.parse(content, ';');
+		TabularData result = this.parser.parse(content, ';');
 
-		assertEquals(2, result.size());
-		assertEquals("123", result.get(1)[0]);
-		assertEquals("45.67", result.get(1)[1]);
+		assertEquals(2, result.rowCount());
+		assertEquals("123", result.rows(1).iterator().next().getCell(0));
+		assertEquals("45.67", result.rows(1).iterator().next().getCell(1));
 	}
 
 	@Test
-	void given_excel_with_date_values_then_parse_correctly() throws InvalidCsvException, IOException {
+	void given_excel_with_date_values_then_parse_correctly() throws InvalidTabularDataException, IOException {
 		byte[] content = createExcelFileWithDateValue();
 
-		List<String[]> result = this.parser.parse(content, ';');
+		TabularData result = this.parser.parse(content, ';');
 
-		assertEquals(2, result.size());
-		assertEquals("2026-02-15", result.get(1)[0]);
+		assertEquals(2, result.rowCount());
+		assertEquals("2026-02-15", result.rows(1).iterator().next().getCell(0));
 	}
 
 	@Test
-	void given_excel_with_empty_cells_then_parse_as_empty_string() throws InvalidCsvException, IOException {
+	void given_excel_with_empty_cells_then_parse_as_empty_string() throws InvalidTabularDataException, IOException {
 		byte[] content = createExcelFileWithEmptyCells();
 
-		List<String[]> result = this.parser.parse(content, ';');
+		TabularData result = this.parser.parse(content, ';');
 
-		assertEquals(2, result.size());
-		assertEquals("", result.get(1)[1]);
+		assertEquals(2, result.rowCount());
+		assertEquals("", result.rows(1).iterator().next().getCell(1));
 	}
 
 	@Test
-	void given_excel_with_boolean_values_then_parse_correctly() throws InvalidCsvException, IOException {
+	void given_excel_with_boolean_values_then_parse_correctly() throws InvalidTabularDataException, IOException {
 		byte[] content = createExcelFileWithBooleanValue();
 
-		List<String[]> result = this.parser.parse(content, ';');
+		TabularData result = this.parser.parse(content, ';');
 
-		assertEquals(2, result.size());
-		assertEquals("true", result.get(1)[0]);
+		assertEquals(2, result.rowCount());
+		assertEquals("true", result.rows(1).iterator().next().getCell(0));
 	}
 
 	@Test
 	void given_invalid_content_then_throw_exception() {
 		byte[] content = "not an excel file".getBytes();
 
-		assertThrows(InvalidCsvException.class, () -> this.parser.parse(content, ';'));
+		assertThrows(InvalidTabularDataException.class, () -> this.parser.parse(content, ';'));
 	}
 
 	@Test
-	void given_empty_excel_then_return_empty_list() throws InvalidCsvException, IOException {
+	void given_empty_excel_then_return_empty_list() throws InvalidTabularDataException, IOException {
 		byte[] content = createEmptyExcelFile();
 
-		List<String[]> result = this.parser.parse(content, ';');
+		TabularData result = this.parser.parse(content, ';');
 
-		assertEquals(0, result.size());
+		assertEquals(0, result.rowCount());
 	}
 
 	private byte[] createExcelFile(String[][] data) throws IOException {
@@ -186,4 +191,3 @@ class ExcelTabularDataParserTest {
 	}
 
 }
-

@@ -1,0 +1,3 @@
+ALTER TABLE "product"
+    ADD COLUMN "file_type" VARCHAR(32) NULL DEFAULT NULL,
+    ADD COLUMN "file_configuration" JSONB NULL DEFAULT NULL;

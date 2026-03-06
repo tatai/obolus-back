@@ -1,11 +1,16 @@
 package es.tatai.accounting.back.application.bean;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import es.tatai.accounting.back.application.request.ProductOnRequestDeserializer;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
+import es.tatai.accounting.back.domain.util.Base64Encoder;
+import es.tatai.accounting.back.domain.util.JsonHydrator;
+import es.tatai.accounting.back.infrastructure.util.JacksonJsonHydrator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
+import java.util.Base64;
 
 @Configuration
 public class Util {
@@ -18,6 +23,16 @@ public class Util {
 	@Bean
 	public ProductOnRequestDeserializer productOnRequestDeserializer(ProductRepository productRepository) {
 		return new ProductOnRequestDeserializer(productRepository);
+	}
+
+	@Bean
+	public Base64Encoder base64Encoder() {
+		return new Base64Encoder(Base64.getEncoder(), Base64.getDecoder());
+	}
+
+	@Bean
+	public JsonHydrator jsonHydrator(ObjectMapper objectMapper) {
+		return new JacksonJsonHydrator(objectMapper);
 	}
 
 }

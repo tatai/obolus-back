@@ -1,12 +1,11 @@
 package es.tatai.accounting.back.domain.service;
 
-import es.tatai.accounting.back.domain.exception.InvalidCsvException;
-
-import java.util.List;
+import es.tatai.accounting.back.domain.exception.InvalidTabularDataException;
+import es.tatai.accounting.back.domain.model.TabularData;
 
 public interface TabularDataParser {
 
-	List<String[]> parse(byte[] content, char separator) throws InvalidCsvException;
+	TabularData parse(byte[] content, char separator) throws InvalidTabularDataException;
 
 }
 

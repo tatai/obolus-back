@@ -1,13 +1,12 @@
 package es.tatai.accounting.back.application.controller.transaction;
 
-import es.tatai.accounting.back.application.request.ProductOnRequest;
-import es.tatai.accounting.back.domain.exception.InvalidCsvException;
-import es.tatai.accounting.back.domain.model.CsvMappingConfiguration;
-import es.tatai.accounting.back.domain.model.ProductBuilder;
-import es.tatai.accounting.back.domain.model.Transaction;
-import es.tatai.accounting.back.domain.model.TransactionBuilder;
-import es.tatai.accounting.back.domain.service.TabularDataParser;
-import es.tatai.accounting.back.domain.service.TransactionExtractor;
+import es.tatai.accounting.back.FakeUuid;
+import es.tatai.accounting.back.domain.exception.Base64EncodingException;
+import es.tatai.accounting.back.domain.exception.InvalidTabularDataException;
+import es.tatai.accounting.back.domain.exception.ProjectConfigurationException;
+import es.tatai.accounting.back.domain.model.TransactionDraftBuilder;
+import es.tatai.accounting.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
+import es.tatai.accounting.back.domain.util.Base64Encoder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -16,13 +15,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Arrays;
-import java.util.Base64;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,79 +29,66 @@ class TransactionControllerTest {
 	private TransactionController controller;
 
 	@Mock
-	private TabularDataParser tabularDataParser;
+	private Base64Encoder base64Encoder;
 
 	@Mock
-	private TransactionExtractor transactionExtractor;
+	private ProcessTransactionsFileUseCase processTransactionsFileUseCase;
 
 	@Mock
 	private TransactionResponseMapper transactionResponseMapper;
 
 	@Test
-	void given_request_then_decode_base64_and_parse_data() throws InvalidCsvException {
-		String csvContent = "header;header\nvalue;value";
-		String base64Content = Base64.getEncoder().encodeToString(csvContent.getBytes());
-		when(this.tabularDataParser.parse(any(), eq(';'))).thenReturn(List.of());
-		when(this.transactionExtractor.extract(any(), any())).thenReturn(List.of());
+	void given_request_then_convert_file_content() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+		this.controller.importTransactions(new TransactionImportRequestBuilder().build(4).setFile("::file-content::"));
 
-		this.controller.importTransactions(
-			new TransactionImportRequest()
-				.setProduct(ProductOnRequest.available(new ProductBuilder().build(5)))
-				.setFile(base64Content)
-		);
-
-		verify(this.tabularDataParser).parse(csvContent.getBytes(), ';');
+		verify(this.base64Encoder).decode("::file-content::");
 	}
 
 	@Test
-	void given_tabular_data_then_extract_transactions() throws InvalidCsvException {
-		List<String[]> parsedData = List.of(new String[]{"header", "header"}, new String[]{"value", "value"});
-		when(this.tabularDataParser.parse(any(), eq(';'))).thenReturn(parsedData);
-		when(this.transactionExtractor.extract(any(), any())).thenReturn(List.of());
+	void given_request_when_file_is_available_then_extract_transactions() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+		when(this.base64Encoder.decode(any())).thenReturn("::file-content::".getBytes());
 
 		this.controller.importTransactions(
-			new TransactionImportRequestBuilder().build(4)
-				.setFile(this.encodeBase64("::data::"))
+			new TransactionImportRequestBuilder().build(5).setProductId(FakeUuid.uuid(3))
 		);
 
-		verify(this.transactionExtractor).extract(eq(parsedData), any(CsvMappingConfiguration.class));
+		verify(this.processTransactionsFileUseCase).execute(FakeUuid.uuid(3), "::file-content::".getBytes());
 	}
 
 	@Test
-	void given_transactions_then_map_them() throws InvalidCsvException {
-		List<Transaction> transactions = Arrays.asList(
-			new TransactionBuilder().build(1),
-			new TransactionBuilder().build(2)
-		);
-		when(this.tabularDataParser.parse(any(), eq(';'))).thenReturn(List.of());
-		when(this.transactionExtractor.extract(any(), any())).thenReturn(transactions);
+	void given_transactions_then_create_responses() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+		when(this.processTransactionsFileUseCase.execute(any(), any()))
+			.thenReturn(
+				Arrays.asList(
+					new TransactionDraftBuilder().build(5),
+					new TransactionDraftBuilder().build(2)
+				)
+			);
 
-		this.controller.importTransactions(
-			new TransactionImportRequestBuilder().build(3)
-				.setFile(this.encodeBase64("::data::"))
-		);
+		this.controller.importTransactions(new TransactionImportRequestBuilder().build(3));
 
-		verify(this.transactionResponseMapper).map(new TransactionBuilder().build(1));
-		verify(this.transactionResponseMapper).map(new TransactionBuilder().build(2));
+		verify(this.transactionResponseMapper).map(new TransactionDraftBuilder().build(5));
+		verify(this.transactionResponseMapper).map(new TransactionDraftBuilder().build(2));
 	}
 
 	@Test
-	void given_mapped_transactions_then_return_response() throws InvalidCsvException {
-		when(this.tabularDataParser.parse(any(), eq(';'))).thenReturn(List.of());
-		when(this.transactionExtractor.extract(any(), any())).thenReturn(new TransactionBuilder().buildList(2));
+	void given_mapped_transactions_then_return_response() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+		when(this.processTransactionsFileUseCase.execute(any(), any()))
+			.thenReturn(new TransactionDraftBuilder().buildList(3));
 		when(this.transactionResponseMapper.map(any()))
 			.thenReturn(new TransactionResponseBuilder().build(5))
+			.thenReturn(new TransactionResponseBuilder().build(8))
 			.thenReturn(new TransactionResponseBuilder().build(6));
 
 		ResponseEntity<TransactionImportResponse> response = this.controller.importTransactions(
-			new TransactionImportRequestBuilder().build(9)
-				.setFile(this.encodeBase64("::data::"))
+			new TransactionImportRequestBuilder().build(2)
 		);
 
 		assertEquals(200, response.getStatusCode().value());
 		assertEquals(
 			new TransactionImportResponse(Arrays.asList(
 				new TransactionResponseBuilder().build(5),
+				new TransactionResponseBuilder().build(8),
 				new TransactionResponseBuilder().build(6)
 			)),
 			response.getBody()
@@ -113,9 +96,11 @@ class TransactionControllerTest {
 	}
 
 	@Test
-	void given_invalid_base64_then_throw_exception() {
+	void given_invalid_base64_then_expect_error() throws Base64EncodingException {
+		when(this.base64Encoder.decode("::invalid-base64::")).thenThrow(Base64EncodingException.class);
+
 		assertThrows(
-			InvalidCsvException.class,
+			Base64EncodingException.class,
 			() -> this.controller.importTransactions(
 				new TransactionImportRequestBuilder().build(8).setFile("::invalid-base64::")
 			)
@@ -123,33 +108,23 @@ class TransactionControllerTest {
 	}
 
 	@Test
-	void given_tabular_data_parser_throws_exception_then_propagate_it() throws InvalidCsvException {
-		when(this.tabularDataParser.parse(any(), eq(';'))).thenThrow(new InvalidCsvException("::error::"));
+	void given_tabular_data_when_has_invalid_data_then_expect_error() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+		when(this.processTransactionsFileUseCase.execute(any(), any())).thenThrow(InvalidTabularDataException.class);
 
 		assertThrows(
-			InvalidCsvException.class,
-			() -> this.controller.importTransactions(
-				new TransactionImportRequestBuilder().build(6).setFile(this.encodeBase64("::data::"))
-			)
+			InvalidTabularDataException.class,
+			() -> this.controller.importTransactions(new TransactionImportRequestBuilder().build(3))
 		);
 	}
 
 	@Test
-	void given_transaction_extractor_throws_exception_then_propagate_it() throws InvalidCsvException {
-		when(this.tabularDataParser.parse(any(), eq(';'))).thenReturn(List.of());
-		when(this.transactionExtractor.extract(any(), any())).thenThrow(new InvalidCsvException("::error::"));
+	void given_project_when_its_configuration_is_not_valid_then_expect_error() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+		when(this.processTransactionsFileUseCase.execute(any(), any())).thenThrow(ProjectConfigurationException.class);
 
 		assertThrows(
-			InvalidCsvException.class,
-			() -> this.controller.importTransactions(
-				new TransactionImportRequestBuilder().build(7)
-					.setFile(this.encodeBase64("::data::"))
-			)
+			ProjectConfigurationException.class,
+			() -> this.controller.importTransactions(new TransactionImportRequestBuilder().build(3))
 		);
-	}
-
-	private String encodeBase64(String content) {
-		return Base64.getEncoder().encodeToString(content.getBytes());
 	}
 
 }

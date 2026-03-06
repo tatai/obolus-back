@@ -1,33 +1,35 @@
 package es.tatai.accounting.back.infrastructure.service;
 
-import es.tatai.accounting.back.domain.exception.InvalidCsvException;
+import es.tatai.accounting.back.domain.exception.InvalidTabularDataException;
+import es.tatai.accounting.back.domain.model.TabularData;
+import es.tatai.accounting.back.domain.model.TabularRow;
 import es.tatai.accounting.back.domain.service.TabularDataParser;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
 public class CsvTabularDataParser implements TabularDataParser {
 
 	@Override
-	public List<String[]> parse(byte[] content, char separator) throws InvalidCsvException {
-		List<String[]> result = new ArrayList<>();
+	public TabularData parse(byte[] content, char separator) throws InvalidTabularDataException {
+		TabularData.Builder dataBuilder = new TabularData.Builder();
 
-		try (BufferedReader reader = new BufferedReader(
+		int rowIndex = 0;
+		try(BufferedReader reader = new BufferedReader(
 			new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)
 		)) {
 			String line;
 			while ((line = reader.readLine()) != null) {
-				result.add(line.split(String.valueOf(separator)));
+				dataBuilder.addRow(new TabularRow(rowIndex++, Arrays.asList(line.split(String.valueOf(separator)))));
 			}
-		} catch (Exception e) {
-			throw new InvalidCsvException("Failed to parse CSV content", e);
+		} catch(Exception e) {
+			throw new InvalidTabularDataException("Failed to parse CSV content", e);
 		}
 
-		return result;
+		return dataBuilder.build();
 	}
 
 }

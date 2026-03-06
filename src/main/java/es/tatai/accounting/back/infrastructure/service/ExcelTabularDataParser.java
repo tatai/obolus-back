@@ -1,6 +1,8 @@
 package es.tatai.accounting.back.infrastructure.service;
 
-import es.tatai.accounting.back.domain.exception.InvalidCsvException;
+import es.tatai.accounting.back.domain.exception.InvalidTabularDataException;
+import es.tatai.accounting.back.domain.model.TabularData;
+import es.tatai.accounting.back.domain.model.TabularRow;
 import es.tatai.accounting.back.domain.service.TabularDataParser;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DateUtil;
@@ -19,30 +21,31 @@ public class ExcelTabularDataParser implements TabularDataParser {
 	private static final String DATE_FORMAT = "yyyy-MM-dd";
 
 	@Override
-	public List<String[]> parse(byte[] content, char separator) throws InvalidCsvException {
-		List<String[]> result = new ArrayList<>();
+	public TabularData parse(byte[] content, char separator) throws InvalidTabularDataException {
+		TabularData.Builder dataBuilder = new TabularData.Builder();
 
 		try(Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(content))) {
 			Sheet sheet = workbook.getSheetAt(0);
 
+			int rowIndex = 0;
 			for(Row row : sheet) {
 				int lastCellNum = row.getLastCellNum();
 				if(lastCellNum < 0) {
 					continue;
 				}
 
-				String[] rowData = new String[lastCellNum];
+				List<String> rowData = new ArrayList<>(lastCellNum);
 				for(int i = 0; i < lastCellNum; i++) {
 					Cell cell = row.getCell(i);
-					rowData[i] = getCellValueAsString(cell);
+					rowData.add(getCellValueAsString(cell));
 				}
-				result.add(rowData);
+				dataBuilder.addRow(new TabularRow(rowIndex++, rowData));
 			}
 		} catch(Exception e) {
-			throw new InvalidCsvException("Failed to parse Excel content", e);
+			throw new InvalidTabularDataException("Failed to parse Excel content", e);
 		}
 
-		return result;
+		return dataBuilder.build();
 	}
 
 	private String getCellValueAsString(Cell cell) {
