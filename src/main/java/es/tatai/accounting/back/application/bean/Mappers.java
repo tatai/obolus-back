@@ -4,12 +4,14 @@ import es.tatai.accounting.back.application.controller.account.AccountResponseMa
 import es.tatai.accounting.back.application.controller.category.CategoryResponseMapper;
 import es.tatai.accounting.back.application.controller.category_group.CategoryGroupResponseMapper;
 import es.tatai.accounting.back.application.controller.merchant.MerchantResponseMapper;
+import es.tatai.accounting.back.application.controller.place.PlaceResponseMapper;
 import es.tatai.accounting.back.application.controller.product.ProductResponseMapper;
 import es.tatai.accounting.back.application.controller.transaction.TransactionResponseMapper;
 import es.tatai.accounting.back.infrastructure.repository.AccountMapper;
 import es.tatai.accounting.back.infrastructure.repository.CategoryGroupMapper;
 import es.tatai.accounting.back.infrastructure.repository.CategoryMapper;
 import es.tatai.accounting.back.infrastructure.repository.MerchantMapper;
+import es.tatai.accounting.back.infrastructure.repository.PlaceMapper;
 import es.tatai.accounting.back.infrastructure.repository.ProductMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -70,6 +72,16 @@ public class Mappers {
 	@Bean
 	public MerchantResponseMapper merchantResponseMapper() {
 		return new MerchantResponseMapper();
+	}
+
+	@Bean
+	public PlaceMapper placeMapper() {
+		return new PlaceMapper();
+	}
+
+	@Bean
+	public PlaceResponseMapper placeResponseMapper() {
+		return new PlaceResponseMapper();
 	}
 
 }
