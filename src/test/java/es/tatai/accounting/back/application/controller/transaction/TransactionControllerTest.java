@@ -4,7 +4,7 @@ import es.tatai.accounting.back.FakeUuid;
 import es.tatai.accounting.back.domain.exception.Base64EncodingException;
 import es.tatai.accounting.back.domain.exception.InvalidTabularDataException;
 import es.tatai.accounting.back.domain.exception.ProjectConfigurationException;
-import es.tatai.accounting.back.domain.model.TransactionDraftBuilder;
+import es.tatai.accounting.back.domain.model.TransactionDraftPredictionBuilder;
 import es.tatai.accounting.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
 import es.tatai.accounting.back.domain.util.Base64Encoder;
 import org.junit.jupiter.api.Test;
@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,14 +39,14 @@ class TransactionControllerTest {
 	private TransactionResponseMapper transactionResponseMapper;
 
 	@Test
-	void given_request_then_convert_file_content() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+	void given_request_then_convert_file_content() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException, IOException {
 		this.controller.importTransactions(new TransactionImportRequestBuilder().build(4).setFile("::file-content::"));
 
 		verify(this.base64Encoder).decode("::file-content::");
 	}
 
 	@Test
-	void given_request_when_file_is_available_then_extract_transactions() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+	void given_request_when_file_is_available_then_extract_transactions() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException, IOException {
 		when(this.base64Encoder.decode(any())).thenReturn("::file-content::".getBytes());
 
 		this.controller.importTransactions(
@@ -56,25 +57,25 @@ class TransactionControllerTest {
 	}
 
 	@Test
-	void given_transactions_then_create_responses() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+	void given_transactions_then_create_responses() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException, IOException {
 		when(this.processTransactionsFileUseCase.execute(any(), any()))
 			.thenReturn(
 				Arrays.asList(
-					new TransactionDraftBuilder().build(5),
-					new TransactionDraftBuilder().build(2)
+					new TransactionDraftPredictionBuilder().build(5),
+					new TransactionDraftPredictionBuilder().build(2)
 				)
 			);
 
 		this.controller.importTransactions(new TransactionImportRequestBuilder().build(3));
 
-		verify(this.transactionResponseMapper).map(new TransactionDraftBuilder().build(5));
-		verify(this.transactionResponseMapper).map(new TransactionDraftBuilder().build(2));
+		verify(this.transactionResponseMapper).map(new TransactionDraftPredictionBuilder().build(5));
+		verify(this.transactionResponseMapper).map(new TransactionDraftPredictionBuilder().build(2));
 	}
 
 	@Test
-	void given_mapped_transactions_then_return_response() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+	void given_mapped_transactions_then_return_response() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException, IOException {
 		when(this.processTransactionsFileUseCase.execute(any(), any()))
-			.thenReturn(new TransactionDraftBuilder().buildList(3));
+			.thenReturn(new TransactionDraftPredictionBuilder().buildList(3));
 		when(this.transactionResponseMapper.map(any()))
 			.thenReturn(new TransactionResponseBuilder().build(5))
 			.thenReturn(new TransactionResponseBuilder().build(8))
@@ -108,7 +109,7 @@ class TransactionControllerTest {
 	}
 
 	@Test
-	void given_tabular_data_when_has_invalid_data_then_expect_error() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+	void given_tabular_data_when_has_invalid_data_then_expect_error() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException, IOException {
 		when(this.processTransactionsFileUseCase.execute(any(), any())).thenThrow(InvalidTabularDataException.class);
 
 		assertThrows(
@@ -118,11 +119,21 @@ class TransactionControllerTest {
 	}
 
 	@Test
-	void given_project_when_its_configuration_is_not_valid_then_expect_error() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
+	void given_project_when_its_configuration_is_not_valid_then_expect_error() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException, IOException {
 		when(this.processTransactionsFileUseCase.execute(any(), any())).thenThrow(ProjectConfigurationException.class);
 
 		assertThrows(
 			ProjectConfigurationException.class,
+			() -> this.controller.importTransactions(new TransactionImportRequestBuilder().build(3))
+		);
+	}
+
+	@Test
+	void given_prediction_service_when_network_fails_then_expect_error() throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException, IOException {
+		when(this.processTransactionsFileUseCase.execute(any(), any())).thenThrow(IOException.class);
+
+		assertThrows(
+			IOException.class,
 			() -> this.controller.importTransactions(new TransactionImportRequestBuilder().build(3))
 		);
 	}

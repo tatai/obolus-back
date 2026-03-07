@@ -51,7 +51,7 @@ class LocalPredictionServiceTest {
 
 			this.predictionService.name("::text::");
 
-			verify(this.predictionApi.name(new PredictNamePayload("::text::")));
+			verify(this.predictionApi).name(new PredictNamePayload("::text::"));
 		}
 
 		@Test
@@ -127,7 +127,7 @@ class LocalPredictionServiceTest {
 
 			this.predictionService.category("::name-label::");
 
-			verify(this.predictionApi.category(new PredictCategoryPayload("::name-label::")));
+			verify(this.predictionApi).category(new PredictCategoryPayload("::name-label::"));
 		}
 
 		@Test

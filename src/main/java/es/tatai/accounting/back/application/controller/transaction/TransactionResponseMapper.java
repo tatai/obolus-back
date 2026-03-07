@@ -1,15 +1,30 @@
 package es.tatai.accounting.back.application.controller.transaction;
 
-import es.tatai.accounting.back.domain.model.TransactionDraft;
+import es.tatai.accounting.back.domain.model.TransactionDraftPrediction;
+
+import java.util.List;
 
 public class TransactionResponseMapper {
 
-	public TransactionDraftResponse map(TransactionDraft transactionDraft) {
+	public TransactionDraftResponse map(TransactionDraftPrediction transactionDraftPrediction) {
 		TransactionDraftResponse response = new TransactionDraftResponse();
 
-		transactionDraft.date().ifPresent(response::setDate);
-		transactionDraft.text().ifPresent(response::setText);
-		transactionDraft.amount().ifPresent(response::setAmount);
+		transactionDraftPrediction.date().ifPresent(response::setDate);
+		transactionDraftPrediction.text().ifPresent(response::setText);
+		transactionDraftPrediction.amount().ifPresent(response::setAmount);
+
+		List<PredictedNameResponse> names = transactionDraftPrediction.namePrediction().names().stream()
+			.map(n -> new PredictedNameResponse(n.label(), n.confidence()))
+			.toList();
+		List<PredictedPlaceResponse> places = transactionDraftPrediction.namePrediction().places().stream()
+			.map(p -> new PredictedPlaceResponse(p.label(), p.confidence()))
+			.toList();
+		response.setNamePrediction(new PredictedNameResultResponse(names, places));
+
+		List<PredictedCategoryResponse> categories = transactionDraftPrediction.categoryPredictions().stream()
+			.map(c -> new PredictedCategoryResponse(c.label(), c.confidence()))
+			.toList();
+		response.setCategoryPredictions(categories);
 
 		return response;
 	}

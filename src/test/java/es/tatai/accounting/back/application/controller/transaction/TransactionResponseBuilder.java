@@ -12,8 +12,9 @@ public class TransactionResponseBuilder extends Builder<TransactionDraftResponse
 		return new TransactionDraftResponse()
 			.setDate(FakeClock.date(seed))
 			.setText("::text-" + seed + "::")
-			.setAmount(BigDecimal.valueOf(seed / 100.0));
+			.setAmount(BigDecimal.valueOf(seed / 100.0))
+			.setNamePrediction(new PredictedNameResultResponseBuilder().build(seed))
+			.setCategoryPredictions(new PredictedCategoryResponseBuilder().buildList(seed));
 	}
 
 }
-

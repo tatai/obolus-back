@@ -7,6 +7,7 @@ import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Accessors(chain = true)
@@ -21,5 +22,11 @@ public class TransactionDraftResponse {
 
 	@JsonProperty("amount")
 	private BigDecimal amount;
+
+	@JsonProperty("namePrediction")
+	private PredictedNameResultResponse namePrediction;
+
+	@JsonProperty("categoryPredictions")
+	private List<PredictedCategoryResponse> categoryPredictions;
 
 }

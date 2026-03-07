@@ -1,6 +1,7 @@
 package es.tatai.accounting.back.application.bean;
 
 import es.tatai.accounting.back.domain.repository.ProductRepository;
+import es.tatai.accounting.back.domain.service.PredictionService;
 import es.tatai.accounting.back.domain.service.TabularDataParser;
 import es.tatai.accounting.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import es.tatai.accounting.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
@@ -14,9 +15,10 @@ public class UseCases {
 	public ProcessTransactionsFileUseCase processTransactionsFileUseCase(
 		ProductRepository productRepository,
 		TabularDataParser tabularDataParser,
-		TransactionExtractorFactory transactionExtractorFactory
+		TransactionExtractorFactory transactionExtractorFactory,
+		PredictionService predictionService
 	) {
-		return new ProcessTransactionsFileUseCase(productRepository, tabularDataParser, transactionExtractorFactory);
+		return new ProcessTransactionsFileUseCase(productRepository, tabularDataParser, transactionExtractorFactory, predictionService);
 	}
 
 }
