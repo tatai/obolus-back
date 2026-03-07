@@ -3,12 +3,14 @@ package es.tatai.accounting.back.application.bean;
 import es.tatai.accounting.back.domain.repository.AccountRepository;
 import es.tatai.accounting.back.domain.repository.CategoryGroupRepository;
 import es.tatai.accounting.back.domain.repository.CategoryRepository;
+import es.tatai.accounting.back.domain.repository.MerchantRepository;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import es.tatai.accounting.back.domain.service.LabelGenerator;
 import es.tatai.accounting.back.domain.util.JsonHydrator;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
 import es.tatai.accounting.back.infrastructure.entity.CategoryEntity;
 import es.tatai.accounting.back.infrastructure.entity.CategoryGroupEntity;
+import es.tatai.accounting.back.infrastructure.entity.MerchantEntity;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntity;
 import es.tatai.accounting.back.infrastructure.repository.AccountMapper;
 import es.tatai.accounting.back.infrastructure.repository.CategoryGroupMapper;
@@ -18,7 +20,10 @@ import es.tatai.accounting.back.infrastructure.repository.LocalAccountRepository
 import es.tatai.accounting.back.infrastructure.repository.LocalCategoryGroupRepository;
 import es.tatai.accounting.back.infrastructure.repository.LocalCategoryGroupRepositoryHelper;
 import es.tatai.accounting.back.infrastructure.repository.LocalCategoryRepository;
+import es.tatai.accounting.back.infrastructure.repository.LocalMerchantRepository;
+import es.tatai.accounting.back.infrastructure.repository.LocalMerchantRepositoryHelper;
 import es.tatai.accounting.back.infrastructure.repository.LocalProductRepository;
+import es.tatai.accounting.back.infrastructure.repository.MerchantMapper;
 import es.tatai.accounting.back.infrastructure.repository.ProductMapper;
 import es.tatai.accounting.back.infrastructure.service.LocalLabelGenerator;
 import es.tatai.tools.database_query.Repository;
@@ -129,6 +134,29 @@ public class Repositories {
 	@Bean
 	public LabelGenerator labelGenerator() {
 		return new LocalLabelGenerator();
+	}
+
+	@Bean
+	public MerchantRepository merchantRepository(
+		Repository<MerchantEntity> merchantEntityRepository,
+		LocalMerchantRepositoryHelper localMerchantRepositoryHelper,
+		MerchantMapper merchantMapper,
+		Clock clock
+	) {
+		return new LocalMerchantRepository(merchantEntityRepository, localMerchantRepositoryHelper, merchantMapper, clock);
+	}
+
+	@Bean
+	public Repository<MerchantEntity> merchantEntityRepository(EntityManager entityManager) {
+		return new Repository<>(entityManager);
+	}
+
+	@Bean
+	public LocalMerchantRepositoryHelper localMerchantRepositoryHelper(
+		Repository<MerchantEntity> merchantEntityRepository,
+		MerchantMapper merchantMapper
+	) {
+		return new LocalMerchantRepositoryHelper(merchantEntityRepository, merchantMapper);
 	}
 
 }

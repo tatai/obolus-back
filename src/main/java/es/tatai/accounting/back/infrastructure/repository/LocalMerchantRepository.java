@@ -1,0 +1,97 @@
+package es.tatai.accounting.back.infrastructure.repository;
+
+import es.tatai.accounting.back.domain.exception.ResourceCreateException;
+import es.tatai.accounting.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.accounting.back.domain.exception.ResourceUpdateException;
+import es.tatai.accounting.back.domain.model.Merchant;
+import es.tatai.accounting.back.domain.repository.MerchantRepository;
+import es.tatai.accounting.back.infrastructure.entity.MerchantEntity;
+import es.tatai.accounting.back.infrastructure.entity.MerchantEntity_;
+import es.tatai.tools.database_query.Repository;
+import es.tatai.tools.database_query.exception.QueryExecuteException;
+import es.tatai.tools.database_query.exception.QueryInsertException;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.CriteriaUpdate;
+import jakarta.persistence.criteria.Root;
+import lombok.RequiredArgsConstructor;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@RequiredArgsConstructor
+public class LocalMerchantRepository implements MerchantRepository {
+
+	private final Repository<MerchantEntity> merchantRepository;
+	private final LocalMerchantRepositoryHelper localMerchantRepositoryHelper;
+	private final MerchantMapper merchantMapper;
+	private final Clock clock;
+
+	@Override
+	public List<Merchant> findAll() {
+		return this.merchantRepository.execute(
+			(CriteriaBuilder builder, CriteriaQuery<MerchantEntity> query) -> query.from(MerchantEntity.class),
+			MerchantEntity.class
+		).stream().map(this.merchantMapper::map).toList();
+	}
+
+	@Override
+	public Optional<Merchant> find(UUID id) {
+		return this.localMerchantRepositoryHelper.find(id);
+	}
+
+	@Override
+	public Merchant create(String name, String label) throws ResourceCreateException {
+		MerchantEntity merchant;
+		try {
+			merchant = this.merchantRepository.insert(
+				new MerchantEntity().setName(name).setLabel(label).setCreatedAt(LocalDateTime.now(this.clock))
+			);
+		} catch(QueryInsertException e) {
+			throw new ResourceCreateException(e);
+		}
+
+		return this.merchantMapper.map(merchant);
+	}
+
+	@Override
+	public Merchant update(UUID id, String name, String label) throws ResourceUpdateException, ResourceNotAvailableException {
+		int affectedRows;
+		try {
+			affectedRows = this.merchantRepository.update(
+				(CriteriaBuilder builder, CriteriaUpdate<MerchantEntity> query) -> {
+					Root<MerchantEntity> merchant = query.from(MerchantEntity.class);
+
+					query.set(merchant.get(MerchantEntity_.name), name)
+						.set(merchant.get(MerchantEntity_.label), label)
+						.where(builder.equal(merchant.get(MerchantEntity_.id), id));
+				},
+				MerchantEntity.class
+			);
+		} catch(QueryExecuteException e) {
+			throw new ResourceUpdateException(e);
+		}
+
+		if(affectedRows == 0) {
+			throw new ResourceNotAvailableException("Cannot update any merchant with id " + id);
+		}
+
+		return this.localMerchantRepositoryHelper.find(id)
+			.orElseThrow(() -> new ResourceNotAvailableException("Cannot load merchant with id " + id));
+	}
+
+	@Override
+	public boolean isValid(UUID id) {
+		return this.merchantRepository.count(
+			(CriteriaBuilder builder, CriteriaQuery<Long> query) -> {
+				Root<MerchantEntity> merchant = query.from(MerchantEntity.class);
+
+				query.select(builder.count(merchant)).where(builder.equal(merchant.get(MerchantEntity_.id), id));
+			}
+		) > 0;
+	}
+
+}
