@@ -68,7 +68,11 @@ public class CategoryController {
 		@PathVariable("id") @CategoryIsAvailable UUID id,
 		@RequestBody @Valid CategoryUpdateRequest request
 	) throws ResourceUpdateException, ResourceNotAvailableException {
-		return ResponseEntity.ok(this.categoryResponseMapper.map(this.categoryRepository.update(id, request.getName())));
+		return ResponseEntity.ok(
+			this.categoryResponseMapper.map(
+				this.categoryRepository.update(id, request.getName())
+			)
+		);
 	}
 
 }

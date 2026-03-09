@@ -205,9 +205,15 @@ class LocalMerchantRepositoryTest {
 
 		@Test
 		void given_input_when_entity_update_fails_then_expect_error() throws QueryExecuteException {
-			when(this.merchantRepository.update(any(), eq(MerchantEntity.class))).thenThrow(QueryExecuteException.class);
+			when(this.merchantRepository.update(
+				any(),
+				eq(MerchantEntity.class)
+			)).thenThrow(QueryExecuteException.class);
 
-			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::", "::label::"));
+			assertThrows(
+				ResourceUpdateException.class,
+				() -> this.repository.update(FakeUuid.uuid(9), "::name::", "::label::")
+			);
 		}
 
 		@Test

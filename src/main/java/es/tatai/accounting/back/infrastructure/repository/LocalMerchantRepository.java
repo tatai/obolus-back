@@ -58,7 +58,11 @@ public class LocalMerchantRepository implements MerchantRepository {
 	}
 
 	@Override
-	public Merchant update(UUID id, String name, String label) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Merchant update(
+		UUID id,
+		String name,
+		String label
+	) throws ResourceUpdateException, ResourceNotAvailableException {
 		int affectedRows;
 		try {
 			affectedRows = this.merchantRepository.update(

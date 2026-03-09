@@ -58,7 +58,11 @@ public class LocalPlaceRepository implements PlaceRepository {
 	}
 
 	@Override
-	public Place update(UUID id, String name, String label) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Place update(
+		UUID id,
+		String name,
+		String label
+	) throws ResourceUpdateException, ResourceNotAvailableException {
 		int affectedRows;
 		try {
 			affectedRows = this.placeRepository.update(

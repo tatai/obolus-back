@@ -18,7 +18,12 @@ public class UseCases {
 		TransactionExtractorFactory transactionExtractorFactory,
 		PredictionService predictionService
 	) {
-		return new ProcessTransactionsFileUseCase(productRepository, tabularDataParser, transactionExtractorFactory, predictionService);
+		return new ProcessTransactionsFileUseCase(
+			productRepository,
+			tabularDataParser,
+			transactionExtractorFactory,
+			predictionService
+		);
 	}
 
 }

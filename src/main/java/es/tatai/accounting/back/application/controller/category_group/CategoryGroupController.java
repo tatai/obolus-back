@@ -52,7 +52,11 @@ public class CategoryGroupController {
 		@PathVariable("id") @CategoryGroupIsAvailable UUID id,
 		@RequestBody @Valid CategoryGroupUpdateRequest request
 	) throws ResourceUpdateException, ResourceNotAvailableException {
-		return ResponseEntity.ok(this.categoryGroupResponseMapper.map(this.categoryGroupRepository.update(id, request.getName())));
+		return ResponseEntity.ok(
+			this.categoryGroupResponseMapper.map(
+				this.categoryGroupRepository.update(id, request.getName())
+			)
+		);
 	}
 
 }

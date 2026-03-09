@@ -21,7 +21,7 @@ public class ProductOnRequestDeserializer extends JsonDeserializer<ProductOnRequ
 	public ProductOnRequest deserialize(
 		JsonParser jsonParser,
 		DeserializationContext deserializationContext
-	) throws IOException, JacksonException {
+	) throws IOException {
 		String value;
 		try {
 			value = jsonParser.getValueAsString();

@@ -207,7 +207,10 @@ class LocalPlaceRepositoryTest {
 		void given_input_when_entity_update_fails_then_expect_error() throws QueryExecuteException {
 			when(this.placeRepository.update(any(), eq(PlaceEntity.class))).thenThrow(QueryExecuteException.class);
 
-			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::", "::label::"));
+			assertThrows(
+				ResourceUpdateException.class,
+				() -> this.repository.update(FakeUuid.uuid(9), "::name::", "::label::")
+			);
 		}
 
 		@Test

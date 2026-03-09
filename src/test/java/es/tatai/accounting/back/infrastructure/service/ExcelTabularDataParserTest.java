@@ -101,11 +101,11 @@ class ExcelTabularDataParserTest {
 	}
 
 	private byte[] createExcelFile(String[][] data) throws IOException {
-		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+		try(Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 			Sheet sheet = workbook.createSheet();
-			for (int i = 0; i < data.length; i++) {
+			for(int i = 0; i < data.length; i++) {
 				Row row = sheet.createRow(i);
-				for (int j = 0; j < data[i].length; j++) {
+				for(int j = 0; j < data[i].length; j++) {
 					row.createCell(j).setCellValue(data[i][j]);
 				}
 			}
@@ -115,7 +115,7 @@ class ExcelTabularDataParserTest {
 	}
 
 	private byte[] createExcelFileWithNumericValues() throws IOException {
-		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+		try(Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 			Sheet sheet = workbook.createSheet();
 			Row headerRow = sheet.createRow(0);
 			headerRow.createCell(0).setCellValue("Integer");
@@ -131,7 +131,7 @@ class ExcelTabularDataParserTest {
 	}
 
 	private byte[] createExcelFileWithDateValue() throws IOException {
-		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+		try(Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 			Sheet sheet = workbook.createSheet();
 			Row headerRow = sheet.createRow(0);
 			headerRow.createCell(0).setCellValue("Date");
@@ -152,7 +152,7 @@ class ExcelTabularDataParserTest {
 	}
 
 	private byte[] createExcelFileWithEmptyCells() throws IOException {
-		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+		try(Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 			Sheet sheet = workbook.createSheet();
 			Row headerRow = sheet.createRow(0);
 			headerRow.createCell(0).setCellValue("Col1");
@@ -169,7 +169,7 @@ class ExcelTabularDataParserTest {
 	}
 
 	private byte[] createExcelFileWithBooleanValue() throws IOException {
-		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+		try(Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 			Sheet sheet = workbook.createSheet();
 			Row headerRow = sheet.createRow(0);
 			headerRow.createCell(0).setCellValue("Boolean");
@@ -183,7 +183,7 @@ class ExcelTabularDataParserTest {
 	}
 
 	private byte[] createEmptyExcelFile() throws IOException {
-		try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+		try(Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 			workbook.createSheet();
 			workbook.write(out);
 			return out.toByteArray();

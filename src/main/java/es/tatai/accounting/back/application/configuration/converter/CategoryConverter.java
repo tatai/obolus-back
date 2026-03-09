@@ -22,7 +22,7 @@ public class CategoryConverter implements Converter<String, Category> {
 		UUID id;
 		try {
 			id = UUID.fromString(idAsString);
-		} catch (IllegalArgumentException exception) {
+		} catch(IllegalArgumentException exception) {
 			throw new ResourceNotFoundByConverterException();
 		}
 

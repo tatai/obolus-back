@@ -7,7 +7,7 @@ public class TransactionImportResponseBuilder extends Builder<TransactionImportR
 	@Override
 	public TransactionImportResponse build(int seed) {
 		return new TransactionImportResponse(
-			new TransactionResponseBuilder().buildList(seed)
+			new TransactionDraftResponseBuilder().buildList(seed)
 		);
 	}
 

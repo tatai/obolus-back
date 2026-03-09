@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class TransactionDraftResponseMapperTest {
 
 	@InjectMocks
-	private TransactionResponseMapper mapper;
+	private TransactionDraftResponseMapper mapper;
 
 	@Test
 	void given_input_then_map_values() {

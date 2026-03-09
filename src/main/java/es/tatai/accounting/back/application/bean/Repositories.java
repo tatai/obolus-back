@@ -6,14 +6,17 @@ import es.tatai.accounting.back.domain.repository.CategoryRepository;
 import es.tatai.accounting.back.domain.repository.MerchantRepository;
 import es.tatai.accounting.back.domain.repository.PlaceRepository;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
+import es.tatai.accounting.back.domain.repository.TransactionRepository;
 import es.tatai.accounting.back.domain.service.LabelGenerator;
 import es.tatai.accounting.back.domain.util.JsonHydrator;
+import es.tatai.accounting.back.domain.util.Sha256Hasher;
 import es.tatai.accounting.back.infrastructure.entity.AccountEntity;
 import es.tatai.accounting.back.infrastructure.entity.CategoryEntity;
 import es.tatai.accounting.back.infrastructure.entity.CategoryGroupEntity;
 import es.tatai.accounting.back.infrastructure.entity.MerchantEntity;
 import es.tatai.accounting.back.infrastructure.entity.PlaceEntity;
 import es.tatai.accounting.back.infrastructure.entity.ProductEntity;
+import es.tatai.accounting.back.infrastructure.entity.TransactionEntity;
 import es.tatai.accounting.back.infrastructure.repository.AccountMapper;
 import es.tatai.accounting.back.infrastructure.repository.CategoryGroupMapper;
 import es.tatai.accounting.back.infrastructure.repository.CategoryMapper;
@@ -27,9 +30,11 @@ import es.tatai.accounting.back.infrastructure.repository.LocalMerchantRepositor
 import es.tatai.accounting.back.infrastructure.repository.LocalPlaceRepository;
 import es.tatai.accounting.back.infrastructure.repository.LocalPlaceRepositoryHelper;
 import es.tatai.accounting.back.infrastructure.repository.LocalProductRepository;
+import es.tatai.accounting.back.infrastructure.repository.LocalTransactionRepository;
 import es.tatai.accounting.back.infrastructure.repository.MerchantMapper;
 import es.tatai.accounting.back.infrastructure.repository.PlaceMapper;
 import es.tatai.accounting.back.infrastructure.repository.ProductMapper;
+import es.tatai.accounting.back.infrastructure.repository.TransactionMapper;
 import es.tatai.accounting.back.infrastructure.service.LocalLabelGenerator;
 import es.tatai.tools.database_query.Repository;
 import jakarta.persistence.EntityManager;
@@ -148,7 +153,12 @@ public class Repositories {
 		MerchantMapper merchantMapper,
 		Clock clock
 	) {
-		return new LocalMerchantRepository(merchantEntityRepository, localMerchantRepositoryHelper, merchantMapper, clock);
+		return new LocalMerchantRepository(
+			merchantEntityRepository,
+			localMerchantRepositoryHelper,
+			merchantMapper,
+			clock
+		);
 	}
 
 	@Bean
@@ -185,6 +195,21 @@ public class Repositories {
 		PlaceMapper placeMapper
 	) {
 		return new LocalPlaceRepositoryHelper(placeEntityRepository, placeMapper);
+	}
+
+	@Bean
+	public TransactionRepository transactionRepository(
+		Repository<TransactionEntity> transactionEntityRepository,
+		TransactionMapper transactionMapper,
+		Sha256Hasher sha256Hasher,
+		Clock clock
+	) {
+		return new LocalTransactionRepository(transactionEntityRepository, transactionMapper, sha256Hasher, clock);
+	}
+
+	@Bean
+	public Repository<TransactionEntity> transactionEntityRepository(EntityManager entityManager) {
+		return new Repository<>(entityManager);
 	}
 
 }

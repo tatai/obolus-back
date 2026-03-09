@@ -184,7 +184,9 @@ public class SimplifiedRequestLoggerInterceptor implements Interceptor {
 
 	private boolean bodyHasUnknownEncoding(Headers headers) {
 		String contentEncoding = headers.get("Content-Encoding");
-		return nonNull(contentEncoding) && !contentEncoding.equalsIgnoreCase("identity") && !contentEncoding.equalsIgnoreCase(
+		return nonNull(contentEncoding)
+			&& !contentEncoding.equalsIgnoreCase("identity")
+			&& !contentEncoding.equalsIgnoreCase(
 			"gzip");
 	}
 

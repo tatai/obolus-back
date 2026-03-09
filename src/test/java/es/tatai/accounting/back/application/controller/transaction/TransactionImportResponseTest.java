@@ -12,10 +12,10 @@ class TransactionImportResponseTest {
 	@Test
 	void given_values_then_return_them() {
 		TransactionImportResponse response = new TransactionImportResponse(
-			new TransactionResponseBuilder().buildList(3)
+			new TransactionDraftResponseBuilder().buildList(3)
 		);
 
-		assertEquals(new TransactionResponseBuilder().buildList(3), response.transactions());
+		assertEquals(new TransactionDraftResponseBuilder().buildList(3), response.transactions());
 	}
 
 }

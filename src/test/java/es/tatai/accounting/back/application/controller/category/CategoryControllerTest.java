@@ -123,7 +123,8 @@ class CategoryControllerTest {
 				.thenReturn(new CategoryResponseBuilder().build(8))
 				.thenReturn(new CategoryResponseBuilder().build(6));
 
-			ResponseEntity<CategoryListResponse> response = this.controller.listByCategoryGroup(new CategoryGroupBuilder().build(5));
+			ResponseEntity<CategoryListResponse> response = this.controller.listByCategoryGroup(new CategoryGroupBuilder().build(
+				5));
 
 			assertEquals(200, response.getStatusCode().value());
 			assertEquals(
@@ -181,7 +182,8 @@ class CategoryControllerTest {
 		void given_request_then_create_category() throws ResourceCreateException {
 			when(this.categoryRepository.create(any(), any())).thenReturn(new CategoryBuilder().build(2));
 
-			this.controller.create(new CategoryCreateRequest().setName("::name::").setCategoryGroupId(FakeUuid.uuid(5)));
+			this.controller.create(new CategoryCreateRequest().setName("::name::")
+				.setCategoryGroupId(FakeUuid.uuid(5)));
 
 			verify(this.categoryRepository).create("::name::", FakeUuid.uuid(5));
 		}
@@ -200,7 +202,8 @@ class CategoryControllerTest {
 			when(this.categoryRepository.create(any(), any())).thenReturn(new CategoryBuilder().build(2));
 			when(this.categoryResponseMapper.map(any())).thenReturn(new CategoryResponseBuilder().build(5));
 
-			ResponseEntity<CategoryResponse> response = this.controller.create(new CategoryCreateRequestBuilder().build(6));
+			ResponseEntity<CategoryResponse> response = this.controller.create(new CategoryCreateRequestBuilder().build(
+				6));
 
 			assertEquals(200, response.getStatusCode().value());
 			assertEquals(new CategoryResponseBuilder().build(5), response.getBody());

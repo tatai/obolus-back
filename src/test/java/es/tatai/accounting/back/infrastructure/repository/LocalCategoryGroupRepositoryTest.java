@@ -108,7 +108,8 @@ class LocalCategoryGroupRepositoryTest {
 
 		@Test
 		void given_id_when_resource_is_available_then_return_it() {
-			when(this.localCategoryGroupRepositoryHelper.find(any())).thenReturn(Optional.of(new CategoryGroupBuilder().build(7)));
+			when(this.localCategoryGroupRepositoryHelper.find(any())).thenReturn(Optional.of(new CategoryGroupBuilder().build(
+				7)));
 
 			Optional<CategoryGroup> categoryGroup = this.repository.find(FakeUuid.uuid(3));
 
@@ -205,7 +206,8 @@ class LocalCategoryGroupRepositoryTest {
 
 		@Test
 		void given_input_when_entity_update_fails_then_expect_error() throws QueryExecuteException {
-			when(this.categoryGroupRepository.update(any(), eq(CategoryGroupEntity.class))).thenThrow(QueryExecuteException.class);
+			when(this.categoryGroupRepository.update(any(), eq(CategoryGroupEntity.class))).thenThrow(
+				QueryExecuteException.class);
 
 			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::"));
 		}

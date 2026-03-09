@@ -142,7 +142,8 @@ class CategoryGroupControllerTest {
 			when(this.categoryGroupRepository.create(any())).thenReturn(new CategoryGroupBuilder().build(2));
 			when(this.categoryGroupResponseMapper.map(any())).thenReturn(new CategoryGroupResponseBuilder().build(5));
 
-			ResponseEntity<CategoryGroupResponse> response = this.controller.create(new CategoryGroupCreateRequestBuilder().build(6));
+			ResponseEntity<CategoryGroupResponse> response = this.controller.create(new CategoryGroupCreateRequestBuilder().build(
+				6));
 
 			assertEquals(200, response.getStatusCode().value());
 			assertEquals(new CategoryGroupResponseBuilder().build(5), response.getBody());

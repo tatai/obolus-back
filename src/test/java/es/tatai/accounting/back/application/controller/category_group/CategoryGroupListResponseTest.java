@@ -11,7 +11,8 @@ class CategoryGroupListResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		CategoryGroupListResponse response = new CategoryGroupListResponse(new CategoryGroupResponseBuilder().buildList(5));
+		CategoryGroupListResponse response = new CategoryGroupListResponse(new CategoryGroupResponseBuilder().buildList(
+			5));
 
 		assertEquals(new CategoryGroupResponseBuilder().buildList(5), response.categoryGroups());
 	}

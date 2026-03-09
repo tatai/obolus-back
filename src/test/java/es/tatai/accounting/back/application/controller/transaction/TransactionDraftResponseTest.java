@@ -6,7 +6,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -32,7 +31,7 @@ class TransactionDraftResponseTest {
 
 	@Test
 	void given_values_when_optional_are_not_set_then_return_empty() {
-		TransactionDraftResponse response = new TransactionResponseBuilder().build(5)
+		TransactionDraftResponse response = new TransactionDraftResponseBuilder().build(5)
 			.setDate(null)
 			.setText(null)
 			.setAmount(null)

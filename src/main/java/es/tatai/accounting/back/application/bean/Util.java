@@ -5,6 +5,7 @@ import es.tatai.accounting.back.application.request.ProductOnRequestDeserializer
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import es.tatai.accounting.back.domain.util.Base64Encoder;
 import es.tatai.accounting.back.domain.util.JsonHydrator;
+import es.tatai.accounting.back.domain.util.Sha256Hasher;
 import es.tatai.accounting.back.infrastructure.util.JacksonJsonHydrator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,6 +36,11 @@ public class Util {
 	@Bean
 	public JsonHydrator jsonHydrator(ObjectMapper objectMapper) {
 		return new JacksonJsonHydrator(objectMapper);
+	}
+
+	@Bean
+	public Sha256Hasher sha256Hasher() {
+		return new Sha256Hasher();
 	}
 
 	@Bean

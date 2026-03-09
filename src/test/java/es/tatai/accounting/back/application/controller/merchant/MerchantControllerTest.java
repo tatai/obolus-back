@@ -142,7 +142,8 @@ class MerchantControllerTest {
 			when(this.merchantRepository.create(any(), any())).thenReturn(new MerchantBuilder().build(2));
 			when(this.merchantResponseMapper.map(any())).thenReturn(new MerchantResponseBuilder().build(5));
 
-			ResponseEntity<MerchantResponse> response = this.controller.create(new MerchantCreateRequestBuilder().build(6));
+			ResponseEntity<MerchantResponse> response = this.controller.create(new MerchantCreateRequestBuilder().build(
+				6));
 
 			assertEquals(200, response.getStatusCode().value());
 			assertEquals(new MerchantResponseBuilder().build(5), response.getBody());
@@ -175,7 +176,10 @@ class MerchantControllerTest {
 		void given_request_then_update_merchant() throws ResourceUpdateException, ResourceNotAvailableException {
 			when(this.merchantRepository.update(any(), any(), any())).thenReturn(new MerchantBuilder().build(5));
 
-			this.controller.update(FakeUuid.uuid(3), new MerchantUpdateRequest().setName("::name::").setLabel("::label::"));
+			this.controller.update(
+				FakeUuid.uuid(3),
+				new MerchantUpdateRequest().setName("::name::").setLabel("::label::")
+			);
 
 			verify(this.merchantRepository).update(FakeUuid.uuid(3), "::name::", "::label::");
 		}

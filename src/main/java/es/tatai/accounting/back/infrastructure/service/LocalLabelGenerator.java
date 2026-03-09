@@ -26,13 +26,13 @@ public class LocalLabelGenerator implements LabelGenerator {
 
 	@Override
 	public String generate(String name) {
-		if (name == null || name.isBlank()) {
+		if(name == null || name.isBlank()) {
 			return "";
 		}
 
 		String result = name;
 
-		for (Map.Entry<String, String> entry : SPECIAL_CHARACTERS.entrySet()) {
+		for(Map.Entry<String, String> entry : SPECIAL_CHARACTERS.entrySet()) {
 			result = result.replace(entry.getKey(), entry.getValue());
 		}
 

@@ -43,7 +43,10 @@ public class LocalCategoryRepository implements CategoryRepository {
 				Root<CategoryGroupEntity> categoryGroup = query.from(CategoryGroupEntity.class);
 
 				query.multiselect(category, categoryGroup)
-					.where(builder.equal(category.get(CategoryEntity_.categoryGroupId), categoryGroup.get(CategoryGroupEntity_.id)));
+					.where(builder.equal(
+						category.get(CategoryEntity_.categoryGroupId),
+						categoryGroup.get(CategoryGroupEntity_.id)
+					));
 			}
 		);
 
@@ -65,7 +68,10 @@ public class LocalCategoryRepository implements CategoryRepository {
 				query.multiselect(category, categoryGroup)
 					.where(
 						builder.equal(category.get(CategoryEntity_.categoryGroupId), categoryGroupId),
-						builder.equal(category.get(CategoryEntity_.categoryGroupId), categoryGroup.get(CategoryGroupEntity_.id))
+						builder.equal(
+							category.get(CategoryEntity_.categoryGroupId),
+							categoryGroup.get(CategoryGroupEntity_.id)
+						)
 					);
 			}
 		);
@@ -88,12 +94,15 @@ public class LocalCategoryRepository implements CategoryRepository {
 				query.multiselect(category, categoryGroup)
 					.where(
 						builder.equal(category.get(CategoryEntity_.id), id),
-						builder.equal(category.get(CategoryEntity_.categoryGroupId), categoryGroup.get(CategoryGroupEntity_.id))
+						builder.equal(
+							category.get(CategoryEntity_.categoryGroupId),
+							categoryGroup.get(CategoryGroupEntity_.id)
+						)
 					);
 			}
 		);
 
-		if (results.isEmpty()) {
+		if(results.isEmpty()) {
 			return Optional.empty();
 		}
 
@@ -115,7 +124,7 @@ public class LocalCategoryRepository implements CategoryRepository {
 					.setCategoryGroupId(categoryGroupId)
 					.setCreatedAt(LocalDateTime.now(this.clock))
 			);
-		} catch (QueryInsertException e) {
+		} catch(QueryInsertException e) {
 			throw new ResourceCreateException(e);
 		}
 
@@ -143,11 +152,11 @@ public class LocalCategoryRepository implements CategoryRepository {
 				},
 				CategoryEntity.class
 			);
-		} catch (QueryExecuteException e) {
+		} catch(QueryExecuteException e) {
 			throw new ResourceUpdateException(e);
 		}
 
-		if (affectedRows == 0) {
+		if(affectedRows == 0) {
 			throw new ResourceNotAvailableException("Cannot update any category with id " + id);
 		}
 

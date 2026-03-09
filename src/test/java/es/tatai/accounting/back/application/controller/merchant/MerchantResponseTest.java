@@ -13,7 +13,12 @@ class MerchantResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		MerchantResponse response = new MerchantResponse(FakeUuid.uuid(7), "::name::", "::label::", FakeClock.dateTime(3));
+		MerchantResponse response = new MerchantResponse(
+			FakeUuid.uuid(7),
+			"::name::",
+			"::label::",
+			FakeClock.dateTime(3)
+		);
 
 		assertEquals(FakeUuid.uuid(7), response.id());
 		assertEquals("::name::", response.name());

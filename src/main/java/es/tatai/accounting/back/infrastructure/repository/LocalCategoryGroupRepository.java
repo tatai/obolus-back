@@ -88,7 +88,8 @@ public class LocalCategoryGroupRepository implements CategoryGroupRepository {
 			(CriteriaBuilder builder, CriteriaQuery<Long> query) -> {
 				Root<CategoryGroupEntity> categoryGroup = query.from(CategoryGroupEntity.class);
 
-				query.select(builder.count(categoryGroup)).where(builder.equal(categoryGroup.get(CategoryGroupEntity_.id), id));
+				query.select(builder.count(categoryGroup))
+					.where(builder.equal(categoryGroup.get(CategoryGroupEntity_.id), id));
 			}
 		) > 0;
 	}

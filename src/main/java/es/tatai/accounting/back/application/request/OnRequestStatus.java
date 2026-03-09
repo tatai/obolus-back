@@ -5,6 +5,6 @@ public enum OnRequestStatus {
 	AVAILABLE,
 	UNAVAILABLE,
 	INVALID,
-	NULL;
+	NULL
 
 }

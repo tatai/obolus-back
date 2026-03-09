@@ -175,7 +175,10 @@ class PlaceControllerTest {
 		void given_request_then_update_place() throws ResourceUpdateException, ResourceNotAvailableException {
 			when(this.placeRepository.update(any(), any(), any())).thenReturn(new PlaceBuilder().build(5));
 
-			this.controller.update(FakeUuid.uuid(3), new PlaceUpdateRequest().setName("::name::").setLabel("::label::"));
+			this.controller.update(
+				FakeUuid.uuid(3),
+				new PlaceUpdateRequest().setName("::name::").setLabel("::label::")
+			);
 
 			verify(this.placeRepository).update(FakeUuid.uuid(3), "::name::", "::label::");
 		}

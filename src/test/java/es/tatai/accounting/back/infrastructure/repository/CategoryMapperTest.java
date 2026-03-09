@@ -65,7 +65,13 @@ class CategoryMapperTest {
 		);
 
 		assertEquals(
-			new Category(FakeUuid.uuid(7), "::name::", "::label::", new CategoryGroupBuilder().build(5), FakeClock.dateTime(3)),
+			new Category(
+				FakeUuid.uuid(7),
+				"::name::",
+				"::label::",
+				new CategoryGroupBuilder().build(5),
+				FakeClock.dateTime(3)
+			),
 			category
 		);
 	}

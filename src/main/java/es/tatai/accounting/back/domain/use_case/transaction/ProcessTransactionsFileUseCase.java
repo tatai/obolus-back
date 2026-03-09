@@ -55,14 +55,14 @@ public class ProcessTransactionsFileUseCase {
 			);
 
 		List<TransactionDraftPrediction> predictions = new ArrayList<>();
-		for (TransactionDraft draft : drafts) {
+		for(TransactionDraft draft : drafts) {
 			predictions.add(enrich(draft));
 		}
 		return predictions;
 	}
 
 	private TransactionDraftPrediction enrich(TransactionDraft draft) throws IOException {
-		if (draft.text().isEmpty()) {
+		if(draft.text().isEmpty()) {
 			return new TransactionDraftPrediction(
 				draft.date(),
 				draft.text(),
@@ -75,9 +75,10 @@ public class ProcessTransactionsFileUseCase {
 		NamePredictionResult namePrediction = this.predictionService.name(draft.text().get());
 
 		List<CategoryPrediction> categoryPredictions;
-		if (namePrediction.names().isEmpty()) {
+		if(namePrediction.names().isEmpty()) {
 			categoryPredictions = List.of();
-		} else {
+		}
+		else {
 			String label = namePrediction.names().stream()
 				.max(Comparator.comparing(NamePrediction::confidence))
 				.get()
