@@ -1,6 +1,7 @@
 package es.tatai.accounting.back.application.controller.catalog;
 
 import es.tatai.accounting.back.domain.repository.AccountRepository;
+import es.tatai.accounting.back.domain.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,12 +13,23 @@ public class CatalogController {
 
 	private final AccountRepository accountRepository;
 	private final CatalogAccountResponseMapper catalogAccountResponseMapper;
+	private final ProductRepository productRepository;
+	private final CatalogProductResponseMapper catalogProductResponseMapper;
 
 	@GetMapping("/catalog/accounts")
 	public ResponseEntity<CatalogAccountsResponse> accounts() {
 		return ResponseEntity.ok(new CatalogAccountsResponse(
 			this.accountRepository.findAll().stream()
 				.map(this.catalogAccountResponseMapper::map)
+				.toList()
+		));
+	}
+
+	@GetMapping("/catalog/products")
+	public ResponseEntity<CatalogProductsResponse> products() {
+		return ResponseEntity.ok(new CatalogProductsResponse(
+			this.productRepository.findAll().stream()
+				.map(this.catalogProductResponseMapper::map)
 				.toList()
 		));
 	}
