@@ -174,16 +174,16 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_then_update_product() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.update(any(), any())).thenReturn(new ProductBuilder().build(5));
+			when(this.productRepository.update(any(), any(), any())).thenReturn(new ProductBuilder().build(5));
 
-			this.controller.update(FakeUuid.uuid(3), new ProductUpdateRequest().setName("::name::"));
+			this.controller.update(FakeUuid.uuid(3), new ProductUpdateRequest().setName("::name::").setAccountId(FakeUuid.uuid(7)));
 
-			verify(this.productRepository).update(FakeUuid.uuid(3), "::name::");
+			verify(this.productRepository).update(FakeUuid.uuid(3), "::name::", FakeUuid.uuid(7));
 		}
 
 		@Test
 		void given_request_when_product_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.update(any(), any())).thenReturn(new ProductBuilder().build(7));
+			when(this.productRepository.update(any(), any(), any())).thenReturn(new ProductBuilder().build(7));
 
 			this.controller.update(FakeUuid.uuid(3), new ProductUpdateRequestBuilder().build(3));
 
@@ -192,7 +192,7 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_when_product_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.update(any(), any())).thenReturn(new ProductBuilder().build(7));
+			when(this.productRepository.update(any(), any(), any())).thenReturn(new ProductBuilder().build(7));
 			when(this.productResponseMapper.map(any())).thenReturn(new ProductResponseBuilder().build(5));
 
 			ResponseEntity<ProductResponse> response = this.controller.update(
@@ -206,7 +206,7 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_when_product_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.update(any(), any())).thenThrow(ResourceUpdateException.class);
+			when(this.productRepository.update(any(), any(), any())).thenThrow(ResourceUpdateException.class);
 
 			assertThrows(
 				ResourceUpdateException.class,
@@ -216,7 +216,7 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_when_product_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.update(any(), any())).thenThrow(ResourceNotAvailableException.class);
+			when(this.productRepository.update(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
 
 			assertThrows(
 				ResourceNotAvailableException.class,

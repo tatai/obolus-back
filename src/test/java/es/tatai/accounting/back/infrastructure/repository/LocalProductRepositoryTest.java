@@ -371,7 +371,7 @@ class LocalProductRepositoryTest {
 			when(this.productRepository.execute(any())).thenReturn(List.of(new TupleBuilder().build(1)));
 			when(this.productMapper.map(any(), any())).thenReturn(new ProductBuilder().build(2));
 
-			this.repository.update(FakeUuid.uuid(6), "::new-name::");
+			this.repository.update(FakeUuid.uuid(6), "::new-name::", FakeUuid.uuid(4));
 
 			verify(this.productRepository).update(any(), eq(ProductEntity.class));
 		}
@@ -380,7 +380,7 @@ class LocalProductRepositoryTest {
 		void given_input_when_entity_update_fails_then_expect_error() throws QueryExecuteException {
 			when(this.productRepository.update(any(), eq(ProductEntity.class))).thenThrow(QueryExecuteException.class);
 
-			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::"));
+			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::", FakeUuid.uuid(2)));
 		}
 
 		@Test
@@ -389,7 +389,7 @@ class LocalProductRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(2), "::name::")
+				() -> this.repository.update(FakeUuid.uuid(2), "::name::", FakeUuid.uuid(8))
 			);
 		}
 
@@ -399,7 +399,7 @@ class LocalProductRepositoryTest {
 			when(this.productRepository.execute(any())).thenReturn(List.of(new TupleBuilder().build(1)));
 			when(this.productMapper.map(any(), any())).thenReturn(new ProductBuilder().build(5));
 
-			this.repository.update(FakeUuid.uuid(6), "::name::");
+			this.repository.update(FakeUuid.uuid(6), "::name::", FakeUuid.uuid(3));
 
 			verify(this.productRepository).execute(any());
 		}
@@ -410,7 +410,7 @@ class LocalProductRepositoryTest {
 			when(this.productRepository.execute(any())).thenReturn(List.of(new TupleBuilder().build(1)));
 			when(this.productMapper.map(any(), any())).thenReturn(new ProductBuilder().build(2));
 
-			Product product = this.repository.update(FakeUuid.uuid(8), "::name::");
+			Product product = this.repository.update(FakeUuid.uuid(8), "::name::", FakeUuid.uuid(7));
 
 			assertEquals(new ProductBuilder().build(2), product);
 		}
@@ -422,7 +422,7 @@ class LocalProductRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(5), "::name::")
+				() -> this.repository.update(FakeUuid.uuid(5), "::name::", FakeUuid.uuid(1))
 			);
 		}
 	}

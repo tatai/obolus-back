@@ -20,7 +20,7 @@ public interface ProductRepository {
 
 	Product create(String name, UUID accountId) throws ResourceCreateException;
 
-	Product update(UUID id, String name) throws ResourceUpdateException, ResourceNotAvailableException;
+	Product update(UUID id, String name, UUID accountId) throws ResourceUpdateException, ResourceNotAvailableException;
 
 	boolean isValid(UUID id);
 

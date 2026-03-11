@@ -155,7 +155,7 @@ public class LocalProductRepository implements ProductRepository {
 	}
 
 	@Override
-	public Product update(UUID id, String name) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Product update(UUID id, String name, UUID accountId) throws ResourceUpdateException, ResourceNotAvailableException {
 		int affectedRows;
 		try {
 			affectedRows = this.productRepository.update(
@@ -163,6 +163,7 @@ public class LocalProductRepository implements ProductRepository {
 					Root<ProductEntity> product = query.from(ProductEntity.class);
 
 					query.set(product.get(ProductEntity_.name), name)
+						.set(product.get(ProductEntity_.accountId), accountId)
 						.where(builder.equal(product.get(ProductEntity_.id), id));
 				},
 				ProductEntity.class

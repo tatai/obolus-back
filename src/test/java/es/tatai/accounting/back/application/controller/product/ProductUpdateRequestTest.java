@@ -1,5 +1,6 @@
 package es.tatai.accounting.back.application.controller.product;
 
+import es.tatai.accounting.back.FakeUuid;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -11,9 +12,10 @@ class ProductUpdateRequestTest {
 
 	@Test
 	void given_values_then_return_them() {
-		ProductUpdateRequest request = new ProductUpdateRequest().setName("::name::");
+		ProductUpdateRequest request = new ProductUpdateRequest().setName("::name::").setAccountId(FakeUuid.uuid(3));
 
 		assertEquals("::name::", request.getName());
+		assertEquals(FakeUuid.uuid(3), request.getAccountId());
 	}
 
 }

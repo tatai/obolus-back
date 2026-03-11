@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import java.util.UUID;
+
 @Data
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -16,6 +18,10 @@ public class ProductUpdateRequest {
 	@Size(min = 1, max = 128, message = "length")
 	@JsonProperty("name")
 	private String name;
+
+	@NotNull(message = "required")
+	@JsonProperty("accountId")
+	private UUID accountId;
 
 }
 
