@@ -6,6 +6,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.UUID;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record CatalogProductResponse(@JsonProperty("id") UUID id, @JsonProperty("name") String name) {
+public record CatalogProductResponse(
+	@JsonProperty("id") UUID id,
+	@JsonProperty("name") String name,
+	@JsonProperty("account") CatalogAccountResponse account
+) {
 
 }

@@ -7,7 +7,8 @@ public class CatalogProductResponseMapper {
 	public CatalogProductResponse map(Product product) {
 		return new CatalogProductResponse(
 			product.id(),
-			product.name() + " (" + product.account().name() + ")"
+			product.name(),
+			new CatalogAccountResponse(product.account().id(), product.account().name())
 		);
 	}
 

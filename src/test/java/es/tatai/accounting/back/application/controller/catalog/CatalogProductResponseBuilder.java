@@ -9,7 +9,8 @@ public class CatalogProductResponseBuilder extends Builder<CatalogProductRespons
 	public CatalogProductResponse build(int seed) {
 		return new CatalogProductResponse(
 			FakeUuid.uuid(seed),
-			"::name-" + seed + ":: (::name-" + seed + "::)"
+			"::name-" + seed + "::",
+			new CatalogAccountResponse(FakeUuid.uuid(seed), "::name-" + seed + "::")
 		);
 	}
 

@@ -28,7 +28,10 @@ class CatalogProductResponseMapperTest {
 			)
 		);
 
-		assertEquals(new CatalogProductResponse(FakeUuid.uuid(2), "::name:: (::account::)"), response);
+		assertEquals(
+			new CatalogProductResponse(FakeUuid.uuid(2), "::name::", new CatalogAccountResponse(FakeUuid.uuid(6), "::account::")),
+			response
+		);
 	}
 
 }
