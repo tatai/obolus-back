@@ -19,10 +19,10 @@ class CatalogCategoryGroupResponseMapperTest {
 	@Test
 	void given_input_then_map_values() {
 		CatalogCategoryGroupResponse response = this.mapper.map(
-			new CategoryGroup(FakeUuid.uuid(7), "::name::", FakeClock.dateTime(7))
+			new CategoryGroup(FakeUuid.uuid(3), "::name::", FakeClock.dateTime(6))
 		);
 
-		assertEquals(new CatalogCategoryGroupResponse(FakeUuid.uuid(7), "::name::"), response);
+		assertEquals(new CatalogCategoryGroupResponse(FakeUuid.uuid(3), "::name::"), response);
 	}
 
 }

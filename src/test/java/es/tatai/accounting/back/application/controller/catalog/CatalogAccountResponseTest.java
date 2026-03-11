@@ -12,9 +12,9 @@ class CatalogAccountResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		CatalogAccountResponse response = new CatalogAccountResponse(FakeUuid.uuid(7), "::name::");
+		CatalogAccountResponse response = new CatalogAccountResponse(FakeUuid.uuid(4), "::name::");
 
-		assertEquals(FakeUuid.uuid(7), response.id());
+		assertEquals(FakeUuid.uuid(4), response.id());
 		assertEquals("::name::", response.name());
 	}
 

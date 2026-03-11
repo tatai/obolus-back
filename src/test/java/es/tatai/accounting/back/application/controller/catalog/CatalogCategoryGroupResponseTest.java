@@ -12,9 +12,9 @@ class CatalogCategoryGroupResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		CatalogCategoryGroupResponse response = new CatalogCategoryGroupResponse(FakeUuid.uuid(7), "::name::");
+		CatalogCategoryGroupResponse response = new CatalogCategoryGroupResponse(FakeUuid.uuid(2), "::name::");
 
-		assertEquals(FakeUuid.uuid(7), response.id());
+		assertEquals(FakeUuid.uuid(2), response.id());
 		assertEquals("::name::", response.name());
 	}
 

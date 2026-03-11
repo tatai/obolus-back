@@ -12,9 +12,9 @@ class CatalogProductResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		CatalogProductResponse response = new CatalogProductResponse(FakeUuid.uuid(7), "::name::");
+		CatalogProductResponse response = new CatalogProductResponse(FakeUuid.uuid(9), "::name::");
 
-		assertEquals(FakeUuid.uuid(7), response.id());
+		assertEquals(FakeUuid.uuid(9), response.id());
 		assertEquals("::name::", response.name());
 	}
 

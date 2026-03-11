@@ -11,9 +11,9 @@ class CatalogProductsResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		CatalogProductsResponse response = new CatalogProductsResponse(new CatalogProductResponseBuilder().buildList(5));
+		CatalogProductsResponse response = new CatalogProductsResponse(new CatalogProductResponseBuilder().buildList(2));
 
-		assertEquals(new CatalogProductResponseBuilder().buildList(5), response.products());
+		assertEquals(new CatalogProductResponseBuilder().buildList(2), response.products());
 	}
 
 }

@@ -19,10 +19,10 @@ class CatalogAccountResponseMapperTest {
 	@Test
 	void given_input_then_map_values() {
 		CatalogAccountResponse response = this.mapper.map(
-			new Account(FakeUuid.uuid(7), "::name::", FakeClock.dateTime(3))
+			new Account(FakeUuid.uuid(4), "::name::", FakeClock.dateTime(9))
 		);
 
-		assertEquals(new CatalogAccountResponse(FakeUuid.uuid(7), "::name::"), response);
+		assertEquals(new CatalogAccountResponse(FakeUuid.uuid(4), "::name::"), response);
 	}
 
 }

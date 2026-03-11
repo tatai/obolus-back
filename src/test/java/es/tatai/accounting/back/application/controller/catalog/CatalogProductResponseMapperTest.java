@@ -21,14 +21,14 @@ class CatalogProductResponseMapperTest {
 	void given_input_then_map_values() {
 		CatalogProductResponse response = this.mapper.map(
 			new Product(
-				FakeUuid.uuid(7),
+				FakeUuid.uuid(2),
 				"::name::",
-				new Account(FakeUuid.uuid(3), "::account::", FakeClock.dateTime(3)),
-				FakeClock.dateTime(7)
+				new Account(FakeUuid.uuid(6), "::account::", FakeClock.dateTime(6)),
+				FakeClock.dateTime(2)
 			)
 		);
 
-		assertEquals(new CatalogProductResponse(FakeUuid.uuid(7), "::name:: (::account::)"), response);
+		assertEquals(new CatalogProductResponse(FakeUuid.uuid(2), "::name:: (::account::)"), response);
 	}
 
 }
