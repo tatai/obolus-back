@@ -1,8 +1,10 @@
 package es.tatai.accounting.back.application.controller.catalog;
 
 import es.tatai.accounting.back.domain.model.AccountBuilder;
+import es.tatai.accounting.back.domain.model.CategoryGroupBuilder;
 import es.tatai.accounting.back.domain.model.ProductBuilder;
 import es.tatai.accounting.back.domain.repository.AccountRepository;
+import es.tatai.accounting.back.domain.repository.CategoryGroupRepository;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -79,6 +81,62 @@ class CatalogControllerTest {
 	}
 
 	@Nested
+	class CategoryGroups {
+
+		@InjectMocks
+		private CatalogController controller;
+
+		@Mock
+		private CategoryGroupRepository categoryGroupRepository;
+
+		@Mock
+		private CatalogCategoryGroupResponseMapper catalogCategoryGroupResponseMapper;
+
+		@Test
+		void given_category_groups_then_request_repository() {
+			this.controller.categoryGroups();
+
+			verify(this.categoryGroupRepository).findAll();
+		}
+
+		@Test
+		void given_category_groups_then_map_them() {
+			when(this.categoryGroupRepository.findAll())
+				.thenReturn(Arrays.asList(
+					new CategoryGroupBuilder().build(8),
+					new CategoryGroupBuilder().build(6)
+				));
+
+			this.controller.categoryGroups();
+
+			verify(this.catalogCategoryGroupResponseMapper).map(new CategoryGroupBuilder().build(8));
+			verify(this.catalogCategoryGroupResponseMapper).map(new CategoryGroupBuilder().build(6));
+		}
+
+		@Test
+		void given_category_groups_then_return_them() {
+			when(this.categoryGroupRepository.findAll())
+				.thenReturn(new CategoryGroupBuilder().buildList(2));
+			when(this.catalogCategoryGroupResponseMapper.map(any()))
+				.thenReturn(new CatalogCategoryGroupResponseBuilder().build(8))
+				.thenReturn(new CatalogCategoryGroupResponseBuilder().build(6));
+
+			ResponseEntity<CatalogCategoryGroupsResponse> response = this.controller.categoryGroups();
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(
+				new CatalogCategoryGroupsResponse(
+					Arrays.asList(
+						new CatalogCategoryGroupResponseBuilder().build(8),
+						new CatalogCategoryGroupResponseBuilder().build(6)
+					)
+				),
+				response.getBody()
+			);
+		}
+	}
+
+	@Nested
 	class Products {
 
 		@InjectMocks
@@ -89,12 +147,6 @@ class CatalogControllerTest {
 
 		@Mock
 		private CatalogProductResponseMapper catalogProductResponseMapper;
-
-		@Mock
-		private AccountRepository accountRepository;
-
-		@Mock
-		private CatalogAccountResponseMapper catalogAccountResponseMapper;
 
 		@Test
 		void given_products_then_request_repository() {

@@ -2,6 +2,7 @@ package es.tatai.accounting.back.application.bean;
 
 import es.tatai.accounting.back.application.controller.account.AccountResponseMapper;
 import es.tatai.accounting.back.application.controller.catalog.CatalogAccountResponseMapper;
+import es.tatai.accounting.back.application.controller.catalog.CatalogCategoryGroupResponseMapper;
 import es.tatai.accounting.back.application.controller.catalog.CatalogProductResponseMapper;
 import es.tatai.accounting.back.application.controller.category.CategoryResponseMapper;
 import es.tatai.accounting.back.application.controller.category_group.CategoryGroupResponseMapper;
@@ -106,6 +107,11 @@ public class Mappers {
 	@Bean
 	public CatalogProductResponseMapper catalogProductResponseMapper() {
 		return new CatalogProductResponseMapper();
+	}
+
+	@Bean
+	public CatalogCategoryGroupResponseMapper catalogCategoryGroupResponseMapper() {
+		return new CatalogCategoryGroupResponseMapper();
 	}
 
 }
