@@ -46,7 +46,8 @@ public class LocalCategoryRepository implements CategoryRepository {
 					.where(builder.equal(
 						category.get(CategoryEntity_.categoryGroupId),
 						categoryGroup.get(CategoryGroupEntity_.id)
-					));
+					))
+					.orderBy(builder.asc(category.get(CategoryEntity_.name)));
 			}
 		);
 

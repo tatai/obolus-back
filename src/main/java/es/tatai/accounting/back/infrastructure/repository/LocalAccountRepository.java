@@ -33,7 +33,11 @@ public class LocalAccountRepository implements AccountRepository {
 	@Override
 	public List<Account> findAll() {
 		return this.accountRepository.execute(
-			(CriteriaBuilder builder, CriteriaQuery<AccountEntity> query) -> query.from(AccountEntity.class),
+			(CriteriaBuilder builder, CriteriaQuery<AccountEntity> query) -> {
+				Root<AccountEntity> account = query.from(AccountEntity.class);
+
+				query.orderBy(builder.asc(account.get(AccountEntity_.name)));
+			},
 			AccountEntity.class
 		).stream().map(this.accountMapper::map).toList();
 	}

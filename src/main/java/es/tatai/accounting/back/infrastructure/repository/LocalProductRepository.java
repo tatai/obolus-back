@@ -49,7 +49,8 @@ public class LocalProductRepository implements ProductRepository {
 				Root<AccountEntity> account = query.from(AccountEntity.class);
 
 				query.multiselect(product, account)
-					.where(builder.equal(product.get(ProductEntity_.accountId), account.get(AccountEntity_.id)));
+					.where(builder.equal(product.get(ProductEntity_.accountId), account.get(AccountEntity_.id)))
+					.orderBy(builder.asc(product.get(ProductEntity_.name)));
 			}
 		);
 

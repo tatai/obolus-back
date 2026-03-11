@@ -33,7 +33,11 @@ public class LocalMerchantRepository implements MerchantRepository {
 	@Override
 	public List<Merchant> findAll() {
 		return this.merchantRepository.execute(
-			(CriteriaBuilder builder, CriteriaQuery<MerchantEntity> query) -> query.from(MerchantEntity.class),
+			(CriteriaBuilder builder, CriteriaQuery<MerchantEntity> query) -> {
+				Root<MerchantEntity> merchant = query.from(MerchantEntity.class);
+
+				query.orderBy(builder.asc(merchant.get(MerchantEntity_.name)));
+			},
 			MerchantEntity.class
 		).stream().map(this.merchantMapper::map).toList();
 	}
