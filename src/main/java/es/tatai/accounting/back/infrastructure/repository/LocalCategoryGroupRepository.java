@@ -33,7 +33,10 @@ public class LocalCategoryGroupRepository implements CategoryGroupRepository {
 	@Override
 	public List<CategoryGroup> findAll() {
 		return this.categoryGroupRepository.execute(
-			(CriteriaBuilder builder, CriteriaQuery<CategoryGroupEntity> query) -> query.from(CategoryGroupEntity.class),
+			(CriteriaBuilder builder, CriteriaQuery<CategoryGroupEntity> query) -> {
+				Root<CategoryGroupEntity> categoryGroup = query.from(CategoryGroupEntity.class);
+				query.orderBy(builder.asc(categoryGroup.get(CategoryGroupEntity_.name)));
+			},
 			CategoryGroupEntity.class
 		).stream().map(this.categoryGroupMapper::map).toList();
 	}
