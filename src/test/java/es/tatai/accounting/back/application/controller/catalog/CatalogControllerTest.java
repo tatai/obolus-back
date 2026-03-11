@@ -4,11 +4,13 @@ import es.tatai.accounting.back.domain.model.AccountBuilder;
 import es.tatai.accounting.back.domain.model.CategoryBuilder;
 import es.tatai.accounting.back.domain.model.CategoryGroupBuilder;
 import es.tatai.accounting.back.domain.model.MerchantBuilder;
+import es.tatai.accounting.back.domain.model.PlaceBuilder;
 import es.tatai.accounting.back.domain.model.ProductBuilder;
 import es.tatai.accounting.back.domain.repository.AccountRepository;
 import es.tatai.accounting.back.domain.repository.CategoryGroupRepository;
 import es.tatai.accounting.back.domain.repository.CategoryRepository;
 import es.tatai.accounting.back.domain.repository.MerchantRepository;
+import es.tatai.accounting.back.domain.repository.PlaceRepository;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -311,6 +313,66 @@ class CatalogControllerTest {
 						new CatalogMerchantResponseBuilder().build(3),
 						new CatalogMerchantResponseBuilder().build(7),
 						new CatalogMerchantResponseBuilder().build(6)
+					)
+				),
+				response.getBody()
+			);
+		}
+	}
+
+	@Nested
+	class Places {
+
+		@InjectMocks
+		private CatalogController controller;
+
+		@Mock
+		private PlaceRepository placeRepository;
+
+		@Mock
+		private CatalogPlaceResponseMapper catalogPlaceResponseMapper;
+
+		@Test
+		void given_places_then_request_repository() {
+			this.controller.places();
+
+			verify(this.placeRepository).findAll();
+		}
+
+		@Test
+		void given_places_then_map_them() {
+			when(this.placeRepository.findAll())
+				.thenReturn(Arrays.asList(
+					new PlaceBuilder().build(1),
+					new PlaceBuilder().build(4),
+					new PlaceBuilder().build(8)
+				));
+
+			this.controller.places();
+
+			verify(this.catalogPlaceResponseMapper).map(new PlaceBuilder().build(1));
+			verify(this.catalogPlaceResponseMapper).map(new PlaceBuilder().build(4));
+			verify(this.catalogPlaceResponseMapper).map(new PlaceBuilder().build(8));
+		}
+
+		@Test
+		void given_places_then_return_them() {
+			when(this.placeRepository.findAll())
+				.thenReturn(new PlaceBuilder().buildList(3));
+			when(this.catalogPlaceResponseMapper.map(any()))
+				.thenReturn(new CatalogPlaceResponseBuilder().build(5))
+				.thenReturn(new CatalogPlaceResponseBuilder().build(2))
+				.thenReturn(new CatalogPlaceResponseBuilder().build(6));
+
+			ResponseEntity<CatalogPlacesResponse> response = this.controller.places();
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(
+				new CatalogPlacesResponse(
+					Arrays.asList(
+						new CatalogPlaceResponseBuilder().build(5),
+						new CatalogPlaceResponseBuilder().build(2),
+						new CatalogPlaceResponseBuilder().build(6)
 					)
 				),
 				response.getBody()
