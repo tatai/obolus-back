@@ -1,6 +1,12 @@
 package es.tatai.accounting.back.application.bean;
 
 import es.tatai.accounting.back.application.controller.account.AccountResponseMapper;
+import es.tatai.accounting.back.application.controller.catalog.CatalogAccountResponseMapper;
+import es.tatai.accounting.back.application.controller.catalog.CatalogCategoryGroupResponseMapper;
+import es.tatai.accounting.back.application.controller.catalog.CatalogCategoryResponseMapper;
+import es.tatai.accounting.back.application.controller.catalog.CatalogMerchantResponseMapper;
+import es.tatai.accounting.back.application.controller.catalog.CatalogPlaceResponseMapper;
+import es.tatai.accounting.back.application.controller.catalog.CatalogProductResponseMapper;
 import es.tatai.accounting.back.application.controller.category.CategoryResponseMapper;
 import es.tatai.accounting.back.application.controller.category_group.CategoryGroupResponseMapper;
 import es.tatai.accounting.back.application.controller.merchant.MerchantResponseMapper;
@@ -94,6 +100,36 @@ public class Mappers {
 	@Bean
 	public TransactionMapper transactionMapper() {
 		return new TransactionMapper();
+	}
+
+	@Bean
+	public CatalogAccountResponseMapper catalogAccountResponseMapper() {
+		return new CatalogAccountResponseMapper();
+	}
+
+	@Bean
+	public CatalogProductResponseMapper catalogProductResponseMapper() {
+		return new CatalogProductResponseMapper();
+	}
+
+	@Bean
+	public CatalogCategoryGroupResponseMapper catalogCategoryGroupResponseMapper() {
+		return new CatalogCategoryGroupResponseMapper();
+	}
+
+	@Bean
+	public CatalogCategoryResponseMapper catalogCategoryResponseMapper() {
+		return new CatalogCategoryResponseMapper();
+	}
+
+	@Bean
+	public CatalogMerchantResponseMapper catalogMerchantResponseMapper() {
+		return new CatalogMerchantResponseMapper();
+	}
+
+	@Bean
+	public CatalogPlaceResponseMapper catalogPlaceResponseMapper() {
+		return new CatalogPlaceResponseMapper();
 	}
 
 }

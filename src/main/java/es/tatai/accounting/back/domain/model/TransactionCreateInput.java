@@ -13,4 +13,5 @@ public record TransactionCreateInput(
 	Optional<UUID> placeId,
 	UUID productId,
 	UUID categoryId
-) {}
+) {
+}

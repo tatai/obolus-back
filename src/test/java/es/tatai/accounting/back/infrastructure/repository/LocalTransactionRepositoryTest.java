@@ -89,7 +89,8 @@ class LocalTransactionRepositoryTest {
 				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5)
 			));
 
-			verify(this.sha256Hasher).hash(FakeClock.date(1).toString() + "::text::" + BigDecimal.valueOf(42.50).toPlainString());
+			verify(this.sha256Hasher).hash(FakeClock.date(1).toString() + "::text::" + BigDecimal.valueOf(42.50)
+				.toPlainString());
 		}
 
 		@Test

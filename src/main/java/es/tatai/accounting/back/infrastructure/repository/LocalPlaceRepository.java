@@ -33,7 +33,10 @@ public class LocalPlaceRepository implements PlaceRepository {
 	@Override
 	public List<Place> findAll() {
 		return this.placeRepository.execute(
-			(CriteriaBuilder builder, CriteriaQuery<PlaceEntity> query) -> query.from(PlaceEntity.class),
+			(CriteriaBuilder builder, CriteriaQuery<PlaceEntity> query) -> {
+				Root<PlaceEntity> place = query.from(PlaceEntity.class);
+				query.orderBy(builder.asc(place.get(PlaceEntity_.name)));
+			},
 			PlaceEntity.class
 		).stream().map(this.placeMapper::map).toList();
 	}
