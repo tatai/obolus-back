@@ -3,10 +3,12 @@ package es.tatai.accounting.back.application.controller.catalog;
 import es.tatai.accounting.back.domain.model.AccountBuilder;
 import es.tatai.accounting.back.domain.model.CategoryBuilder;
 import es.tatai.accounting.back.domain.model.CategoryGroupBuilder;
+import es.tatai.accounting.back.domain.model.MerchantBuilder;
 import es.tatai.accounting.back.domain.model.ProductBuilder;
 import es.tatai.accounting.back.domain.repository.AccountRepository;
 import es.tatai.accounting.back.domain.repository.CategoryGroupRepository;
 import es.tatai.accounting.back.domain.repository.CategoryRepository;
+import es.tatai.accounting.back.domain.repository.MerchantRepository;
 import es.tatai.accounting.back.domain.repository.ProductRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -249,6 +251,66 @@ class CatalogControllerTest {
 					Arrays.asList(
 						new CatalogProductResponseBuilder().build(8),
 						new CatalogProductResponseBuilder().build(1)
+					)
+				),
+				response.getBody()
+			);
+		}
+	}
+
+	@Nested
+	class Merchants {
+
+		@InjectMocks
+		private CatalogController controller;
+
+		@Mock
+		private MerchantRepository merchantRepository;
+
+		@Mock
+		private CatalogMerchantResponseMapper catalogMerchantResponseMapper;
+
+		@Test
+		void given_merchants_then_request_repository() {
+			this.controller.merchants();
+
+			verify(this.merchantRepository).findAll();
+		}
+
+		@Test
+		void given_merchants_then_map_them() {
+			when(this.merchantRepository.findAll())
+				.thenReturn(Arrays.asList(
+					new MerchantBuilder().build(5),
+					new MerchantBuilder().build(2)
+				));
+
+			this.controller.merchants();
+
+			verify(this.catalogMerchantResponseMapper).map(new MerchantBuilder().build(5));
+			verify(this.catalogMerchantResponseMapper).map(new MerchantBuilder().build(2));
+		}
+
+		@Test
+		void given_merchants_then_return_them() {
+			when(this.merchantRepository.findAll())
+				.thenReturn(new MerchantBuilder().buildList(4));
+			when(this.catalogMerchantResponseMapper.map(any()))
+				.thenReturn(new CatalogMerchantResponseBuilder().build(9))
+				.thenReturn(new CatalogMerchantResponseBuilder().build(3))
+				.thenReturn(new CatalogMerchantResponseBuilder().build(7))
+				.thenReturn(new CatalogMerchantResponseBuilder().build(6));
+
+			ResponseEntity<CatalogMerchantsResponse> response = this.controller.merchants();
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(
+				new CatalogMerchantsResponse(
+					Arrays.asList(
+						new CatalogMerchantResponseBuilder().build(9),
+						new CatalogMerchantResponseBuilder().build(3),
+						new CatalogMerchantResponseBuilder().build(7),
+						new CatalogMerchantResponseBuilder().build(6)
 					)
 				),
 				response.getBody()
