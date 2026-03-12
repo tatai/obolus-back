@@ -155,7 +155,11 @@ public class LocalProductRepository implements ProductRepository {
 	}
 
 	@Override
-	public Product update(UUID id, String name, UUID accountId) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Product update(
+		UUID id,
+		String name,
+		UUID accountId
+	) throws ResourceUpdateException, ResourceNotAvailableException {
 		int affectedRows;
 		try {
 			affectedRows = this.productRepository.update(

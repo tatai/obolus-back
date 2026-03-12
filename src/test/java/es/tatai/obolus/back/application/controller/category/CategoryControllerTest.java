@@ -236,7 +236,10 @@ class CategoryControllerTest {
 		void given_request_then_update_category() throws ResourceUpdateException, ResourceNotAvailableException {
 			when(this.categoryRepository.update(any(), any(), any())).thenReturn(new CategoryBuilder().build(5));
 
-			this.controller.update(FakeUuid.uuid(3), new CategoryUpdateRequest().setName("::name::").setCategoryGroupId(FakeUuid.uuid(7)));
+			this.controller.update(
+				FakeUuid.uuid(3),
+				new CategoryUpdateRequest().setName("::name::").setCategoryGroupId(FakeUuid.uuid(7))
+			);
 
 			verify(this.categoryRepository).update(FakeUuid.uuid(3), "::name::", FakeUuid.uuid(7));
 		}

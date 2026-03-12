@@ -141,7 +141,11 @@ public class LocalCategoryRepository implements CategoryRepository {
 	}
 
 	@Override
-	public Category update(UUID id, String name, UUID categoryGroupId) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Category update(
+		UUID id,
+		String name,
+		UUID categoryGroupId
+	) throws ResourceUpdateException, ResourceNotAvailableException {
 		int affectedRows;
 		try {
 			affectedRows = this.categoryRepository.update(

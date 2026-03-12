@@ -30,7 +30,11 @@ class CatalogCategoryResponseMapperTest {
 		);
 
 		assertEquals(
-			new CatalogCategoryResponse(FakeUuid.uuid(5), "::name::", new CatalogCategoryGroupResponse(FakeUuid.uuid(1), "::group::")),
+			new CatalogCategoryResponse(
+				FakeUuid.uuid(5),
+				"::name::",
+				new CatalogCategoryGroupResponse(FakeUuid.uuid(1), "::group::")
+			),
 			response
 		);
 	}

@@ -2,15 +2,21 @@ package es.tatai.obolus.back.application.controller.transaction;
 
 import es.tatai.obolus.back.FakeClock;
 import es.tatai.obolus.back.FakeUuid;
+import es.tatai.obolus.back.application.configuration.properties.AppProperties;
+import es.tatai.obolus.back.application.configuration.properties.TransactionsProperties;
+import es.tatai.obolus.back.application.configuration.properties.TransactionsPropertiesBuilder;
 import es.tatai.obolus.back.domain.exception.Base64EncodingException;
 import es.tatai.obolus.back.domain.exception.InvalidTabularDataException;
 import es.tatai.obolus.back.domain.exception.ProjectConfigurationException;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.model.Page;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
+import es.tatai.obolus.back.domain.model.TransactionDateFilter;
 import es.tatai.obolus.back.domain.model.TransactionDraftPredictionBuilder;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
+import es.tatai.obolus.back.domain.use_case.transaction.ListTransactionsUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
 import es.tatai.obolus.back.domain.util.Base64Encoder;
 import org.junit.jupiter.api.Nested;
@@ -24,16 +30,83 @@ import org.springframework.http.ResponseEntity;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TransactionControllerTest {
+
+	@Nested
+	class ListTransactions {
+		@InjectMocks
+		private TransactionController controller;
+
+		@Mock
+		private ListTransactionsUseCase listTransactionsUseCase;
+
+		@Mock
+		private TransactionListResponseMapper transactionListResponseMapper;
+
+		@Mock
+		private AppProperties appProperties;
+
+		@Test
+		void given_no_date_then_request_all_transactions() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(5).setPageSize(50));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(6), 9, 3, 5));
+
+			this.controller.list(0, null, null);
+
+			verify(this.listTransactionsUseCase).execute(0, 50, new TransactionDateFilter(Optional.empty(), Optional.empty()));
+		}
+
+		@Test
+		void given_date_range_then_request_filtered_transactions() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(5).setPageSize(25));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(2), 4, 6, 7));
+
+			this.controller.list(2, FakeClock.date(3), FakeClock.date(103));
+
+			verify(this.listTransactionsUseCase).execute(2, 25, new TransactionDateFilter(Optional.of(FakeClock.date(3)), Optional.of(FakeClock.date(103))));
+		}
+
+		@Test
+		void given_request_when_transactions_are_available_then_map_response() {
+			when(this.appProperties.getTransactions()).thenReturn(new TransactionsPropertiesBuilder().build(4));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(2), 0, 1, 2L));
+
+			this.controller.list(0, null, null);
+
+			verify(this.transactionListResponseMapper)
+				.map(new Page<>(new TransactionBuilder().buildList(2), 0, 1, 2L));
+		}
+
+		@Test
+		void given_response_then_return_it() {
+			when(this.appProperties.getTransactions()).thenReturn(new TransactionsProperties().setPageSize(10));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(List.of(), 9, 2, 6L));
+			when(this.transactionListResponseMapper.map(any()))
+				.thenReturn(new TransactionListResponseBuilder().build(5));
+
+			ResponseEntity<TransactionListResponse> response = this.controller.list(0, null, null);
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(new TransactionListResponseBuilder().build(5), response.getBody());
+		}
+	}
 
 	@Nested
 	class ImportTransactions {

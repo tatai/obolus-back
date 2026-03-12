@@ -11,7 +11,8 @@ class CatalogCategoriesResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		CatalogCategoriesResponse response = new CatalogCategoriesResponse(new CatalogCategoryResponseBuilder().buildList(6));
+		CatalogCategoriesResponse response = new CatalogCategoriesResponse(new CatalogCategoryResponseBuilder().buildList(
+			6));
 
 		assertEquals(new CatalogCategoryResponseBuilder().buildList(6), response.categories());
 	}

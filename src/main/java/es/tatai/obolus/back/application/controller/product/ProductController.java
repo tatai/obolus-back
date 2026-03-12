@@ -55,7 +55,11 @@ public class ProductController {
 		@PathVariable("id") @ProductIdIsAvailable UUID id,
 		@RequestBody @Valid ProductUpdateRequest request
 	) throws ResourceUpdateException, ResourceNotAvailableException {
-		return ResponseEntity.ok(this.productResponseMapper.map(this.productRepository.update(id, request.getName(), request.getAccountId())));
+		return ResponseEntity.ok(this.productResponseMapper.map(this.productRepository.update(
+			id,
+			request.getName(),
+			request.getAccountId()
+		)));
 	}
 
 }

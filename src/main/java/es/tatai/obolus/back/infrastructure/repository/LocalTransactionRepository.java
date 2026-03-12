@@ -3,15 +3,24 @@ package es.tatai.obolus.back.infrastructure.repository;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
+import es.tatai.obolus.back.domain.model.TransactionDateFilter;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
+import es.tatai.obolus.back.infrastructure.entity.TransactionEntity_;
+import es.tatai.tools.database_query.Page;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryInsertException;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @RequiredArgsConstructor
 public class LocalTransactionRepository implements TransactionRepository {
@@ -20,6 +29,47 @@ public class LocalTransactionRepository implements TransactionRepository {
 	private final TransactionMapper transactionMapper;
 	private final Sha256Hasher sha256Hasher;
 	private final Clock clock;
+
+	@Override
+	public List<Transaction> findAll(int page, int pageSize, TransactionDateFilter filter) {
+		return this.transactionRepository.execute(
+			(CriteriaBuilder builder, CriteriaQuery<TransactionEntity> query) -> {
+				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+				List<Predicate> predicates = new ArrayList<>();
+				filter.fromDate().ifPresent(from ->
+					predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.date), from)));
+				filter.toDate().ifPresent(to ->
+					predicates.add(builder.lessThan(transaction.get(TransactionEntity_.date), to)));
+				if (!predicates.isEmpty()) {
+					query.where(builder.and(predicates.toArray(new Predicate[0])));
+				}
+				query.orderBy(
+					builder.desc(transaction.get(TransactionEntity_.date)),
+					builder.desc(transaction.get(TransactionEntity_.createdAt))
+				);
+			},
+			TransactionEntity.class,
+			new Page(page, pageSize)
+		).stream().map(this.transactionMapper::map).toList();
+	}
+
+	@Override
+	public long count(TransactionDateFilter filter) {
+		return this.transactionRepository.count(
+			(CriteriaBuilder builder, CriteriaQuery<Long> query) -> {
+				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+				List<Predicate> predicates = new ArrayList<>();
+				filter.fromDate().ifPresent(from ->
+					predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.date), from)));
+				filter.toDate().ifPresent(to ->
+					predicates.add(builder.lessThan(transaction.get(TransactionEntity_.date), to)));
+				if (!predicates.isEmpty()) {
+					query.where(builder.and(predicates.toArray(new Predicate[0])));
+				}
+				query.select(builder.count(transaction));
+			}
+		);
+	}
 
 	@Override
 	public Transaction create(TransactionCreateInput input) throws ResourceCreateException {
