@@ -1,0 +1,67 @@
+package es.tatai.obolus.back.application.configuration.converter;
+
+import es.tatai.obolus.back.application.exception.ResourceNotFoundByConverterException;
+import es.tatai.obolus.back.domain.model.Place;
+import es.tatai.obolus.back.domain.model.PlaceBuilder;
+import es.tatai.obolus.back.domain.repository.PlaceRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class PlaceConverterTest {
+
+	@InjectMocks
+	private PlaceConverter converter;
+
+	@Mock
+	private PlaceRepository placeRepository;
+
+	@Test
+	void given_id_when_does_not_have_valid_format_then_expect_error() {
+		assertThrows(
+			ResourceNotFoundByConverterException.class,
+			() -> this.converter.convert("::invalid-uuid::")
+		);
+	}
+
+	@Test
+	void given_id_then_load_resource() {
+		when(this.placeRepository.find(any())).thenReturn(Optional.of(new PlaceBuilder().build(5)));
+
+		this.converter.convert("62c15373-566b-4807-a765-6a18ca966ca8");
+
+		verify(this.placeRepository).find(UUID.fromString("62c15373-566b-4807-a765-6a18ca966ca8"));
+	}
+
+	@Test
+	void given_id_when_resource_is_available_then_return_it() {
+		when(this.placeRepository.find(any())).thenReturn(Optional.of(new PlaceBuilder().build(6)));
+
+		Place place = this.converter.convert("cc1a9ce6-c709-40f5-a73f-34e66b285d47");
+
+		assertEquals(new PlaceBuilder().build(6), place);
+	}
+
+	@Test
+	void given_id_when_resource_is_not_available_then_expect_error() {
+		when(this.placeRepository.find(any())).thenReturn(Optional.empty());
+
+		assertThrows(
+			ResourceNotFoundByConverterException.class,
+			() -> this.converter.convert("9f777f6d-063e-43c0-8298-1186df8e6b62")
+		);
+	}
+
+}

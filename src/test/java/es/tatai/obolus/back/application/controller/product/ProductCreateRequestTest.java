@@ -1,0 +1,24 @@
+package es.tatai.obolus.back.application.controller.product;
+
+import es.tatai.obolus.back.FakeUuid;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@ExtendWith(MockitoExtension.class)
+class ProductCreateRequestTest {
+
+	@Test
+	void given_values_then_return_them() {
+		ProductCreateRequest request = new ProductCreateRequest()
+			.setName("::name::")
+			.setAccountId(FakeUuid.uuid(7));
+
+		assertEquals("::name::", request.getName());
+		assertEquals(FakeUuid.uuid(7), request.getAccountId());
+	}
+
+}
+

@@ -18,7 +18,7 @@ spring:
 logging:
   level:
     org.zalando.logbook: TRACE
-    es.tatai.accounting: DEBUG
+    es.tatai.obolus: DEBUG
 
 logbook:
   obfuscate:

@@ -1,0 +1,21 @@
+package es.tatai.obolus.back.application.controller.catalog;
+
+import es.tatai.obolus.back.FakeUuid;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@ExtendWith(MockitoExtension.class)
+class CatalogCategoryGroupResponseTest {
+
+	@Test
+	void given_values_then_return_them() {
+		CatalogCategoryGroupResponse response = new CatalogCategoryGroupResponse(FakeUuid.uuid(2), "::name::");
+
+		assertEquals(FakeUuid.uuid(2), response.id());
+		assertEquals("::name::", response.name());
+	}
+
+}

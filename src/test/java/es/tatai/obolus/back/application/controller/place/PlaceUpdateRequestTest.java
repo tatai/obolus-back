@@ -1,0 +1,19 @@
+package es.tatai.obolus.back.application.controller.place;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@ExtendWith(MockitoExtension.class)
+class PlaceUpdateRequestTest {
+
+	@Test
+	void given_values_then_return_name() {
+		PlaceUpdateRequest request = new PlaceUpdateRequest().setName("::name::");
+
+		assertEquals("::name::", request.getName());
+	}
+
+}

@@ -108,7 +108,7 @@ Test names must describe the expected functional behaviour, not a concrete actio
 
 **Assert by value, not by reference.** Use `assertEquals` (value equality) rather than `assertSame` (reference equality) when asserting results.
 
-**Test builders** live in the same package as the class under test but in `src/test/java`. All extend `Builder<T>` from `es.tatai.accounting.back`. See `.github/agents/TestBuilder.agent.md` for the full specification of how to generate builders.
+**Test builders** live in the same package as the class under test but in `src/test/java`. All extend `Builder<T>` from `es.tatai.obolus.back`. See `.github/agents/TestBuilder.agent.md` for the full specification of how to generate builders.
 
 **Test utilities:**
 - `FakeUuid.uuid(int seed)` — deterministic UUID generation
