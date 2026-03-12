@@ -22,7 +22,7 @@ class MerchantResponseMapperTest {
 			new Merchant(FakeUuid.uuid(7), "::name::", "::label::", FakeClock.dateTime(3))
 		);
 
-		assertEquals(new MerchantResponse(FakeUuid.uuid(7), "::name::", "::label::", FakeClock.dateTime(3)), response);
+		assertEquals(new MerchantResponse(FakeUuid.uuid(7), "::name::", FakeClock.dateTime(3)), response);
 	}
 
 }

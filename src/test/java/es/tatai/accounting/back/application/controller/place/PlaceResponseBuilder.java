@@ -11,7 +11,6 @@ public class PlaceResponseBuilder extends Builder<PlaceResponse> {
 		return new PlaceResponse(
 			FakeUuid.uuid(seed),
 			"::name-" + seed + "::",
-			"::label-" + seed + "::",
 			FakeClock.dateTime(seed)
 		);
 	}

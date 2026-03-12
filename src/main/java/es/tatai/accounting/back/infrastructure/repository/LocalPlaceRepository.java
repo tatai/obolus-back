@@ -7,6 +7,7 @@ import es.tatai.accounting.back.domain.model.Place;
 import es.tatai.accounting.back.domain.repository.PlaceRepository;
 import es.tatai.accounting.back.infrastructure.entity.PlaceEntity;
 import es.tatai.accounting.back.infrastructure.entity.PlaceEntity_;
+import es.tatai.accounting.back.domain.service.LabelGenerator;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
@@ -28,6 +29,7 @@ public class LocalPlaceRepository implements PlaceRepository {
 	private final Repository<PlaceEntity> placeRepository;
 	private final LocalPlaceRepositoryHelper localPlaceRepositoryHelper;
 	private final PlaceMapper placeMapper;
+	private final LabelGenerator labelGenerator;
 	private final Clock clock;
 
 	@Override
@@ -47,11 +49,11 @@ public class LocalPlaceRepository implements PlaceRepository {
 	}
 
 	@Override
-	public Place create(String name, String label) throws ResourceCreateException {
+	public Place create(String name) throws ResourceCreateException {
 		PlaceEntity place;
 		try {
 			place = this.placeRepository.insert(
-				new PlaceEntity().setName(name).setLabel(label).setCreatedAt(LocalDateTime.now(this.clock))
+				new PlaceEntity().setName(name).setLabel(this.labelGenerator.generate(name)).setCreatedAt(LocalDateTime.now(this.clock))
 			);
 		} catch(QueryInsertException e) {
 			throw new ResourceCreateException(e);
@@ -63,9 +65,9 @@ public class LocalPlaceRepository implements PlaceRepository {
 	@Override
 	public Place update(
 		UUID id,
-		String name,
-		String label
+		String name
 	) throws ResourceUpdateException, ResourceNotAvailableException {
+		String label = this.labelGenerator.generate(name);
 		int affectedRows;
 		try {
 			affectedRows = this.placeRepository.update(

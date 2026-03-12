@@ -10,7 +10,6 @@ import java.util.UUID;
 public record MerchantResponse(
 	@JsonProperty("id") UUID id,
 	@JsonProperty("name") String name,
-	@JsonProperty("label") String label,
 	@JsonProperty("createdAt") LocalDateTime createdAt
 ) {
 

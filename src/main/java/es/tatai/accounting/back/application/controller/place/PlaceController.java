@@ -45,8 +45,7 @@ public class PlaceController {
 	@PostMapping("/places")
 	public ResponseEntity<PlaceResponse> create(@RequestBody @Valid PlaceCreateRequest request) throws ResourceCreateException {
 		return ResponseEntity.ok(this.placeResponseMapper.map(this.placeRepository.create(
-			request.getName(),
-			request.getLabel()
+			request.getName()
 		)));
 	}
 
@@ -57,8 +56,7 @@ public class PlaceController {
 	) throws ResourceUpdateException, ResourceNotAvailableException {
 		return ResponseEntity.ok(this.placeResponseMapper.map(this.placeRepository.update(
 			id,
-			request.getName(),
-			request.getLabel()
+			request.getName()
 		)));
 	}
 

@@ -9,6 +9,7 @@ import es.tatai.accounting.back.domain.model.Merchant;
 import es.tatai.accounting.back.domain.model.MerchantBuilder;
 import es.tatai.accounting.back.infrastructure.entity.MerchantEntity;
 import es.tatai.accounting.back.infrastructure.entity.MerchantEntityBuilder;
+import es.tatai.accounting.back.domain.service.LabelGenerator;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
@@ -135,22 +136,37 @@ class LocalMerchantRepositoryTest {
 		@Mock
 		private MerchantMapper merchantMapper;
 
+		@Mock
+		private LabelGenerator labelGenerator;
+
 		@BeforeEach
 		void setUp() {
 			this.repository = new LocalMerchantRepository(
 				this.merchantRepository,
 				null,
 				this.merchantMapper,
+				this.labelGenerator,
 				Clock.fixed(FakeClock.dateTime(7).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
 			);
 		}
 
 		@Test
+		void given_input_then_generate_label() throws ResourceCreateException, QueryInsertException {
+			when(this.merchantRepository.insert(any())).thenReturn(new MerchantEntityBuilder().build(3));
+
+			this.repository.create("::name::");
+
+			verify(this.labelGenerator).generate("::name::");
+		}
+
+		@Test
 		void given_input_then_create_entity() throws ResourceCreateException, QueryInsertException {
-			this.repository.create("::name::", "::label::");
+			when(this.labelGenerator.generate(any())).thenReturn("::generated-label::");
+
+			this.repository.create("::name::");
 
 			verify(this.merchantRepository).insert(
-				new MerchantEntity().setName("::name::").setLabel("::label::").setCreatedAt(FakeClock.dateTime(7))
+				new MerchantEntity().setName("::name::").setLabel("::generated-label::").setCreatedAt(FakeClock.dateTime(7))
 			);
 		}
 
@@ -158,7 +174,7 @@ class LocalMerchantRepositoryTest {
 		void given_input_when_entity_is_created_then_create_merchant() throws ResourceCreateException, QueryInsertException {
 			when(this.merchantRepository.insert(any())).thenReturn(new MerchantEntityBuilder().build(3));
 
-			this.repository.create("::name::", "::label::");
+			this.repository.create("::name::");
 
 			verify(this.merchantMapper).map(new MerchantEntityBuilder().build(3));
 		}
@@ -168,7 +184,7 @@ class LocalMerchantRepositoryTest {
 			when(this.merchantRepository.insert(any())).thenReturn(new MerchantEntityBuilder().build(2));
 			when(this.merchantMapper.map(any())).thenReturn(new MerchantBuilder().build(7));
 
-			Merchant merchant = this.repository.create("::name::", "::label::");
+			Merchant merchant = this.repository.create("::name::");
 
 			assertEquals(new MerchantBuilder().build(7), merchant);
 		}
@@ -177,7 +193,7 @@ class LocalMerchantRepositoryTest {
 		void given_input_when_creation_fails_then_expect_exception() throws QueryInsertException {
 			when(this.merchantRepository.insert(any())).thenThrow(QueryInsertException.class);
 
-			assertThrows(ResourceCreateException.class, () -> this.repository.create("::name::", "::label::"));
+			assertThrows(ResourceCreateException.class, () -> this.repository.create("::name::"));
 		}
 	}
 
@@ -193,12 +209,25 @@ class LocalMerchantRepositoryTest {
 		@Mock
 		private LocalMerchantRepositoryHelper repositoryHelper;
 
+		@Mock
+		private LabelGenerator labelGenerator;
+
+		@Test
+		void given_input_then_generate_label() throws ResourceUpdateException, QueryExecuteException, ResourceNotAvailableException {
+			when(this.merchantRepository.update(any(), any())).thenReturn(1);
+			when(this.repositoryHelper.find(any())).thenReturn(Optional.of(new MerchantBuilder().build(2)));
+
+			this.repository.update(FakeUuid.uuid(6), "::new-name::");
+
+			verify(this.labelGenerator).generate("::new-name::");
+		}
+
 		@Test
 		void given_input_then_update_entity() throws ResourceUpdateException, QueryExecuteException, ResourceNotAvailableException {
 			when(this.merchantRepository.update(any(), any())).thenReturn(1);
 			when(this.repositoryHelper.find(any())).thenReturn(Optional.of(new MerchantBuilder().build(2)));
 
-			this.repository.update(FakeUuid.uuid(6), "::new-name::", "::new-label::");
+			this.repository.update(FakeUuid.uuid(6), "::new-name::");
 
 			verify(this.merchantRepository).update(any(), eq(MerchantEntity.class));
 		}
@@ -212,7 +241,7 @@ class LocalMerchantRepositoryTest {
 
 			assertThrows(
 				ResourceUpdateException.class,
-				() -> this.repository.update(FakeUuid.uuid(9), "::name::", "::label::")
+				() -> this.repository.update(FakeUuid.uuid(9), "::name::")
 			);
 		}
 
@@ -222,7 +251,7 @@ class LocalMerchantRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(2), "::name::", "::label::")
+				() -> this.repository.update(FakeUuid.uuid(2), "::name::")
 			);
 		}
 
@@ -231,7 +260,7 @@ class LocalMerchantRepositoryTest {
 			when(this.merchantRepository.update(any(), any())).thenReturn(2);
 			when(this.repositoryHelper.find(any())).thenReturn(Optional.of(new MerchantBuilder().build(5)));
 
-			this.repository.update(FakeUuid.uuid(6), "::name::", "::label::");
+			this.repository.update(FakeUuid.uuid(6), "::name::");
 
 			verify(this.repositoryHelper).find(FakeUuid.uuid(6));
 		}
@@ -241,7 +270,7 @@ class LocalMerchantRepositoryTest {
 			when(this.merchantRepository.update(any(), any())).thenReturn(4);
 			when(this.repositoryHelper.find(any())).thenReturn(Optional.of(new MerchantBuilder().build(2)));
 
-			Merchant merchant = this.repository.update(FakeUuid.uuid(8), "::name::", "::label::");
+			Merchant merchant = this.repository.update(FakeUuid.uuid(8), "::name::");
 
 			assertEquals(new MerchantBuilder().build(2), merchant);
 		}
@@ -253,7 +282,7 @@ class LocalMerchantRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(5), "::name::", "::label::")
+				() -> this.repository.update(FakeUuid.uuid(5), "::name::")
 			);
 		}
 	}

@@ -17,9 +17,4 @@ public class MerchantUpdateRequest {
 	@JsonProperty("name")
 	private String name;
 
-	@NotNull(message = "required")
-	@Size(min = 1, max = 128, message = "length")
-	@JsonProperty("label")
-	private String label;
-
 }

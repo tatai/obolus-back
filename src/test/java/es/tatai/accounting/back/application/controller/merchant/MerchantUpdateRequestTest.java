@@ -10,11 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class MerchantUpdateRequestTest {
 
 	@Test
-	void given_values_then_return_them() {
-		MerchantUpdateRequest request = new MerchantUpdateRequest().setName("::name::").setLabel("::label::");
+	void given_values_then_return_name() {
+		MerchantUpdateRequest request = new MerchantUpdateRequest().setName("::name::");
 
 		assertEquals("::name::", request.getName());
-		assertEquals("::label::", request.getLabel());
 	}
 
 }

@@ -7,6 +7,7 @@ import es.tatai.accounting.back.domain.model.Merchant;
 import es.tatai.accounting.back.domain.repository.MerchantRepository;
 import es.tatai.accounting.back.infrastructure.entity.MerchantEntity;
 import es.tatai.accounting.back.infrastructure.entity.MerchantEntity_;
+import es.tatai.accounting.back.domain.service.LabelGenerator;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
@@ -28,6 +29,7 @@ public class LocalMerchantRepository implements MerchantRepository {
 	private final Repository<MerchantEntity> merchantRepository;
 	private final LocalMerchantRepositoryHelper localMerchantRepositoryHelper;
 	private final MerchantMapper merchantMapper;
+	private final LabelGenerator labelGenerator;
 	private final Clock clock;
 
 	@Override
@@ -48,11 +50,11 @@ public class LocalMerchantRepository implements MerchantRepository {
 	}
 
 	@Override
-	public Merchant create(String name, String label) throws ResourceCreateException {
+	public Merchant create(String name) throws ResourceCreateException {
 		MerchantEntity merchant;
 		try {
 			merchant = this.merchantRepository.insert(
-				new MerchantEntity().setName(name).setLabel(label).setCreatedAt(LocalDateTime.now(this.clock))
+				new MerchantEntity().setName(name).setLabel(this.labelGenerator.generate(name)).setCreatedAt(LocalDateTime.now(this.clock))
 			);
 		} catch(QueryInsertException e) {
 			throw new ResourceCreateException(e);
@@ -64,9 +66,9 @@ public class LocalMerchantRepository implements MerchantRepository {
 	@Override
 	public Merchant update(
 		UUID id,
-		String name,
-		String label
+		String name
 	) throws ResourceUpdateException, ResourceNotAvailableException {
+		String label = this.labelGenerator.generate(name);
 		int affectedRows;
 		try {
 			affectedRows = this.merchantRepository.update(

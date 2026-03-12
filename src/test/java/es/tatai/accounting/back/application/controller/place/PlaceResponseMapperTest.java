@@ -22,7 +22,7 @@ class PlaceResponseMapperTest {
 			new Place(FakeUuid.uuid(7), "::name::", "::label::", FakeClock.dateTime(3))
 		);
 
-		assertEquals(new PlaceResponse(FakeUuid.uuid(7), "::name::", "::label::", FakeClock.dateTime(3)), response);
+		assertEquals(new PlaceResponse(FakeUuid.uuid(7), "::name::", FakeClock.dateTime(3)), response);
 	}
 
 }

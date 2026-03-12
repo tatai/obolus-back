@@ -16,13 +16,11 @@ class MerchantResponseTest {
 		MerchantResponse response = new MerchantResponse(
 			FakeUuid.uuid(7),
 			"::name::",
-			"::label::",
 			FakeClock.dateTime(3)
 		);
 
 		assertEquals(FakeUuid.uuid(7), response.id());
 		assertEquals("::name::", response.name());
-		assertEquals("::label::", response.label());
 		assertEquals(FakeClock.dateTime(3), response.createdAt());
 	}
 

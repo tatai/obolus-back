@@ -151,12 +151,14 @@ public class Repositories {
 		Repository<MerchantEntity> merchantEntityRepository,
 		LocalMerchantRepositoryHelper localMerchantRepositoryHelper,
 		MerchantMapper merchantMapper,
+		LabelGenerator labelGenerator,
 		Clock clock
 	) {
 		return new LocalMerchantRepository(
 			merchantEntityRepository,
 			localMerchantRepositoryHelper,
 			merchantMapper,
+			labelGenerator,
 			clock
 		);
 	}
@@ -179,9 +181,10 @@ public class Repositories {
 		Repository<PlaceEntity> placeEntityRepository,
 		LocalPlaceRepositoryHelper localPlaceRepositoryHelper,
 		PlaceMapper placeMapper,
+		LabelGenerator labelGenerator,
 		Clock clock
 	) {
-		return new LocalPlaceRepository(placeEntityRepository, localPlaceRepositoryHelper, placeMapper, clock);
+		return new LocalPlaceRepository(placeEntityRepository, localPlaceRepositoryHelper, placeMapper, labelGenerator, clock);
 	}
 
 	@Bean

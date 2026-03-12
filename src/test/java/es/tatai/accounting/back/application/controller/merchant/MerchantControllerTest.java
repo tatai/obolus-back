@@ -121,16 +121,16 @@ class MerchantControllerTest {
 
 		@Test
 		void given_request_then_create_merchant() throws ResourceCreateException {
-			when(this.merchantRepository.create(any(), any())).thenReturn(new MerchantBuilder().build(2));
+			when(this.merchantRepository.create(any())).thenReturn(new MerchantBuilder().build(2));
 
-			this.controller.create(new MerchantCreateRequest().setName("::name::").setLabel("::label::"));
+			this.controller.create(new MerchantCreateRequest().setName("::name::"));
 
-			verify(this.merchantRepository).create("::name::", "::label::");
+			verify(this.merchantRepository).create("::name::");
 		}
 
 		@Test
 		void given_request_when_merchant_is_created_then_map_it() throws ResourceCreateException {
-			when(this.merchantRepository.create(any(), any())).thenReturn(new MerchantBuilder().build(7));
+			when(this.merchantRepository.create(any())).thenReturn(new MerchantBuilder().build(7));
 
 			this.controller.create(new MerchantCreateRequestBuilder().build(6));
 
@@ -139,7 +139,7 @@ class MerchantControllerTest {
 
 		@Test
 		void given_request_when_merchant_is_ready_then_return_it() throws ResourceCreateException {
-			when(this.merchantRepository.create(any(), any())).thenReturn(new MerchantBuilder().build(2));
+			when(this.merchantRepository.create(any())).thenReturn(new MerchantBuilder().build(2));
 			when(this.merchantResponseMapper.map(any())).thenReturn(new MerchantResponseBuilder().build(5));
 
 			ResponseEntity<MerchantResponse> response = this.controller.create(new MerchantCreateRequestBuilder().build(
@@ -151,7 +151,7 @@ class MerchantControllerTest {
 
 		@Test
 		void given_request_when_merchant_creation_throws_error_then_expect_error() throws ResourceCreateException {
-			when(this.merchantRepository.create(any(), any())).thenThrow(ResourceCreateException.class);
+			when(this.merchantRepository.create(any())).thenThrow(ResourceCreateException.class);
 
 			assertThrows(
 				ResourceCreateException.class,
@@ -174,19 +174,19 @@ class MerchantControllerTest {
 
 		@Test
 		void given_request_then_update_merchant() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.merchantRepository.update(any(), any(), any())).thenReturn(new MerchantBuilder().build(5));
+			when(this.merchantRepository.update(any(), any())).thenReturn(new MerchantBuilder().build(5));
 
 			this.controller.update(
 				FakeUuid.uuid(3),
-				new MerchantUpdateRequest().setName("::name::").setLabel("::label::")
+				new MerchantUpdateRequest().setName("::name::")
 			);
 
-			verify(this.merchantRepository).update(FakeUuid.uuid(3), "::name::", "::label::");
+			verify(this.merchantRepository).update(FakeUuid.uuid(3), "::name::");
 		}
 
 		@Test
 		void given_request_when_merchant_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.merchantRepository.update(any(), any(), any())).thenReturn(new MerchantBuilder().build(7));
+			when(this.merchantRepository.update(any(), any())).thenReturn(new MerchantBuilder().build(7));
 
 			this.controller.update(FakeUuid.uuid(3), new MerchantUpdateRequestBuilder().build(3));
 
@@ -195,7 +195,7 @@ class MerchantControllerTest {
 
 		@Test
 		void given_request_when_merchant_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.merchantRepository.update(any(), any(), any())).thenReturn(new MerchantBuilder().build(7));
+			when(this.merchantRepository.update(any(), any())).thenReturn(new MerchantBuilder().build(7));
 			when(this.merchantResponseMapper.map(any())).thenReturn(new MerchantResponseBuilder().build(5));
 
 			ResponseEntity<MerchantResponse> response = this.controller.update(
@@ -209,7 +209,7 @@ class MerchantControllerTest {
 
 		@Test
 		void given_request_when_merchant_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.merchantRepository.update(any(), any(), any())).thenThrow(ResourceUpdateException.class);
+			when(this.merchantRepository.update(any(), any())).thenThrow(ResourceUpdateException.class);
 
 			assertThrows(
 				ResourceUpdateException.class,
@@ -219,7 +219,7 @@ class MerchantControllerTest {
 
 		@Test
 		void given_request_when_merchant_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.merchantRepository.update(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
+			when(this.merchantRepository.update(any(), any())).thenThrow(ResourceNotAvailableException.class);
 
 			assertThrows(
 				ResourceNotAvailableException.class,

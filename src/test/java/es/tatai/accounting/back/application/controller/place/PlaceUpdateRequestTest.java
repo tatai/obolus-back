@@ -10,11 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class PlaceUpdateRequestTest {
 
 	@Test
-	void given_values_then_return_them() {
-		PlaceUpdateRequest request = new PlaceUpdateRequest().setName("::name::").setLabel("::label::");
+	void given_values_then_return_name() {
+		PlaceUpdateRequest request = new PlaceUpdateRequest().setName("::name::");
 
 		assertEquals("::name::", request.getName());
-		assertEquals("::label::", request.getLabel());
 	}
 
 }

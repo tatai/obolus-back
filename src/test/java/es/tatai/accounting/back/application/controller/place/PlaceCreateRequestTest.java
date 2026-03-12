@@ -10,11 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class PlaceCreateRequestTest {
 
 	@Test
-	void given_values_then_return_them() {
-		PlaceCreateRequest request = new PlaceCreateRequest().setName("::name::").setLabel("::label::");
+	void given_values_then_return_name() {
+		PlaceCreateRequest request = new PlaceCreateRequest().setName("::name::");
 
 		assertEquals("::name::", request.getName());
-		assertEquals("::label::", request.getLabel());
 	}
 
 }

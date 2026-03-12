@@ -45,8 +45,7 @@ public class MerchantController {
 	@PostMapping("/merchants")
 	public ResponseEntity<MerchantResponse> create(@RequestBody @Valid MerchantCreateRequest request) throws ResourceCreateException {
 		return ResponseEntity.ok(this.merchantResponseMapper.map(this.merchantRepository.create(
-			request.getName(),
-			request.getLabel()
+			request.getName()
 		)));
 	}
 
@@ -57,8 +56,7 @@ public class MerchantController {
 	) throws ResourceUpdateException, ResourceNotAvailableException {
 		return ResponseEntity.ok(this.merchantResponseMapper.map(this.merchantRepository.update(
 			id,
-			request.getName(),
-			request.getLabel()
+			request.getName()
 		)));
 	}
 

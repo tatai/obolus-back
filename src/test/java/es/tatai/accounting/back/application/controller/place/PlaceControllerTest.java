@@ -121,16 +121,16 @@ class PlaceControllerTest {
 
 		@Test
 		void given_request_then_create_place() throws ResourceCreateException {
-			when(this.placeRepository.create(any(), any())).thenReturn(new PlaceBuilder().build(2));
+			when(this.placeRepository.create(any())).thenReturn(new PlaceBuilder().build(2));
 
-			this.controller.create(new PlaceCreateRequest().setName("::name::").setLabel("::label::"));
+			this.controller.create(new PlaceCreateRequest().setName("::name::"));
 
-			verify(this.placeRepository).create("::name::", "::label::");
+			verify(this.placeRepository).create("::name::");
 		}
 
 		@Test
 		void given_request_when_place_is_created_then_map_it() throws ResourceCreateException {
-			when(this.placeRepository.create(any(), any())).thenReturn(new PlaceBuilder().build(7));
+			when(this.placeRepository.create(any())).thenReturn(new PlaceBuilder().build(7));
 
 			this.controller.create(new PlaceCreateRequestBuilder().build(6));
 
@@ -139,7 +139,7 @@ class PlaceControllerTest {
 
 		@Test
 		void given_request_when_place_is_ready_then_return_it() throws ResourceCreateException {
-			when(this.placeRepository.create(any(), any())).thenReturn(new PlaceBuilder().build(2));
+			when(this.placeRepository.create(any())).thenReturn(new PlaceBuilder().build(2));
 			when(this.placeResponseMapper.map(any())).thenReturn(new PlaceResponseBuilder().build(5));
 
 			ResponseEntity<PlaceResponse> response = this.controller.create(new PlaceCreateRequestBuilder().build(6));
@@ -150,7 +150,7 @@ class PlaceControllerTest {
 
 		@Test
 		void given_request_when_place_creation_throws_error_then_expect_error() throws ResourceCreateException {
-			when(this.placeRepository.create(any(), any())).thenThrow(ResourceCreateException.class);
+			when(this.placeRepository.create(any())).thenThrow(ResourceCreateException.class);
 
 			assertThrows(
 				ResourceCreateException.class,
@@ -173,19 +173,19 @@ class PlaceControllerTest {
 
 		@Test
 		void given_request_then_update_place() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.placeRepository.update(any(), any(), any())).thenReturn(new PlaceBuilder().build(5));
+			when(this.placeRepository.update(any(), any())).thenReturn(new PlaceBuilder().build(5));
 
 			this.controller.update(
 				FakeUuid.uuid(3),
-				new PlaceUpdateRequest().setName("::name::").setLabel("::label::")
+				new PlaceUpdateRequest().setName("::name::")
 			);
 
-			verify(this.placeRepository).update(FakeUuid.uuid(3), "::name::", "::label::");
+			verify(this.placeRepository).update(FakeUuid.uuid(3), "::name::");
 		}
 
 		@Test
 		void given_request_when_place_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.placeRepository.update(any(), any(), any())).thenReturn(new PlaceBuilder().build(7));
+			when(this.placeRepository.update(any(), any())).thenReturn(new PlaceBuilder().build(7));
 
 			this.controller.update(FakeUuid.uuid(3), new PlaceUpdateRequestBuilder().build(3));
 
@@ -194,7 +194,7 @@ class PlaceControllerTest {
 
 		@Test
 		void given_request_when_place_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.placeRepository.update(any(), any(), any())).thenReturn(new PlaceBuilder().build(7));
+			when(this.placeRepository.update(any(), any())).thenReturn(new PlaceBuilder().build(7));
 			when(this.placeResponseMapper.map(any())).thenReturn(new PlaceResponseBuilder().build(5));
 
 			ResponseEntity<PlaceResponse> response = this.controller.update(
@@ -208,7 +208,7 @@ class PlaceControllerTest {
 
 		@Test
 		void given_request_when_place_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.placeRepository.update(any(), any(), any())).thenThrow(ResourceUpdateException.class);
+			when(this.placeRepository.update(any(), any())).thenThrow(ResourceUpdateException.class);
 
 			assertThrows(
 				ResourceUpdateException.class,
@@ -218,7 +218,7 @@ class PlaceControllerTest {
 
 		@Test
 		void given_request_when_place_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.placeRepository.update(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
+			when(this.placeRepository.update(any(), any())).thenThrow(ResourceNotAvailableException.class);
 
 			assertThrows(
 				ResourceNotAvailableException.class,

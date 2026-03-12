@@ -13,11 +13,10 @@ class PlaceResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		PlaceResponse response = new PlaceResponse(FakeUuid.uuid(7), "::name::", "::label::", FakeClock.dateTime(3));
+		PlaceResponse response = new PlaceResponse(FakeUuid.uuid(7), "::name::", FakeClock.dateTime(3));
 
 		assertEquals(FakeUuid.uuid(7), response.id());
 		assertEquals("::name::", response.name());
-		assertEquals("::label::", response.label());
 		assertEquals(FakeClock.dateTime(3), response.createdAt());
 	}
 

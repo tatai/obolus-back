@@ -6,7 +6,7 @@ public class PlaceUpdateRequestBuilder extends Builder<PlaceUpdateRequest> {
 
 	@Override
 	public PlaceUpdateRequest build(int seed) {
-		return new PlaceUpdateRequest().setName("::name-" + seed + "::").setLabel("::label-" + seed + "::");
+		return new PlaceUpdateRequest().setName("::name-" + seed + "::");
 	}
 
 }

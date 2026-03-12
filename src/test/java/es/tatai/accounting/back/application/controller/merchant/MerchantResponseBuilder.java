@@ -11,7 +11,6 @@ public class MerchantResponseBuilder extends Builder<MerchantResponse> {
 		return new MerchantResponse(
 			FakeUuid.uuid(seed),
 			"::name-" + seed + "::",
-			"::label-" + seed + "::",
 			FakeClock.dateTime(seed)
 		);
 	}

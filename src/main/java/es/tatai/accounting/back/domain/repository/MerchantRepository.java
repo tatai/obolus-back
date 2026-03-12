@@ -15,9 +15,9 @@ public interface MerchantRepository {
 
 	Optional<Merchant> find(UUID id);
 
-	Merchant create(String name, String label) throws ResourceCreateException;
+	Merchant create(String name) throws ResourceCreateException;
 
-	Merchant update(UUID id, String name, String label) throws ResourceUpdateException, ResourceNotAvailableException;
+	Merchant update(UUID id, String name) throws ResourceUpdateException, ResourceNotAvailableException;
 
 	boolean isValid(UUID id);
 

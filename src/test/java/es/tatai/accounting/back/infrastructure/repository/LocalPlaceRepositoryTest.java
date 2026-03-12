@@ -9,6 +9,7 @@ import es.tatai.accounting.back.domain.model.Place;
 import es.tatai.accounting.back.domain.model.PlaceBuilder;
 import es.tatai.accounting.back.infrastructure.entity.PlaceEntity;
 import es.tatai.accounting.back.infrastructure.entity.PlaceEntityBuilder;
+import es.tatai.accounting.back.domain.service.LabelGenerator;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
@@ -135,22 +136,37 @@ class LocalPlaceRepositoryTest {
 		@Mock
 		private PlaceMapper placeMapper;
 
+		@Mock
+		private LabelGenerator labelGenerator;
+
 		@BeforeEach
 		void setUp() {
 			this.repository = new LocalPlaceRepository(
 				this.placeRepository,
 				null,
 				this.placeMapper,
+				this.labelGenerator,
 				Clock.fixed(FakeClock.dateTime(7).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
 			);
 		}
 
 		@Test
+		void given_input_then_generate_label() throws ResourceCreateException, QueryInsertException {
+			when(this.placeRepository.insert(any())).thenReturn(new PlaceEntityBuilder().build(3));
+
+			this.repository.create("::name::");
+
+			verify(this.labelGenerator).generate("::name::");
+		}
+
+		@Test
 		void given_input_then_create_entity() throws ResourceCreateException, QueryInsertException {
-			this.repository.create("::name::", "::label::");
+			when(this.labelGenerator.generate(any())).thenReturn("::generated-label::");
+
+			this.repository.create("::name::");
 
 			verify(this.placeRepository).insert(
-				new PlaceEntity().setName("::name::").setLabel("::label::").setCreatedAt(FakeClock.dateTime(7))
+				new PlaceEntity().setName("::name::").setLabel("::generated-label::").setCreatedAt(FakeClock.dateTime(7))
 			);
 		}
 
@@ -158,7 +174,7 @@ class LocalPlaceRepositoryTest {
 		void given_input_when_entity_is_created_then_create_place() throws ResourceCreateException, QueryInsertException {
 			when(this.placeRepository.insert(any())).thenReturn(new PlaceEntityBuilder().build(3));
 
-			this.repository.create("::name::", "::label::");
+			this.repository.create("::name::");
 
 			verify(this.placeMapper).map(new PlaceEntityBuilder().build(3));
 		}
@@ -168,7 +184,7 @@ class LocalPlaceRepositoryTest {
 			when(this.placeRepository.insert(any())).thenReturn(new PlaceEntityBuilder().build(2));
 			when(this.placeMapper.map(any())).thenReturn(new PlaceBuilder().build(7));
 
-			Place place = this.repository.create("::name::", "::label::");
+			Place place = this.repository.create("::name::");
 
 			assertEquals(new PlaceBuilder().build(7), place);
 		}
@@ -177,7 +193,7 @@ class LocalPlaceRepositoryTest {
 		void given_input_when_creation_fails_then_expect_exception() throws QueryInsertException {
 			when(this.placeRepository.insert(any())).thenThrow(QueryInsertException.class);
 
-			assertThrows(ResourceCreateException.class, () -> this.repository.create("::name::", "::label::"));
+			assertThrows(ResourceCreateException.class, () -> this.repository.create("::name::"));
 		}
 	}
 
@@ -193,12 +209,25 @@ class LocalPlaceRepositoryTest {
 		@Mock
 		private LocalPlaceRepositoryHelper repositoryHelper;
 
+		@Mock
+		private LabelGenerator labelGenerator;
+
+		@Test
+		void given_input_then_generate_label() throws ResourceUpdateException, QueryExecuteException, ResourceNotAvailableException {
+			when(this.placeRepository.update(any(), any())).thenReturn(1);
+			when(this.repositoryHelper.find(any())).thenReturn(Optional.of(new PlaceBuilder().build(2)));
+
+			this.repository.update(FakeUuid.uuid(6), "::new-name::");
+
+			verify(this.labelGenerator).generate("::new-name::");
+		}
+
 		@Test
 		void given_input_then_update_entity() throws ResourceUpdateException, QueryExecuteException, ResourceNotAvailableException {
 			when(this.placeRepository.update(any(), any())).thenReturn(1);
 			when(this.repositoryHelper.find(any())).thenReturn(Optional.of(new PlaceBuilder().build(2)));
 
-			this.repository.update(FakeUuid.uuid(6), "::new-name::", "::new-label::");
+			this.repository.update(FakeUuid.uuid(6), "::new-name::");
 
 			verify(this.placeRepository).update(any(), eq(PlaceEntity.class));
 		}
@@ -209,7 +238,7 @@ class LocalPlaceRepositoryTest {
 
 			assertThrows(
 				ResourceUpdateException.class,
-				() -> this.repository.update(FakeUuid.uuid(9), "::name::", "::label::")
+				() -> this.repository.update(FakeUuid.uuid(9), "::name::")
 			);
 		}
 
@@ -219,7 +248,7 @@ class LocalPlaceRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(2), "::name::", "::label::")
+				() -> this.repository.update(FakeUuid.uuid(2), "::name::")
 			);
 		}
 
@@ -228,7 +257,7 @@ class LocalPlaceRepositoryTest {
 			when(this.placeRepository.update(any(), any())).thenReturn(2);
 			when(this.repositoryHelper.find(any())).thenReturn(Optional.of(new PlaceBuilder().build(5)));
 
-			this.repository.update(FakeUuid.uuid(6), "::name::", "::label::");
+			this.repository.update(FakeUuid.uuid(6), "::name::");
 
 			verify(this.repositoryHelper).find(FakeUuid.uuid(6));
 		}
@@ -238,7 +267,7 @@ class LocalPlaceRepositoryTest {
 			when(this.placeRepository.update(any(), any())).thenReturn(4);
 			when(this.repositoryHelper.find(any())).thenReturn(Optional.of(new PlaceBuilder().build(2)));
 
-			Place place = this.repository.update(FakeUuid.uuid(8), "::name::", "::label::");
+			Place place = this.repository.update(FakeUuid.uuid(8), "::name::");
 
 			assertEquals(new PlaceBuilder().build(2), place);
 		}
@@ -250,7 +279,7 @@ class LocalPlaceRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(5), "::name::", "::label::")
+				() -> this.repository.update(FakeUuid.uuid(5), "::name::")
 			);
 		}
 	}

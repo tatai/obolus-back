@@ -6,7 +6,7 @@ public class MerchantUpdateRequestBuilder extends Builder<MerchantUpdateRequest>
 
 	@Override
 	public MerchantUpdateRequest build(int seed) {
-		return new MerchantUpdateRequest().setName("::name-" + seed + "::").setLabel("::label-" + seed + "::");
+		return new MerchantUpdateRequest().setName("::name-" + seed + "::");
 	}
 
 }
