@@ -19,7 +19,7 @@ public interface CategoryRepository {
 
 	Category create(String name, UUID categoryGroupId) throws ResourceCreateException;
 
-	Category update(UUID id, String name) throws ResourceUpdateException, ResourceNotAvailableException;
+	Category update(UUID id, String name, UUID categoryGroupId) throws ResourceUpdateException, ResourceNotAvailableException;
 
 	boolean isValid(UUID id);
 

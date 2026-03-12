@@ -234,16 +234,16 @@ class CategoryControllerTest {
 
 		@Test
 		void given_request_then_update_category() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any())).thenReturn(new CategoryBuilder().build(5));
+			when(this.categoryRepository.update(any(), any(), any())).thenReturn(new CategoryBuilder().build(5));
 
-			this.controller.update(FakeUuid.uuid(3), new CategoryUpdateRequest().setName("::name::"));
+			this.controller.update(FakeUuid.uuid(3), new CategoryUpdateRequest().setName("::name::").setCategoryGroupId(FakeUuid.uuid(7)));
 
-			verify(this.categoryRepository).update(FakeUuid.uuid(3), "::name::");
+			verify(this.categoryRepository).update(FakeUuid.uuid(3), "::name::", FakeUuid.uuid(7));
 		}
 
 		@Test
 		void given_request_when_category_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any())).thenReturn(new CategoryBuilder().build(7));
+			when(this.categoryRepository.update(any(), any(), any())).thenReturn(new CategoryBuilder().build(7));
 
 			this.controller.update(FakeUuid.uuid(3), new CategoryUpdateRequestBuilder().build(3));
 
@@ -252,7 +252,7 @@ class CategoryControllerTest {
 
 		@Test
 		void given_request_when_category_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any())).thenReturn(new CategoryBuilder().build(7));
+			when(this.categoryRepository.update(any(), any(), any())).thenReturn(new CategoryBuilder().build(7));
 			when(this.categoryResponseMapper.map(any())).thenReturn(new CategoryResponseBuilder().build(5));
 
 			ResponseEntity<CategoryResponse> response = this.controller.update(
@@ -266,7 +266,7 @@ class CategoryControllerTest {
 
 		@Test
 		void given_request_when_category_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any())).thenThrow(ResourceUpdateException.class);
+			when(this.categoryRepository.update(any(), any(), any())).thenThrow(ResourceUpdateException.class);
 
 			assertThrows(
 				ResourceUpdateException.class,
@@ -276,7 +276,7 @@ class CategoryControllerTest {
 
 		@Test
 		void given_request_when_category_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any())).thenThrow(ResourceNotAvailableException.class);
+			when(this.categoryRepository.update(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
 
 			assertThrows(
 				ResourceNotAvailableException.class,

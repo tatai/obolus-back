@@ -141,7 +141,7 @@ public class LocalCategoryRepository implements CategoryRepository {
 	}
 
 	@Override
-	public Category update(UUID id, String name) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Category update(UUID id, String name, UUID categoryGroupId) throws ResourceUpdateException, ResourceNotAvailableException {
 		int affectedRows;
 		try {
 			affectedRows = this.categoryRepository.update(
@@ -149,6 +149,7 @@ public class LocalCategoryRepository implements CategoryRepository {
 					Root<CategoryEntity> category = query.from(CategoryEntity.class);
 
 					query.set(category.get(CategoryEntity_.name), name)
+						.set(category.get(CategoryEntity_.categoryGroupId), categoryGroupId)
 						.where(builder.equal(category.get(CategoryEntity_.id), id));
 				},
 				CategoryEntity.class

@@ -375,7 +375,7 @@ class LocalCategoryRepositoryTest {
 				));
 			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(2));
 
-			this.repository.update(FakeUuid.uuid(6), "::new-name::");
+			this.repository.update(FakeUuid.uuid(6), "::new-name::", FakeUuid.uuid(3));
 
 			verify(this.categoryRepository).update(any(), eq(CategoryEntity.class));
 		}
@@ -387,7 +387,7 @@ class LocalCategoryRepositoryTest {
 				eq(CategoryEntity.class)
 			)).thenThrow(QueryExecuteException.class);
 
-			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::"));
+			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::", FakeUuid.uuid(4)));
 		}
 
 		@Test
@@ -396,7 +396,7 @@ class LocalCategoryRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(2), "::name::")
+				() -> this.repository.update(FakeUuid.uuid(2), "::name::", FakeUuid.uuid(8))
 			);
 		}
 
@@ -412,7 +412,7 @@ class LocalCategoryRepositoryTest {
 				));
 			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(5));
 
-			this.repository.update(FakeUuid.uuid(6), "::name::");
+			this.repository.update(FakeUuid.uuid(6), "::name::", FakeUuid.uuid(1));
 
 			verify(this.categoryRepository).execute(any());
 		}
@@ -429,7 +429,7 @@ class LocalCategoryRepositoryTest {
 				));
 			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(2));
 
-			Category category = this.repository.update(FakeUuid.uuid(8), "::name::");
+			Category category = this.repository.update(FakeUuid.uuid(8), "::name::", FakeUuid.uuid(5));
 
 			assertEquals(new CategoryBuilder().build(2), category);
 		}
@@ -440,7 +440,7 @@ class LocalCategoryRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(5), "::name::")
+				() -> this.repository.update(FakeUuid.uuid(5), "::name::", FakeUuid.uuid(9))
 			);
 		}
 	}
