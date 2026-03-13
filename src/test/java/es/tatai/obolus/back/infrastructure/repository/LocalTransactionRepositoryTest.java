@@ -6,6 +6,7 @@ import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
+import es.tatai.obolus.back.domain.model.TransactionFilterBuilder;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntityBuilder;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -22,16 +24,126 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class LocalTransactionRepositoryTest {
+
+	@Nested
+	class FindAll {
+
+		@InjectMocks
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@Mock
+		private TransactionMapper transactionMapper;
+
+		@Test
+		void given_page_then_load_transactions() {
+			when(this.transactionRepository.execute(any(), eq(TransactionEntity.class), any()))
+				.thenReturn(List.of());
+
+			this.repository.findAll(5, 2, new TransactionFilterBuilder().build(3));
+
+			verify(this.transactionRepository).execute(any(), eq(TransactionEntity.class), any());
+		}
+
+		@Test
+		void given_entities_when_loaded_then_map_transactions() {
+			when(this.transactionRepository.execute(any(), eq(TransactionEntity.class), any()))
+				.thenReturn(Arrays.asList(
+					new TransactionEntityBuilder().build(5),
+					new TransactionEntityBuilder().build(9)
+				));
+
+			this.repository.findAll(9, 3, new TransactionFilterBuilder().build(7));
+
+			verify(this.transactionMapper).map(new TransactionEntityBuilder().build(5));
+			verify(this.transactionMapper).map(new TransactionEntityBuilder().build(9));
+		}
+
+		@Test
+		void given_transactions_then_return_them() {
+			when(this.transactionRepository.execute(any(), eq(TransactionEntity.class), any()))
+				.thenReturn(new TransactionEntityBuilder().buildList(3));
+			when(this.transactionMapper.map(any()))
+				.thenReturn(new TransactionBuilder().build(1))
+				.thenReturn(new TransactionBuilder().build(2))
+				.thenReturn(new TransactionBuilder().build(3));
+
+			List<Transaction> result = this.repository.findAll(1, 10, new TransactionFilterBuilder().build(11));
+
+			assertEquals(
+				Arrays.asList(
+					new TransactionBuilder().build(1),
+					new TransactionBuilder().build(2),
+					new TransactionBuilder().build(3)
+				),
+				result
+			);
+		}
+
+		@Test
+		void given_no_transactions_then_return_empty_list() {
+			when(this.transactionRepository.execute(any(), eq(TransactionEntity.class), any()))
+				.thenReturn(List.of());
+
+			List<Transaction> result = this.repository.findAll(0, 10, new TransactionFilterBuilder().build(15));
+
+			assertEquals(List.of(), result);
+		}
+
+	}
+
+	@Nested
+	class Count {
+
+		@InjectMocks
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@Test
+		void given_filter_then_count_transactions() {
+			when(this.transactionRepository.count(any())).thenReturn(42L);
+
+			long result = this.repository.count(new TransactionFilterBuilder().build(4));
+
+			assertEquals(42L, result);
+		}
+
+		@Test
+		void given_filter_then_count_filtered_transactions() {
+			when(this.transactionRepository.count(any())).thenReturn(7L);
+
+			long result = this.repository.count(new TransactionFilterBuilder().build(8));
+
+			assertEquals(7L, result);
+		}
+
+		@Test
+		void given_no_transactions_then_return_zero() {
+			when(this.transactionRepository.count(any())).thenReturn(0L);
+
+			long result = this.repository.count(new TransactionFilterBuilder().build(12));
+
+			assertEquals(0L, result);
+		}
+
+	}
 
 	@Nested
 	class Create {

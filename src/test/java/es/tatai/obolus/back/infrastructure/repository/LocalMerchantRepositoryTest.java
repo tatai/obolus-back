@@ -7,9 +7,9 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Merchant;
 import es.tatai.obolus.back.domain.model.MerchantBuilder;
+import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.obolus.back.infrastructure.entity.MerchantEntity;
 import es.tatai.obolus.back.infrastructure.entity.MerchantEntityBuilder;
-import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
@@ -166,7 +166,9 @@ class LocalMerchantRepositoryTest {
 			this.repository.create("::name::");
 
 			verify(this.merchantRepository).insert(
-				new MerchantEntity().setName("::name::").setLabel("::generated-label::").setCreatedAt(FakeClock.dateTime(7))
+				new MerchantEntity().setName("::name::")
+					.setLabel("::generated-label::")
+					.setCreatedAt(FakeClock.dateTime(7))
 			);
 		}
 

@@ -12,14 +12,16 @@ class CategoryUpdateRequestTest {
 
 	@Test
 	void given_values_then_return_name() {
-		CategoryUpdateRequest request = new CategoryUpdateRequest().setName("::name::").setCategoryGroupId(FakeUuid.uuid(3));
+		CategoryUpdateRequest request = new CategoryUpdateRequest().setName("::name::")
+			.setCategoryGroupId(FakeUuid.uuid(3));
 
 		assertEquals("::name::", request.getName());
 	}
 
 	@Test
 	void given_values_then_return_category_group_id() {
-		CategoryUpdateRequest request = new CategoryUpdateRequest().setName("::name::").setCategoryGroupId(FakeUuid.uuid(7));
+		CategoryUpdateRequest request = new CategoryUpdateRequest().setName("::name::")
+			.setCategoryGroupId(FakeUuid.uuid(7));
 
 		assertEquals(FakeUuid.uuid(7), request.getCategoryGroupId());
 	}

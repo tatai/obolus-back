@@ -176,7 +176,10 @@ class ProductControllerTest {
 		void given_request_then_update_product() throws ResourceUpdateException, ResourceNotAvailableException {
 			when(this.productRepository.update(any(), any(), any())).thenReturn(new ProductBuilder().build(5));
 
-			this.controller.update(FakeUuid.uuid(3), new ProductUpdateRequest().setName("::name::").setAccountId(FakeUuid.uuid(7)));
+			this.controller.update(
+				FakeUuid.uuid(3),
+				new ProductUpdateRequest().setName("::name::").setAccountId(FakeUuid.uuid(7))
+			);
 
 			verify(this.productRepository).update(FakeUuid.uuid(3), "::name::", FakeUuid.uuid(7));
 		}

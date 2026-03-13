@@ -184,7 +184,13 @@ public class Repositories {
 		LabelGenerator labelGenerator,
 		Clock clock
 	) {
-		return new LocalPlaceRepository(placeEntityRepository, localPlaceRepositoryHelper, placeMapper, labelGenerator, clock);
+		return new LocalPlaceRepository(
+			placeEntityRepository,
+			localPlaceRepositoryHelper,
+			placeMapper,
+			labelGenerator,
+			clock
+		);
 	}
 
 	@Bean

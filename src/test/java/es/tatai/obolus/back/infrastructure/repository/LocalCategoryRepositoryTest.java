@@ -387,7 +387,10 @@ class LocalCategoryRepositoryTest {
 				eq(CategoryEntity.class)
 			)).thenThrow(QueryExecuteException.class);
 
-			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::", FakeUuid.uuid(4)));
+			assertThrows(
+				ResourceUpdateException.class,
+				() -> this.repository.update(FakeUuid.uuid(9), "::name::", FakeUuid.uuid(4))
+			);
 		}
 
 		@Test

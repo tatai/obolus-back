@@ -380,7 +380,10 @@ class LocalProductRepositoryTest {
 		void given_input_when_entity_update_fails_then_expect_error() throws QueryExecuteException {
 			when(this.productRepository.update(any(), eq(ProductEntity.class))).thenThrow(QueryExecuteException.class);
 
-			assertThrows(ResourceUpdateException.class, () -> this.repository.update(FakeUuid.uuid(9), "::name::", FakeUuid.uuid(2)));
+			assertThrows(
+				ResourceUpdateException.class,
+				() -> this.repository.update(FakeUuid.uuid(9), "::name::", FakeUuid.uuid(2))
+			);
 		}
 
 		@Test

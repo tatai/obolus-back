@@ -5,9 +5,9 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Place;
 import es.tatai.obolus.back.domain.repository.PlaceRepository;
+import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.obolus.back.infrastructure.entity.PlaceEntity;
 import es.tatai.obolus.back.infrastructure.entity.PlaceEntity_;
-import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
@@ -53,7 +53,9 @@ public class LocalPlaceRepository implements PlaceRepository {
 		PlaceEntity place;
 		try {
 			place = this.placeRepository.insert(
-				new PlaceEntity().setName(name).setLabel(this.labelGenerator.generate(name)).setCreatedAt(LocalDateTime.now(this.clock))
+				new PlaceEntity().setName(name)
+					.setLabel(this.labelGenerator.generate(name))
+					.setCreatedAt(LocalDateTime.now(this.clock))
 			);
 		} catch(QueryInsertException e) {
 			throw new ResourceCreateException(e);

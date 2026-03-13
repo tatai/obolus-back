@@ -13,7 +13,12 @@ import es.tatai.obolus.back.application.controller.merchant.MerchantResponseMapp
 import es.tatai.obolus.back.application.controller.place.PlaceResponseMapper;
 import es.tatai.obolus.back.application.controller.product.ProductResponseMapper;
 import es.tatai.obolus.back.application.controller.transaction.TransactionDraftResponseMapper;
+import es.tatai.obolus.back.application.controller.transaction.TransactionListResponseMapper;
 import es.tatai.obolus.back.application.controller.transaction.TransactionResponseMapper;
+import es.tatai.obolus.back.domain.repository.CategoryRepository;
+import es.tatai.obolus.back.domain.repository.MerchantRepository;
+import es.tatai.obolus.back.domain.repository.PlaceRepository;
+import es.tatai.obolus.back.domain.repository.ProductRepository;
 import es.tatai.obolus.back.infrastructure.repository.AccountMapper;
 import es.tatai.obolus.back.infrastructure.repository.CategoryGroupMapper;
 import es.tatai.obolus.back.infrastructure.repository.CategoryMapper;
@@ -73,8 +78,18 @@ public class Mappers {
 	}
 
 	@Bean
-	public TransactionResponseMapper transactionResponseMapper() {
-		return new TransactionResponseMapper();
+	public TransactionResponseMapper transactionResponseMapper(
+		MerchantRepository merchantRepository,
+		PlaceRepository placeRepository,
+		ProductRepository productRepository,
+		CategoryRepository categoryRepository
+	) {
+		return new TransactionResponseMapper(merchantRepository, placeRepository, productRepository, categoryRepository);
+	}
+
+	@Bean
+	public TransactionListResponseMapper transactionListResponseMapper(TransactionResponseMapper transactionResponseMapper) {
+		return new TransactionListResponseMapper(transactionResponseMapper);
 	}
 
 	@Bean

@@ -1,0 +1,18 @@
+package es.tatai.obolus.back.domain.model;
+
+import es.tatai.obolus.back.Builder;
+import es.tatai.obolus.back.FakeClock;
+
+import java.util.Optional;
+
+public class TransactionFilterBuilder extends Builder<TransactionFilter> {
+
+	@Override
+	public TransactionFilter build(int seed) {
+		return new TransactionFilter(
+			Optional.of(FakeClock.date(seed)),
+			Optional.of(FakeClock.date(seed + 100))
+		);
+	}
+
+}
