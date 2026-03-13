@@ -50,6 +50,11 @@ public class LocalMerchantRepository implements MerchantRepository {
 	}
 
 	@Override
+	public Optional<Merchant> findByLabel(String label) {
+		return this.localMerchantRepositoryHelper.findByLabel(label);
+	}
+
+	@Override
 	public Merchant create(String name) throws ResourceCreateException {
 		MerchantEntity merchant;
 		try {

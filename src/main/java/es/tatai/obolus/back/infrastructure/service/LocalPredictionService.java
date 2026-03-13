@@ -1,9 +1,9 @@
 package es.tatai.obolus.back.infrastructure.service;
 
-import es.tatai.obolus.back.domain.model.CategoryPrediction;
-import es.tatai.obolus.back.domain.model.NamePrediction;
-import es.tatai.obolus.back.domain.model.NamePredictionResult;
-import es.tatai.obolus.back.domain.model.PlacePrediction;
+import es.tatai.obolus.back.domain.model.CategoryLabelPrediction;
+import es.tatai.obolus.back.domain.model.NameLabelPrediction;
+import es.tatai.obolus.back.domain.model.NameLabelPredictionResult;
+import es.tatai.obolus.back.domain.model.PlaceLabelPrediction;
 import es.tatai.obolus.back.domain.service.PredictionService;
 import es.tatai.obolus.back.infrastructure.api.CategoryPredictionResponse;
 import es.tatai.obolus.back.infrastructure.api.NamePredictionResponse;
@@ -27,33 +27,33 @@ public class LocalPredictionService implements PredictionService {
 	private final PredictionApi predictionApi;
 
 	@Override
-	public NamePredictionResult name(String text) throws IOException {
+	public NameLabelPredictionResult name(String text) throws IOException {
 		Response<PredictNameResponse> response = this.predictionApi.name(new PredictNamePayload(text)).execute();
 
 		if(!response.isSuccessful()) {
 			log.error("Prediction name API returned error status {}: {}", response.code(), response.message());
-			return new NamePredictionResult(List.of(), List.of());
+			return new NameLabelPredictionResult(List.of(), List.of());
 		}
 
 		PredictNameResponse body = response.body();
-		List<NamePrediction> names = body.names().stream()
-			.map((NamePredictionResponse nameResponse) -> new NamePrediction(
+		List<NameLabelPrediction> names = body.names().stream()
+			.map((NamePredictionResponse nameResponse) -> new NameLabelPrediction(
 				nameResponse.label(),
 				nameResponse.confidence()
 			))
 			.toList();
-		List<PlacePrediction> places = body.places().stream()
-			.map((PlacePredictionResponse placeResponse) -> new PlacePrediction(
+		List<PlaceLabelPrediction> places = body.places().stream()
+			.map((PlacePredictionResponse placeResponse) -> new PlaceLabelPrediction(
 				placeResponse.label(),
 				placeResponse.confidence()
 			))
 			.toList();
 
-		return new NamePredictionResult(names, places);
+		return new NameLabelPredictionResult(names, places);
 	}
 
 	@Override
-	public List<CategoryPrediction> category(String nameLabel) throws IOException {
+	public List<CategoryLabelPrediction> category(String nameLabel) throws IOException {
 		Response<PredictCategoryResponse> response = this.predictionApi.category(new PredictCategoryPayload(nameLabel))
 			.execute();
 
@@ -63,7 +63,7 @@ public class LocalPredictionService implements PredictionService {
 		}
 
 		return response.body().categories().stream()
-			.map((CategoryPredictionResponse categoryResponse) -> new CategoryPrediction(
+			.map((CategoryPredictionResponse categoryResponse) -> new CategoryLabelPrediction(
 				categoryResponse.label(),
 				categoryResponse.confidence()
 			))

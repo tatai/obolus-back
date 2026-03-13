@@ -15,6 +15,8 @@ public interface PlaceRepository {
 
 	Optional<Place> find(UUID id);
 
+	Optional<Place> findByLabel(String label);
+
 	Place create(String name) throws ResourceCreateException;
 
 	Place update(UUID id, String name) throws ResourceUpdateException, ResourceNotAvailableException;

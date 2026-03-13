@@ -30,4 +30,16 @@ public class LocalPlaceRepositoryHelper {
 			.map(this.placeMapper::map);
 	}
 
+	public Optional<Place> findByLabel(String label) {
+		return this.placeRepository.fetchOne(
+				(CriteriaBuilder builder, CriteriaQuery<PlaceEntity> query) -> {
+					Root<PlaceEntity> place = query.from(PlaceEntity.class);
+
+					query.where(builder.equal(place.get(PlaceEntity_.label), label));
+				},
+				PlaceEntity.class
+			)
+			.map(this.placeMapper::map);
+	}
+
 }

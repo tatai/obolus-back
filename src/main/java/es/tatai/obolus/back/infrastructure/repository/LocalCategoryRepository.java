@@ -115,6 +115,35 @@ public class LocalCategoryRepository implements CategoryRepository {
 	}
 
 	@Override
+	public Optional<Category> findByLabel(String label) {
+		List<Tuple> results = this.categoryRepository.execute(
+			(CriteriaBuilder builder, CriteriaQuery<Tuple> query) -> {
+				Root<CategoryEntity> category = query.from(CategoryEntity.class);
+				Root<CategoryGroupEntity> categoryGroup = query.from(CategoryGroupEntity.class);
+
+				query.multiselect(category, categoryGroup)
+					.where(
+						builder.equal(category.get(CategoryEntity_.label), label),
+						builder.equal(
+							category.get(CategoryEntity_.categoryGroupId),
+							categoryGroup.get(CategoryGroupEntity_.id)
+						)
+					);
+			}
+		);
+
+		if(results.isEmpty()) {
+			return Optional.empty();
+		}
+
+		Tuple tuple = results.getFirst();
+		return Optional.of(this.categoryMapper.map(
+			tuple.get(0, CategoryEntity.class),
+			tuple.get(1, CategoryGroupEntity.class)
+		));
+	}
+
+	@Override
 	public Category create(String name, UUID categoryGroupId) throws ResourceCreateException {
 		CategoryEntity categoryEntity;
 		try {

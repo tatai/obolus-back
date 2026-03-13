@@ -126,6 +126,40 @@ class LocalPlaceRepositoryTest {
 	}
 
 	@Nested
+	class FindByLabel {
+
+		@InjectMocks
+		private LocalPlaceRepository repository;
+
+		@Mock
+		private LocalPlaceRepositoryHelper localPlaceRepositoryHelper;
+
+		@Test
+		void given_label_then_find_resource() {
+			this.repository.findByLabel("::label::");
+
+			verify(this.localPlaceRepositoryHelper).findByLabel("::label::");
+		}
+
+		@Test
+		void given_label_when_resource_is_available_then_return_it() {
+			when(this.localPlaceRepositoryHelper.findByLabel(any())).thenReturn(Optional.of(new PlaceBuilder().build(6)));
+
+			Optional<Place> place = this.repository.findByLabel("::label::");
+
+			assertEquals(Optional.of(new PlaceBuilder().build(6)), place);
+		}
+
+		@Test
+		void given_label_when_resource_is_not_available_then_return_empty() {
+			Optional<Place> place = this.repository.findByLabel("::label::");
+
+			assertEquals(Optional.empty(), place);
+		}
+
+	}
+
+	@Nested
 	class Create {
 
 		private LocalPlaceRepository repository;

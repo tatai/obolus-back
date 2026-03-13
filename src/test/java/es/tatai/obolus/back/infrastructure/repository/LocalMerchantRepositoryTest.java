@@ -126,6 +126,40 @@ class LocalMerchantRepositoryTest {
 	}
 
 	@Nested
+	class FindByLabel {
+
+		@InjectMocks
+		private LocalMerchantRepository repository;
+
+		@Mock
+		private LocalMerchantRepositoryHelper localMerchantRepositoryHelper;
+
+		@Test
+		void given_label_then_find_resource() {
+			this.repository.findByLabel("::label::");
+
+			verify(this.localMerchantRepositoryHelper).findByLabel("::label::");
+		}
+
+		@Test
+		void given_label_when_resource_is_available_then_return_it() {
+			when(this.localMerchantRepositoryHelper.findByLabel(any())).thenReturn(Optional.of(new MerchantBuilder().build(6)));
+
+			Optional<Merchant> merchant = this.repository.findByLabel("::label::");
+
+			assertEquals(Optional.of(new MerchantBuilder().build(6)), merchant);
+		}
+
+		@Test
+		void given_label_when_resource_is_not_available_then_return_empty() {
+			Optional<Merchant> merchant = this.repository.findByLabel("::label::");
+
+			assertEquals(Optional.empty(), merchant);
+		}
+
+	}
+
+	@Nested
 	class Create {
 
 		private LocalMerchantRepository repository;

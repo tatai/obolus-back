@@ -37,11 +37,15 @@ class TransactionExtractorTest {
 	@Mock
 	private AmountExtractor amountExtractor;
 
+	@Mock
+	private ProjectFileConfiguration projectFileConfiguration;
+
 	@Test
 	void given_data_then_load_rows_from_starting_point() {
 		when(this.tabularData.rows(anyInt())).thenReturn(new TabularRowBuilder().buildList(6));
+		when(this.projectFileConfiguration.startRow()).thenReturn(2);
 
-		this.extractor.extract(tabularData, new ProjectFileConfiguration(2, 5, 3, 7, "::date-format::", 'q'));
+		this.extractor.extract(this.tabularData);
 
 		verify(this.tabularData).rows(2);
 	}
@@ -53,8 +57,11 @@ class TransactionExtractorTest {
 				new TabularRowBuilder().build(6),
 				new TabularRowBuilder().build(2)
 			));
+		when(this.projectFileConfiguration.amountColumn()).thenReturn(3);
+		when(this.projectFileConfiguration.textColumn()).thenReturn(2);
+		when(this.projectFileConfiguration.dateColumn()).thenReturn(1);
 
-		this.extractor.extract(tabularData, new ProjectFileConfiguration(5, 3, 2, 1, "::date-format::", 't'));
+		this.extractor.extract(this.tabularData);
 
 		verify(this.textExtractor).extract(new TabularRowBuilder().build(6), 3);
 		verify(this.textExtractor).extract(new TabularRowBuilder().build(6), 2);
@@ -79,7 +86,7 @@ class TransactionExtractorTest {
 			.thenReturn(Optional.of("::text-3::"))
 			.thenReturn(Optional.of("::amount-3::"));
 
-		this.extractor.extract(tabularData, new ProjectFileConfiguration(9, 7, 2, 1, "::date-format::", 'h'));
+		this.extractor.extract(this.tabularData);
 
 		verify(this.dateExtractor).extract("::date-1::");
 		verify(this.dateExtractor).extract("::date-2::");
@@ -95,7 +102,7 @@ class TransactionExtractorTest {
 			.thenReturn(Optional.of("::text::"))
 			.thenReturn(Optional.of("::amount::"));
 
-		this.extractor.extract(tabularData, new ProjectFileConfiguration(9, 7, 3, 8, "::date-format::", 'r'));
+		this.extractor.extract(this.tabularData);
 
 		verify(this.amountExtractor).extract("::amount::");
 	}
@@ -118,10 +125,7 @@ class TransactionExtractorTest {
 			.thenReturn(Optional.of(BigDecimal.valueOf(1.85)))
 			.thenReturn(Optional.of(BigDecimal.valueOf(6.20)));
 
-		List<TransactionDraft> transactionDrafts = this.extractor.extract(
-			tabularData,
-			new ProjectFileConfiguration(6, 4, 8, 3, "::date-format::", 'd')
-		);
+		List<TransactionDraft> transactionDrafts = this.extractor.extract(this.tabularData);
 
 		assertEquals(
 			Arrays.asList(

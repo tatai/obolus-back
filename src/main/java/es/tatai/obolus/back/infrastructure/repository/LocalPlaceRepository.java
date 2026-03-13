@@ -49,6 +49,11 @@ public class LocalPlaceRepository implements PlaceRepository {
 	}
 
 	@Override
+	public Optional<Place> findByLabel(String label) {
+		return this.localPlaceRepositoryHelper.findByLabel(label);
+	}
+
+	@Override
 	public Place create(String name) throws ResourceCreateException {
 		PlaceEntity place;
 		try {

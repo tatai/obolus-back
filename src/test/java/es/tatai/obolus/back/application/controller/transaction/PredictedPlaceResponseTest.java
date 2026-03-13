@@ -1,5 +1,6 @@
 package es.tatai.obolus.back.application.controller.transaction;
 
+import es.tatai.obolus.back.FakeUuid;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -13,9 +14,9 @@ class PredictedPlaceResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		PredictedPlaceResponse response = new PredictedPlaceResponse("::label::", BigDecimal.valueOf(0.75));
+		PredictedPlaceResponse response = new PredictedPlaceResponse(FakeUuid.uuid(6), BigDecimal.valueOf(0.75));
 
-		assertEquals("::label::", response.label());
+		assertEquals(FakeUuid.uuid(6), response.id());
 		assertEquals(BigDecimal.valueOf(0.75), response.confidence());
 	}
 
