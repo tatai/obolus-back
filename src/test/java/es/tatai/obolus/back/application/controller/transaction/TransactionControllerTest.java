@@ -13,7 +13,7 @@ import es.tatai.obolus.back.domain.model.Page;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
-import es.tatai.obolus.back.domain.model.TransactionDateFilter;
+import es.tatai.obolus.back.domain.model.TransactionFilter;
 import es.tatai.obolus.back.domain.model.TransactionDraftPredictionBuilder;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.use_case.transaction.ListTransactionsUseCase;
@@ -66,7 +66,7 @@ class TransactionControllerTest {
 
 			this.controller.list(0, null, null);
 
-			verify(this.listTransactionsUseCase).execute(0, 50, new TransactionDateFilter(Optional.empty(), Optional.empty()));
+			verify(this.listTransactionsUseCase).execute(0, 50, new TransactionFilter(Optional.empty(), Optional.empty()));
 		}
 
 		@Test
@@ -78,7 +78,7 @@ class TransactionControllerTest {
 
 			this.controller.list(2, FakeClock.date(3), FakeClock.date(103));
 
-			verify(this.listTransactionsUseCase).execute(2, 25, new TransactionDateFilter(Optional.of(FakeClock.date(3)), Optional.of(FakeClock.date(103))));
+			verify(this.listTransactionsUseCase).execute(2, 25, new TransactionFilter(Optional.of(FakeClock.date(3)), Optional.of(FakeClock.date(103))));
 		}
 
 		@Test

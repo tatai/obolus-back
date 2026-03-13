@@ -6,7 +6,7 @@ import es.tatai.obolus.back.domain.exception.InvalidTabularDataException;
 import es.tatai.obolus.back.domain.exception.ProjectConfigurationException;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
-import es.tatai.obolus.back.domain.model.TransactionDateFilter;
+import es.tatai.obolus.back.domain.model.TransactionFilter;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.use_case.transaction.ListTransactionsUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
@@ -49,7 +49,7 @@ public class TransactionController {
 				this.listTransactionsUseCase.execute(
 					page,
 					this.appProperties.getTransactions().getPageSize(),
-					new TransactionDateFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate))
+					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate))
 				)
 			)
 		);

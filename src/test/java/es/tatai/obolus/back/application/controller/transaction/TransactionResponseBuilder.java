@@ -15,13 +15,11 @@ public class TransactionResponseBuilder extends Builder<TransactionResponse> {
 			FakeUuid.uuid(seed),
 			FakeClock.date(seed),
 			"::text-" + seed + "::",
-			BigDecimal.valueOf(10.00),
-			FakeUuid.uuid(seed + 1),
-			Optional.of(FakeUuid.uuid(seed + 2)),
-			FakeUuid.uuid(seed + 3),
-			FakeUuid.uuid(seed + 4),
-			"::hash-" + seed + "::",
-			FakeClock.dateTime(seed)
+			BigDecimal.valueOf(seed / 100.0),
+			new TransactionMerchantResponseBuilder().build(seed),
+			Optional.of(new TransactionPlaceResponseBuilder().build(seed)),
+			new TransactionProductResponseBuilder().build(seed),
+			new TransactionCategoryResponseBuilder().build(seed)
 		);
 	}
 

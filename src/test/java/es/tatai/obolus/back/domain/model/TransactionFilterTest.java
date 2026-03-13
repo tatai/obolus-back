@@ -7,11 +7,11 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class TransactionDateFilterTest {
+class TransactionFilterTest {
 
 	@Test
 	void given_from_date_then_store_it() {
-		TransactionDateFilter filter = new TransactionDateFilter(
+		TransactionFilter filter = new TransactionFilter(
 			Optional.of(FakeClock.date(2)),
 			Optional.empty()
 		);
@@ -21,7 +21,7 @@ class TransactionDateFilterTest {
 
 	@Test
 	void given_to_date_then_store_it() {
-		TransactionDateFilter filter = new TransactionDateFilter(
+		TransactionFilter filter = new TransactionFilter(
 			Optional.empty(),
 			Optional.of(FakeClock.date(102))
 		);

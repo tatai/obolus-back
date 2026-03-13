@@ -6,7 +6,7 @@ import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
-import es.tatai.obolus.back.domain.model.TransactionDateFilterBuilder;
+import es.tatai.obolus.back.domain.model.TransactionFilterBuilder;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntityBuilder;
@@ -55,7 +55,7 @@ class LocalTransactionRepositoryTest {
 			when(this.transactionRepository.execute(any(), eq(TransactionEntity.class), any()))
 				.thenReturn(List.of());
 
-			this.repository.findAll(5, 2, new TransactionDateFilterBuilder().build(3));
+			this.repository.findAll(5, 2, new TransactionFilterBuilder().build(3));
 
 			verify(this.transactionRepository).execute(any(), eq(TransactionEntity.class), any());
 		}
@@ -68,7 +68,7 @@ class LocalTransactionRepositoryTest {
 					new TransactionEntityBuilder().build(9)
 				));
 
-			this.repository.findAll(9, 3, new TransactionDateFilterBuilder().build(7));
+			this.repository.findAll(9, 3, new TransactionFilterBuilder().build(7));
 
 			verify(this.transactionMapper).map(new TransactionEntityBuilder().build(5));
 			verify(this.transactionMapper).map(new TransactionEntityBuilder().build(9));
@@ -83,7 +83,7 @@ class LocalTransactionRepositoryTest {
 				.thenReturn(new TransactionBuilder().build(2))
 				.thenReturn(new TransactionBuilder().build(3));
 
-			List<Transaction> result = this.repository.findAll(1, 10, new TransactionDateFilterBuilder().build(11));
+			List<Transaction> result = this.repository.findAll(1, 10, new TransactionFilterBuilder().build(11));
 
 			assertEquals(
 				Arrays.asList(
@@ -100,7 +100,7 @@ class LocalTransactionRepositoryTest {
 			when(this.transactionRepository.execute(any(), eq(TransactionEntity.class), any()))
 				.thenReturn(List.of());
 
-			List<Transaction> result = this.repository.findAll(0, 10, new TransactionDateFilterBuilder().build(15));
+			List<Transaction> result = this.repository.findAll(0, 10, new TransactionFilterBuilder().build(15));
 
 			assertEquals(List.of(), result);
 		}
@@ -120,7 +120,7 @@ class LocalTransactionRepositoryTest {
 		void given_filter_then_count_transactions() {
 			when(this.transactionRepository.count(any())).thenReturn(42L);
 
-			long result = this.repository.count(new TransactionDateFilterBuilder().build(4));
+			long result = this.repository.count(new TransactionFilterBuilder().build(4));
 
 			assertEquals(42L, result);
 		}
@@ -129,7 +129,7 @@ class LocalTransactionRepositoryTest {
 		void given_filter_then_count_filtered_transactions() {
 			when(this.transactionRepository.count(any())).thenReturn(7L);
 
-			long result = this.repository.count(new TransactionDateFilterBuilder().build(8));
+			long result = this.repository.count(new TransactionFilterBuilder().build(8));
 
 			assertEquals(7L, result);
 		}
@@ -138,7 +138,7 @@ class LocalTransactionRepositoryTest {
 		void given_no_transactions_then_return_zero() {
 			when(this.transactionRepository.count(any())).thenReturn(0L);
 
-			long result = this.repository.count(new TransactionDateFilterBuilder().build(12));
+			long result = this.repository.count(new TransactionFilterBuilder().build(12));
 
 			assertEquals(0L, result);
 		}

@@ -3,7 +3,7 @@ package es.tatai.obolus.back.domain.use_case.transaction;
 import es.tatai.obolus.back.domain.model.Page;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
-import es.tatai.obolus.back.domain.model.TransactionDateFilterBuilder;
+import es.tatai.obolus.back.domain.model.TransactionFilterBuilder;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,18 +32,18 @@ class ListTransactionsUseCaseTest {
 	void given_page_and_filter_then_count_transactions() {
 		when(this.transactionRepository.count(any())).thenReturn(4L);
 
-		this.useCase.execute(0, 10, new TransactionDateFilterBuilder().build(4));
+		this.useCase.execute(0, 10, new TransactionFilterBuilder().build(4));
 
-		verify(this.transactionRepository).count(new TransactionDateFilterBuilder().build(4));
+		verify(this.transactionRepository).count(new TransactionFilterBuilder().build(4));
 	}
 
 	@Test
 	void given_page_and_filter_then_find_transactions() {
 		when(this.transactionRepository.count(any())).thenReturn(5L);
 
-		this.useCase.execute(2, 10, new TransactionDateFilterBuilder().build(6));
+		this.useCase.execute(2, 10, new TransactionFilterBuilder().build(6));
 
-		verify(this.transactionRepository).findAll(2, 10, new TransactionDateFilterBuilder().build(6));
+		verify(this.transactionRepository).findAll(2, 10, new TransactionFilterBuilder().build(6));
 	}
 
 	@Test
@@ -56,7 +56,7 @@ class ListTransactionsUseCaseTest {
 				new TransactionBuilder().build(3)
 			));
 
-		Page<Transaction> page = this.useCase.execute(7, 10, new TransactionDateFilterBuilder().build(8));
+		Page<Transaction> page = this.useCase.execute(7, 10, new TransactionFilterBuilder().build(8));
 
 		assertEquals(
 			new Page<>(
@@ -77,7 +77,7 @@ class ListTransactionsUseCaseTest {
 	void given_total_items_exactly_divisible_by_page_size_then_calculate_total_pages() {
 		when(this.transactionRepository.count(any())).thenReturn(30L);
 
-		Page<Transaction> result = this.useCase.execute(0, 10, new TransactionDateFilterBuilder().build(2));
+		Page<Transaction> result = this.useCase.execute(0, 10, new TransactionFilterBuilder().build(2));
 
 		assertEquals(3, result.totalPages());
 	}
@@ -86,7 +86,7 @@ class ListTransactionsUseCaseTest {
 	void given_total_items_not_divisible_by_page_size_then_round_up_total_pages() {
 		when(this.transactionRepository.count(any())).thenReturn(21L);
 
-		Page<Transaction> result = this.useCase.execute(0, 10, new TransactionDateFilterBuilder().build(5));
+		Page<Transaction> result = this.useCase.execute(0, 10, new TransactionFilterBuilder().build(5));
 
 		assertEquals(3, result.totalPages());
 	}
@@ -95,7 +95,7 @@ class ListTransactionsUseCaseTest {
 	void given_filter_when_there_are_no_elements_then_skip_loading_transactions() {
 		when(this.transactionRepository.count(any())).thenReturn(0L);
 
-		Page<Transaction> page = this.useCase.execute(6, 2, new TransactionDateFilterBuilder().build(9));
+		Page<Transaction> page = this.useCase.execute(6, 2, new TransactionFilterBuilder().build(9));
 
 		verify(this.transactionRepository, times(0)).findAll(anyInt(), anyInt(), any());
 		assertEquals(new Page<>(List.of(), 6, 0, 0), page);

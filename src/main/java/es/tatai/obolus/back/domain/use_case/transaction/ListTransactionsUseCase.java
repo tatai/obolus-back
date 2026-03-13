@@ -2,7 +2,7 @@ package es.tatai.obolus.back.domain.use_case.transaction;
 
 import es.tatai.obolus.back.domain.model.Page;
 import es.tatai.obolus.back.domain.model.Transaction;
-import es.tatai.obolus.back.domain.model.TransactionDateFilter;
+import es.tatai.obolus.back.domain.model.TransactionFilter;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -13,7 +13,7 @@ public class ListTransactionsUseCase {
 
 	private final TransactionRepository transactionRepository;
 
-	public Page<Transaction> execute(int page, int pageSize, TransactionDateFilter filter) {
+	public Page<Transaction> execute(int page, int pageSize, TransactionFilter filter) {
 		long totalItems = this.transactionRepository.count(filter);
 
 		if(totalItems == 0) {

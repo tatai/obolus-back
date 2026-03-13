@@ -3,7 +3,7 @@ package es.tatai.obolus.back.infrastructure.repository;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
-import es.tatai.obolus.back.domain.model.TransactionDateFilter;
+import es.tatai.obolus.back.domain.model.TransactionFilter;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
@@ -18,6 +18,7 @@ import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,16 +32,13 @@ public class LocalTransactionRepository implements TransactionRepository {
 	private final Clock clock;
 
 	@Override
-	public List<Transaction> findAll(int page, int pageSize, TransactionDateFilter filter) {
+	public List<Transaction> findAll(int page, int pageSize, TransactionFilter filter) {
 		return this.transactionRepository.execute(
 			(CriteriaBuilder builder, CriteriaQuery<TransactionEntity> query) -> {
 				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
-				List<Predicate> predicates = new ArrayList<>();
-				filter.fromDate().ifPresent(from ->
-					predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.date), from)));
-				filter.toDate().ifPresent(to ->
-					predicates.add(builder.lessThan(transaction.get(TransactionEntity_.date), to)));
-				if (!predicates.isEmpty()) {
+
+				List<Predicate> predicates = this.addFilterConditions(builder, filter, transaction);
+				if(!predicates.isEmpty()) {
 					query.where(builder.and(predicates.toArray(new Predicate[0])));
 				}
 				query.orderBy(
@@ -54,16 +52,13 @@ public class LocalTransactionRepository implements TransactionRepository {
 	}
 
 	@Override
-	public long count(TransactionDateFilter filter) {
+	public long count(TransactionFilter filter) {
 		return this.transactionRepository.count(
 			(CriteriaBuilder builder, CriteriaQuery<Long> query) -> {
 				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
-				List<Predicate> predicates = new ArrayList<>();
-				filter.fromDate().ifPresent(from ->
-					predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.date), from)));
-				filter.toDate().ifPresent(to ->
-					predicates.add(builder.lessThan(transaction.get(TransactionEntity_.date), to)));
-				if (!predicates.isEmpty()) {
+
+				List<Predicate> predicates = this.addFilterConditions(builder, filter, transaction);
+				if(!predicates.isEmpty()) {
 					query.where(builder.and(predicates.toArray(new Predicate[0])));
 				}
 				query.select(builder.count(transaction));
@@ -94,6 +89,21 @@ public class LocalTransactionRepository implements TransactionRepository {
 		}
 
 		return this.transactionMapper.map(entity);
+	}
+
+	private List<Predicate> addFilterConditions(
+		CriteriaBuilder builder,
+		TransactionFilter filter,
+		Root<TransactionEntity> transaction
+	) {
+		List<Predicate> predicates = new ArrayList<>();
+
+		filter.fromDate().ifPresent((LocalDate from) ->
+			predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.date), from)));
+		filter.toDate().ifPresent((LocalDate to) ->
+			predicates.add(builder.lessThan(transaction.get(TransactionEntity_.date), to)));
+
+		return predicates;
 	}
 
 }
