@@ -12,6 +12,7 @@ import es.tatai.obolus.back.infrastructure.api.PredictCategoryResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictNamePayload;
 import es.tatai.obolus.back.infrastructure.api.PredictNameResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictionApi;
+import es.tatai.obolus.back.infrastructure.exception.ApiRequestException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -101,12 +102,12 @@ class LocalPredictionServiceTest {
 		}
 
 		@Test
-		void given_name_io_exception_then_rethrow() throws IOException {
+		void given_name_io_exception_then_wrap_as_api_request_exception() throws IOException {
 			Call<PredictNameResponse> call = mock();
 			when(predictionApi.name(new PredictNamePayload("::text::"))).thenReturn(call);
 			when(call.execute()).thenThrow(new IOException("connection refused"));
 
-			assertThrows(IOException.class, () -> predictionService.name("::text::"));
+			assertThrows(ApiRequestException.class, () -> predictionService.name("::text::"));
 		}
 	}
 
@@ -166,12 +167,12 @@ class LocalPredictionServiceTest {
 		}
 
 		@Test
-		void given_category_io_exception_then_rethrow() throws IOException {
+		void given_category_io_exception_then_wrap_as_api_request_exception() throws IOException {
 			Call<PredictCategoryResponse> call = mock();
 			when(this.predictionApi.category(any())).thenReturn(call);
 			when(call.execute()).thenThrow(new IOException("timeout"));
 
-			assertThrows(IOException.class, () -> this.predictionService.category("::name-label::"));
+			assertThrows(ApiRequestException.class, () -> this.predictionService.category("::name-label::"));
 		}
 
 	}

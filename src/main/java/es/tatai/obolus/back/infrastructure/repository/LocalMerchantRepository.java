@@ -51,7 +51,15 @@ public class LocalMerchantRepository implements MerchantRepository {
 
 	@Override
 	public Optional<Merchant> findByLabel(String label) {
-		return this.localMerchantRepositoryHelper.findByLabel(label);
+		return this.merchantRepository.fetchOne(
+				(CriteriaBuilder builder, CriteriaQuery<MerchantEntity> query) -> {
+					Root<MerchantEntity> merchant = query.from(MerchantEntity.class);
+
+					query.where(builder.equal(merchant.get(MerchantEntity_.label), label));
+				},
+				MerchantEntity.class
+			)
+			.map(this.merchantMapper::map);
 	}
 
 	@Override

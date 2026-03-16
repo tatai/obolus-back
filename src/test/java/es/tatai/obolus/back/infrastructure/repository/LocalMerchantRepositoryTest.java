@@ -132,29 +132,42 @@ class LocalMerchantRepositoryTest {
 		private LocalMerchantRepository repository;
 
 		@Mock
-		private LocalMerchantRepositoryHelper localMerchantRepositoryHelper;
+		private Repository<MerchantEntity> merchantRepository;
+
+		@Mock
+		private MerchantMapper merchantMapper;
 
 		@Test
-		void given_label_then_find_resource() {
+		void given_label_then_load_entity() {
 			this.repository.findByLabel("::label::");
 
-			verify(this.localMerchantRepositoryHelper).findByLabel("::label::");
+			verify(this.merchantRepository).fetchOne(any(), eq(MerchantEntity.class));
 		}
 
 		@Test
-		void given_label_when_resource_is_available_then_return_it() {
-			when(this.localMerchantRepositoryHelper.findByLabel(any())).thenReturn(Optional.of(new MerchantBuilder().build(6)));
+		void given_label_when_entity_is_available_then_create_merchant() {
+			when(this.merchantRepository.fetchOne(any(), any()))
+				.thenReturn(Optional.of(new MerchantEntityBuilder().build(4)));
 
-			Optional<Merchant> merchant = this.repository.findByLabel("::label::");
+			this.repository.findByLabel("::label::");
 
-			assertEquals(Optional.of(new MerchantBuilder().build(6)), merchant);
+			verify(this.merchantMapper).map(new MerchantEntityBuilder().build(4));
 		}
 
 		@Test
-		void given_label_when_resource_is_not_available_then_return_empty() {
+		void given_entity_when_merchant_is_ready_then_return_it() {
+			when(this.merchantRepository.fetchOne(any(), any()))
+				.thenReturn(Optional.of(new MerchantEntityBuilder().build(6)));
+			when(this.merchantMapper.map(any())).thenReturn(new MerchantBuilder().build(2));
+
 			Optional<Merchant> merchant = this.repository.findByLabel("::label::");
 
-			assertEquals(Optional.empty(), merchant);
+			assertEquals(Optional.of(new MerchantBuilder().build(2)), merchant);
+		}
+
+		@Test
+		void given_label_when_entity_is_not_available_then_return_empty() {
+			assertEquals(Optional.empty(), this.repository.findByLabel("::label::"));
 		}
 
 	}

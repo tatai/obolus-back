@@ -2,23 +2,16 @@ package es.tatai.obolus.back.domain.use_case.transaction;
 
 import es.tatai.obolus.back.domain.exception.InvalidTabularDataException;
 import es.tatai.obolus.back.domain.exception.ProjectConfigurationException;
-import es.tatai.obolus.back.domain.model.CategoryLabelPrediction;
-import es.tatai.obolus.back.domain.model.NameLabelPrediction;
-import es.tatai.obolus.back.domain.model.NameLabelPredictionResult;
+import es.tatai.obolus.back.domain.model.CategoryPrediction;
 import es.tatai.obolus.back.domain.model.NamePredictionResult;
-import es.tatai.obolus.back.domain.model.ProductConfiguration;
 import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionDraftPrediction;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
-import es.tatai.obolus.back.domain.service.PredictionService;
 import es.tatai.obolus.back.domain.service.TabularDataParser;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import lombok.RequiredArgsConstructor;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -28,29 +21,23 @@ public class ProcessTransactionsFileUseCase {
 	private final ProductRepository productRepository;
 	private final TabularDataParser tabularDataParser;
 	private final TransactionExtractorFactory transactionExtractorFactory;
-	private final PredictionService predictionService;
-	private final EnrichTransactionDraft enrichTransactionDraft;
+	private final TransactionDraftPredictor transactionDraftPredictor;
 
 	public List<TransactionDraftPrediction> execute(
 		UUID productId,
 		byte[] transactionsFileContent
-	) throws ProjectConfigurationException, InvalidTabularDataException, IOException {
-		ProductConfiguration configuration = this.productRepository.configuration(productId)
-			.orElseThrow(() -> new ProjectConfigurationException("No configuration found for product " + productId));
+	) throws ProjectConfigurationException, InvalidTabularDataException {
+		ProjectFileConfiguration fileConfiguration = this.productRepository.configuration(productId)
+			.orElseThrow(() -> new ProjectConfigurationException("No configuration found for product " + productId))
+			.fileConfiguration();
 
-		ProjectFileConfiguration fileConfiguration = configuration.fileConfiguration();
-
-		List<TransactionDraft> drafts = this.transactionExtractorFactory.create(fileConfiguration)
-			.extract(this.tabularDataParser.parse(transactionsFileContent, fileConfiguration.separator()));
-
-		List<TransactionDraftPrediction> predictions = new ArrayList<>();
-		for(TransactionDraft draft : drafts) {
-			predictions.add(this.enrich(draft));
-		}
-		return predictions;
+		return this.transactionExtractorFactory.create(fileConfiguration)
+			.extract(this.tabularDataParser.parse(transactionsFileContent, fileConfiguration.separator()))
+			.stream()
+			.map(this::enrich).toList();
 	}
 
-	private TransactionDraftPrediction enrich(TransactionDraft draft) throws IOException {
+	private TransactionDraftPrediction enrich(TransactionDraft draft) {
 		if(draft.text().isEmpty()) {
 			return new TransactionDraftPrediction(
 				draft.date(),
@@ -60,22 +47,16 @@ public class ProcessTransactionsFileUseCase {
 				List.of()
 			);
 		}
+		NamePredictionResult namePrediction = this.transactionDraftPredictor.name(draft.text().get());
+		List<CategoryPrediction> categories = this.transactionDraftPredictor.category(namePrediction);
 
-		NameLabelPredictionResult nameLabelResult = this.predictionService.name(draft.text().get());
-
-		List<CategoryLabelPrediction> categoryLabelPredictions;
-		if(nameLabelResult.names().isEmpty()) {
-			categoryLabelPredictions = List.of();
-		}
-		else {
-			String label = nameLabelResult.names().stream()
-				.max(Comparator.comparing(NameLabelPrediction::confidence))
-				.get()
-				.label();
-			categoryLabelPredictions = this.predictionService.category(label);
-		}
-
-		return this.enrichTransactionDraft.enrich(draft, nameLabelResult, categoryLabelPredictions);
+		return new TransactionDraftPrediction(
+			draft.date(),
+			draft.text(),
+			draft.amount(),
+			namePrediction,
+			categories
+		);
 	}
 
 }

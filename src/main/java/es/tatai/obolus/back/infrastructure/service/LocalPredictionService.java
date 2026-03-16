@@ -13,6 +13,7 @@ import es.tatai.obolus.back.infrastructure.api.PredictCategoryResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictNamePayload;
 import es.tatai.obolus.back.infrastructure.api.PredictNameResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictionApi;
+import es.tatai.obolus.back.infrastructure.exception.ApiRequestException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import retrofit2.Response;
@@ -27,8 +28,13 @@ public class LocalPredictionService implements PredictionService {
 	private final PredictionApi predictionApi;
 
 	@Override
-	public NameLabelPredictionResult name(String text) throws IOException {
-		Response<PredictNameResponse> response = this.predictionApi.name(new PredictNamePayload(text)).execute();
+	public NameLabelPredictionResult name(String text) {
+		Response<PredictNameResponse> response;
+		try {
+			response = this.predictionApi.name(new PredictNamePayload(text)).execute();
+		} catch(IOException e) {
+			throw new ApiRequestException("Failed to call prediction name API", e);
+		}
 
 		if(!response.isSuccessful()) {
 			log.error("Prediction name API returned error status {}: {}", response.code(), response.message());
@@ -53,9 +59,13 @@ public class LocalPredictionService implements PredictionService {
 	}
 
 	@Override
-	public List<CategoryLabelPrediction> category(String nameLabel) throws IOException {
-		Response<PredictCategoryResponse> response = this.predictionApi.category(new PredictCategoryPayload(nameLabel))
-			.execute();
+	public List<CategoryLabelPrediction> category(String nameLabel) {
+		Response<PredictCategoryResponse> response;
+		try {
+			response = this.predictionApi.category(new PredictCategoryPayload(nameLabel)).execute();
+		} catch(IOException e) {
+			throw new ApiRequestException("Failed to call prediction category API", e);
+		}
 
 		if(!response.isSuccessful()) {
 			log.error("Prediction category API returned error status {}: {}", response.code(), response.message());

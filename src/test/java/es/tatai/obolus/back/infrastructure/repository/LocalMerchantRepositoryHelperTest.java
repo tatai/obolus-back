@@ -24,55 +24,6 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class LocalMerchantRepositoryHelperTest {
 
-	@Nested
-	class FindByLabel {
-
-		@InjectMocks
-		private LocalMerchantRepositoryHelper repositoryHelper;
-
-		@Mock
-		private Repository<MerchantEntity> merchantRepository;
-
-		@Mock
-		private MerchantMapper merchantMapper;
-
-		@Test
-		void given_label_then_load_entity() {
-			this.repositoryHelper.findByLabel("::label::");
-
-			verify(this.merchantRepository).fetchOne(any(), eq(MerchantEntity.class));
-		}
-
-		@Test
-		void given_label_when_entity_is_available_then_create_merchant() {
-			when(this.merchantRepository.fetchOne(any(), any()))
-				.thenReturn(Optional.of(new MerchantEntityBuilder().build(5)));
-
-			this.repositoryHelper.findByLabel("::label::");
-
-			verify(this.merchantMapper).map(new MerchantEntityBuilder().build(5));
-		}
-
-		@Test
-		void given_entity_when_merchant_is_ready_then_return_it() {
-			when(this.merchantRepository.fetchOne(any(), any()))
-				.thenReturn(Optional.of(new MerchantEntityBuilder().build(3)));
-			when(this.merchantMapper.map(any())).thenReturn(new MerchantBuilder().build(9));
-
-			Optional<Merchant> merchant = this.repositoryHelper.findByLabel("::label::");
-
-			assertEquals(Optional.of(new MerchantBuilder().build(9)), merchant);
-		}
-
-		@Test
-		void given_label_when_entity_is_not_available_then_return_empty() {
-			assertEquals(Optional.empty(), this.repositoryHelper.findByLabel("::label::"));
-		}
-
-	}
-
-
-
 	@InjectMocks
 	private LocalMerchantRepositoryHelper repositoryHelper;
 

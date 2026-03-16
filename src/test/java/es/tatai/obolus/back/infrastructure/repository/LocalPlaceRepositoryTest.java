@@ -132,29 +132,42 @@ class LocalPlaceRepositoryTest {
 		private LocalPlaceRepository repository;
 
 		@Mock
-		private LocalPlaceRepositoryHelper localPlaceRepositoryHelper;
+		private Repository<PlaceEntity> placeRepository;
+
+		@Mock
+		private PlaceMapper placeMapper;
 
 		@Test
-		void given_label_then_find_resource() {
+		void given_label_then_load_entity() {
 			this.repository.findByLabel("::label::");
 
-			verify(this.localPlaceRepositoryHelper).findByLabel("::label::");
+			verify(this.placeRepository).fetchOne(any(), eq(PlaceEntity.class));
 		}
 
 		@Test
-		void given_label_when_resource_is_available_then_return_it() {
-			when(this.localPlaceRepositoryHelper.findByLabel(any())).thenReturn(Optional.of(new PlaceBuilder().build(6)));
+		void given_label_when_entity_is_available_then_create_place() {
+			when(this.placeRepository.fetchOne(any(), any()))
+				.thenReturn(Optional.of(new PlaceEntityBuilder().build(4)));
 
-			Optional<Place> place = this.repository.findByLabel("::label::");
+			this.repository.findByLabel("::label::");
 
-			assertEquals(Optional.of(new PlaceBuilder().build(6)), place);
+			verify(this.placeMapper).map(new PlaceEntityBuilder().build(4));
 		}
 
 		@Test
-		void given_label_when_resource_is_not_available_then_return_empty() {
+		void given_entity_when_place_is_ready_then_return_it() {
+			when(this.placeRepository.fetchOne(any(), any()))
+				.thenReturn(Optional.of(new PlaceEntityBuilder().build(6)));
+			when(this.placeMapper.map(any())).thenReturn(new PlaceBuilder().build(2));
+
 			Optional<Place> place = this.repository.findByLabel("::label::");
 
-			assertEquals(Optional.empty(), place);
+			assertEquals(Optional.of(new PlaceBuilder().build(2)), place);
+		}
+
+		@Test
+		void given_label_when_entity_is_not_available_then_return_empty() {
+			assertEquals(Optional.empty(), this.repository.findByLabel("::label::"));
 		}
 
 	}

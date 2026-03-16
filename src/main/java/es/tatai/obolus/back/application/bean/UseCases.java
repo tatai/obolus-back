@@ -8,9 +8,9 @@ import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.service.PredictionService;
 import es.tatai.obolus.back.domain.service.TabularDataParser;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
-import es.tatai.obolus.back.domain.use_case.transaction.EnrichTransactionDraft;
 import es.tatai.obolus.back.domain.use_case.transaction.ListTransactionsUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
+import es.tatai.obolus.back.domain.use_case.transaction.TransactionDraftPredictor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -23,12 +23,13 @@ public class UseCases {
 	}
 
 	@Bean
-	public EnrichTransactionDraft enrichTransactionDraft(
+	public TransactionDraftPredictor transactionDraftPredictor(
+		PredictionService predictionService,
 		MerchantRepository merchantRepository,
 		PlaceRepository placeRepository,
 		CategoryRepository categoryRepository
 	) {
-		return new EnrichTransactionDraft(merchantRepository, placeRepository, categoryRepository);
+		return new TransactionDraftPredictor(predictionService, merchantRepository, placeRepository, categoryRepository);
 	}
 
 	@Bean
@@ -36,15 +37,13 @@ public class UseCases {
 		ProductRepository productRepository,
 		TabularDataParser tabularDataParser,
 		TransactionExtractorFactory transactionExtractorFactory,
-		PredictionService predictionService,
-		EnrichTransactionDraft enrichTransactionDraft
+		TransactionDraftPredictor transactionDraftPredictor
 	) {
 		return new ProcessTransactionsFileUseCase(
 			productRepository,
 			tabularDataParser,
 			transactionExtractorFactory,
-			predictionService,
-			enrichTransactionDraft
+			transactionDraftPredictor
 		);
 	}
 
