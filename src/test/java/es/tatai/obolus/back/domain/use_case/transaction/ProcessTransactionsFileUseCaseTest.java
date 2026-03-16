@@ -19,6 +19,7 @@ import es.tatai.obolus.back.domain.model.TransactionDraftBuilder;
 import es.tatai.obolus.back.domain.model.TransactionDraftPrediction;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
 import es.tatai.obolus.back.domain.service.TabularDataParser;
+import es.tatai.obolus.back.domain.service.TabularDataParserFactory;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractor;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,9 @@ class ProcessTransactionsFileUseCaseTest {
 	private ProductRepository productRepository;
 
 	@Mock
+	private TabularDataParserFactory tabularDataParserFactory;
+
+	@Mock
 	private TabularDataParser tabularDataParser;
 
 	@Mock
@@ -63,6 +67,7 @@ class ProcessTransactionsFileUseCaseTest {
 	void given_file_then_load_configuration() throws ProjectConfigurationException, InvalidTabularDataException {
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(7)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 
 		this.useCase.execute(FakeUuid.uuid(5), "::file-content::".getBytes());
@@ -86,6 +91,7 @@ class ProcessTransactionsFileUseCaseTest {
 				"::file-type::",
 				new ProjectFileConfiguration(4, 3, 7, 2, "::date-format::", 't')
 			)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 
 		this.useCase.execute(FakeUuid.uuid(1), "::file-content::".getBytes());
@@ -94,9 +100,26 @@ class ProcessTransactionsFileUseCaseTest {
 	}
 
 	@Test
+	void given_file_when_configuration_is_available_then_request_parser_by_file_type() throws ProjectConfigurationException, InvalidTabularDataException {
+		when(this.productRepository.configuration(any()))
+			.thenReturn(Optional.of(new ProductConfiguration(
+				FakeUuid.uuid(5),
+				"::file-type::",
+				new ProjectFileConfigurationBuilder().build(2)
+			)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
+		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
+
+		this.useCase.execute(FakeUuid.uuid(6), "::file-content::".getBytes());
+
+		verify(this.tabularDataParserFactory).create("::file-type::");
+	}
+
+	@Test
 	void given_file_when_data_is_not_parseable_then_expect_error() throws InvalidTabularDataException {
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(9)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.tabularDataParser.parse(any(), anyChar())).thenThrow(InvalidTabularDataException.class);
 
 		assertThrows(
@@ -109,6 +132,7 @@ class ProcessTransactionsFileUseCaseTest {
 	void given_tabular_data_then_obtain_transaction_extractor() throws InvalidTabularDataException, ProjectConfigurationException {
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(5)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 
 		this.useCase.execute(FakeUuid.uuid(3), "::file-content::".getBytes());
@@ -120,6 +144,7 @@ class ProcessTransactionsFileUseCaseTest {
 	void given_tabular_data_then_extract_transactions() throws InvalidTabularDataException, ProjectConfigurationException {
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(3)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.tabularDataParser.parse(any(), anyChar())).thenReturn(new TabularDataBuilder().build(6));
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 
@@ -133,6 +158,7 @@ class ProcessTransactionsFileUseCaseTest {
 		TransactionDraft draft = new TransactionDraftBuilder().build(2);
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(4)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 		when(this.transactionExtractor.extract(any())).thenReturn(List.of(draft));
 		when(this.transactionDraftPredictor.name(any())).thenReturn(new NamePredictionResult(List.of(), List.of()));
@@ -147,6 +173,7 @@ class ProcessTransactionsFileUseCaseTest {
 		NamePredictionResult namePrediction = new NamePredictionResultBuilder().build(3);
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(2)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 		when(this.transactionExtractor.extract(any())).thenReturn(List.of(new TransactionDraftBuilder().build(5)));
 		when(this.transactionDraftPredictor.name(any())).thenReturn(namePrediction);
@@ -161,6 +188,7 @@ class ProcessTransactionsFileUseCaseTest {
 	void given_transaction_without_text_then_return_empty_predictions() throws InvalidTabularDataException, ProjectConfigurationException {
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(6)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 		when(this.transactionExtractor.extract(any()))
 			.thenReturn(List.of(new TransactionDraft(
@@ -194,6 +222,7 @@ class ProcessTransactionsFileUseCaseTest {
 		);
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(1)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 		when(this.transactionExtractor.extract(any()))
 			.thenReturn(List.of(new TransactionDraft(

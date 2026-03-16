@@ -1,13 +1,15 @@
 package es.tatai.obolus.back.application.bean;
 
 import es.tatai.obolus.back.domain.service.PredictionService;
-import es.tatai.obolus.back.domain.service.TabularDataParser;
+import es.tatai.obolus.back.domain.service.TabularDataParserFactory;
 import es.tatai.obolus.back.domain.service.transaction_extractor.AmountExtractor;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TextExtractor;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import es.tatai.obolus.back.infrastructure.api.PredictionApi;
 import es.tatai.obolus.back.infrastructure.service.CsvTabularDataParser;
+import es.tatai.obolus.back.infrastructure.service.ExcelTabularDataParser;
 import es.tatai.obolus.back.infrastructure.service.LocalPredictionService;
+import es.tatai.obolus.back.infrastructure.service.LocalTabularDataParserFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,8 +17,11 @@ import org.springframework.context.annotation.Configuration;
 public class Services {
 
 	@Bean
-	public TabularDataParser tabularDataParser() {
-		return new CsvTabularDataParser();
+	public TabularDataParserFactory tabularDataParserFactory() {
+		return new LocalTabularDataParserFactory(
+			new CsvTabularDataParser(),
+			new ExcelTabularDataParser()
+		);
 	}
 
 	@Bean

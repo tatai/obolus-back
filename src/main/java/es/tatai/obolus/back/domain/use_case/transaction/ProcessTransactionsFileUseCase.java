@@ -4,11 +4,11 @@ import es.tatai.obolus.back.domain.exception.InvalidTabularDataException;
 import es.tatai.obolus.back.domain.exception.ProjectConfigurationException;
 import es.tatai.obolus.back.domain.model.CategoryPrediction;
 import es.tatai.obolus.back.domain.model.NamePredictionResult;
-import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
+import es.tatai.obolus.back.domain.model.ProductConfiguration;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionDraftPrediction;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
-import es.tatai.obolus.back.domain.service.TabularDataParser;
+import es.tatai.obolus.back.domain.service.TabularDataParserFactory;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import lombok.RequiredArgsConstructor;
 
@@ -19,7 +19,7 @@ import java.util.UUID;
 public class ProcessTransactionsFileUseCase {
 
 	private final ProductRepository productRepository;
-	private final TabularDataParser tabularDataParser;
+	private final TabularDataParserFactory tabularDataParserFactory;
 	private final TransactionExtractorFactory transactionExtractorFactory;
 	private final TransactionDraftPredictor transactionDraftPredictor;
 
@@ -27,12 +27,14 @@ public class ProcessTransactionsFileUseCase {
 		UUID productId,
 		byte[] transactionsFileContent
 	) throws ProjectConfigurationException, InvalidTabularDataException {
-		ProjectFileConfiguration fileConfiguration = this.productRepository.configuration(productId)
-			.orElseThrow(() -> new ProjectConfigurationException("No configuration found for product " + productId))
-			.fileConfiguration();
+		ProductConfiguration configuration = this.productRepository.configuration(productId)
+			.orElseThrow(() -> new ProjectConfigurationException("No configuration found for product " + productId));
 
-		return this.transactionExtractorFactory.create(fileConfiguration)
-			.extract(this.tabularDataParser.parse(transactionsFileContent, fileConfiguration.separator()))
+		return this.transactionExtractorFactory.create(configuration.fileConfiguration())
+			.extract(
+				this.tabularDataParserFactory.create(configuration.fileType())
+					.parse(transactionsFileContent, configuration.fileConfiguration().separator())
+			)
 			.stream()
 			.map(this::enrich).toList();
 	}
