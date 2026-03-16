@@ -17,6 +17,8 @@ public interface CategoryRepository {
 
 	Optional<Category> find(UUID id);
 
+	Optional<Category> findByLabel(String label);
+
 	Category create(String name, UUID categoryGroupId) throws ResourceCreateException;
 
 	Category update(

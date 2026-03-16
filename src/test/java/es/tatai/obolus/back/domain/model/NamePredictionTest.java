@@ -1,5 +1,6 @@
 package es.tatai.obolus.back.domain.model;
 
+import es.tatai.obolus.back.FakeUuid;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -13,8 +14,9 @@ class NamePredictionTest {
 
 	@Test
 	void given_values_then_return_them() {
-		NamePrediction prediction = new NamePrediction("::label::", BigDecimal.valueOf(0.75));
+		NamePrediction prediction = new NamePrediction(FakeUuid.uuid(3), "::label::", BigDecimal.valueOf(0.75));
 
+		assertEquals(FakeUuid.uuid(3), prediction.id());
 		assertEquals("::label::", prediction.label());
 		assertEquals(BigDecimal.valueOf(0.75), prediction.confidence());
 	}

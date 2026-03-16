@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Optional;
 
@@ -78,7 +77,7 @@ public class TransactionController {
 	@PostMapping("/transactions/import")
 	public ResponseEntity<TransactionImportResponse> importTransactions(
 		@RequestBody @Valid TransactionImportRequest request
-	) throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException, IOException {
+	) throws InvalidTabularDataException, Base64EncodingException, ProjectConfigurationException {
 		return ResponseEntity.ok(
 			new TransactionImportResponse(
 				this.processTransactionsFileUseCase.execute(

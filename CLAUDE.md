@@ -129,6 +129,18 @@ Test names must describe the expected functional behaviour, not a concrete actio
 
 **Unit tests are mandatory for every production class created.** Each new class must have a corresponding `*Test` class with full coverage of its public methods, following the conventions above. Do not consider a feature complete until all its classes have unit tests. This applies to domain models, mappers, repository implementations, controllers, converters, validators, and any other class introduced.
 
+## Naming
+
+**Lambda parameters** must use explicit type declarations and full descriptive names — never single-letter or abbreviated names. Leverage the strong type system for readability:
+
+```java
+// Wrong
+.map(pl -> pl.id())
+
+// Correct
+.map((Place place) -> place.id())
+```
+
 ## Comments
 
 Use comments sparingly — only when something is not evident from the code itself. Clear structure and good naming should make the code self-explanatory without needing comments that restate what the code already says.

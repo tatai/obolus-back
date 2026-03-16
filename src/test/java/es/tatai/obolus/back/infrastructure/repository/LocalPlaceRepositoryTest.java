@@ -126,6 +126,53 @@ class LocalPlaceRepositoryTest {
 	}
 
 	@Nested
+	class FindByLabel {
+
+		@InjectMocks
+		private LocalPlaceRepository repository;
+
+		@Mock
+		private Repository<PlaceEntity> placeRepository;
+
+		@Mock
+		private PlaceMapper placeMapper;
+
+		@Test
+		void given_label_then_load_entity() {
+			this.repository.findByLabel("::label::");
+
+			verify(this.placeRepository).fetchOne(any(), eq(PlaceEntity.class));
+		}
+
+		@Test
+		void given_label_when_entity_is_available_then_create_place() {
+			when(this.placeRepository.fetchOne(any(), any()))
+				.thenReturn(Optional.of(new PlaceEntityBuilder().build(4)));
+
+			this.repository.findByLabel("::label::");
+
+			verify(this.placeMapper).map(new PlaceEntityBuilder().build(4));
+		}
+
+		@Test
+		void given_entity_when_place_is_ready_then_return_it() {
+			when(this.placeRepository.fetchOne(any(), any()))
+				.thenReturn(Optional.of(new PlaceEntityBuilder().build(6)));
+			when(this.placeMapper.map(any())).thenReturn(new PlaceBuilder().build(2));
+
+			Optional<Place> place = this.repository.findByLabel("::label::");
+
+			assertEquals(Optional.of(new PlaceBuilder().build(2)), place);
+		}
+
+		@Test
+		void given_label_when_entity_is_not_available_then_return_empty() {
+			assertEquals(Optional.empty(), this.repository.findByLabel("::label::"));
+		}
+
+	}
+
+	@Nested
 	class Create {
 
 		private LocalPlaceRepository repository;

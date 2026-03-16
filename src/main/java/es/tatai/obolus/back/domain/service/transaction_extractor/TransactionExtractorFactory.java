@@ -13,6 +13,7 @@ public class TransactionExtractorFactory {
 
 	public TransactionExtractor create(ProjectFileConfiguration configuration) {
 		return new TransactionExtractor(
+			configuration,
 			this.textExtractor,
 			new DateExtractor(DateTimeFormatter.ofPattern(configuration.dateFormat())),
 			this.amountExtractor

@@ -232,6 +232,69 @@ class LocalCategoryRepositoryTest {
 	}
 
 	@Nested
+	class FindByLabel {
+
+		@InjectMocks
+		private LocalCategoryRepository repository;
+
+		@Mock
+		private Repository<CategoryEntity> categoryRepository;
+
+		@Mock
+		private CategoryMapper categoryMapper;
+
+		@Test
+		void given_label_then_load_category() {
+			this.repository.findByLabel("::label::");
+
+			verify(this.categoryRepository).execute(any());
+		}
+
+		@Test
+		void given_label_when_tuple_is_loaded_then_create_category() {
+			when(this.categoryRepository.execute(any()))
+				.thenReturn(List.of(
+					new TestTuple(Arrays.asList(
+						new CategoryEntityBuilder().build(3),
+						new CategoryGroupEntityBuilder().build(6)
+					))
+				));
+			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(9));
+
+			this.repository.findByLabel("::label::");
+
+			verify(this.categoryMapper).map(
+				new CategoryEntityBuilder().build(3),
+				new CategoryGroupEntityBuilder().build(6)
+			);
+		}
+
+		@Test
+		void given_label_when_category_is_available_then_return_it() {
+			when(this.categoryRepository.execute(any()))
+				.thenReturn(List.of(
+					new TestTuple(Arrays.asList(
+						new CategoryEntityBuilder().build(3),
+						new CategoryGroupEntityBuilder().build(6)
+					))
+				));
+			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(9));
+
+			Optional<Category> category = this.repository.findByLabel("::label::");
+
+			assertEquals(Optional.of(new CategoryBuilder().build(9)), category);
+		}
+
+		@Test
+		void given_label_when_category_is_not_available_then_return_empty() {
+			Optional<Category> category = this.repository.findByLabel("::label::");
+
+			assertEquals(Optional.empty(), category);
+		}
+
+	}
+
+	@Nested
 	class Create {
 
 		private LocalCategoryRepository repository;

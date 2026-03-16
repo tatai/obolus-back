@@ -1,9 +1,9 @@
 package es.tatai.obolus.back.infrastructure.service;
 
-import es.tatai.obolus.back.domain.model.CategoryPrediction;
-import es.tatai.obolus.back.domain.model.NamePrediction;
-import es.tatai.obolus.back.domain.model.NamePredictionResult;
-import es.tatai.obolus.back.domain.model.PlacePrediction;
+import es.tatai.obolus.back.domain.model.CategoryLabelPrediction;
+import es.tatai.obolus.back.domain.model.NameLabelPrediction;
+import es.tatai.obolus.back.domain.model.NameLabelPredictionResult;
+import es.tatai.obolus.back.domain.model.PlaceLabelPrediction;
 import es.tatai.obolus.back.infrastructure.api.CategoryPredictionResponse;
 import es.tatai.obolus.back.infrastructure.api.NamePredictionResponse;
 import es.tatai.obolus.back.infrastructure.api.PlacePredictionResponse;
@@ -12,6 +12,7 @@ import es.tatai.obolus.back.infrastructure.api.PredictCategoryResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictNamePayload;
 import es.tatai.obolus.back.infrastructure.api.PredictNameResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictionApi;
+import es.tatai.obolus.back.infrastructure.exception.ApiRequestException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -70,18 +71,18 @@ class LocalPredictionServiceTest {
 				)
 			)));
 
-			NamePredictionResult result = this.predictionService.name("::text::");
+			NameLabelPredictionResult result = this.predictionService.name("::text::");
 
 			assertEquals(
-				new NamePredictionResult(
+				new NameLabelPredictionResult(
 					Arrays.asList(
-						new NamePrediction("::name-label-1::", BigDecimal.valueOf(1.2)),
-						new NamePrediction("::name-label-2::", BigDecimal.valueOf(7.28)),
-						new NamePrediction("::name-label-3::", BigDecimal.valueOf(1.64))
+						new NameLabelPrediction("::name-label-1::", BigDecimal.valueOf(1.2)),
+						new NameLabelPrediction("::name-label-2::", BigDecimal.valueOf(7.28)),
+						new NameLabelPrediction("::name-label-3::", BigDecimal.valueOf(1.64))
 					),
 					Arrays.asList(
-						new PlacePrediction("::place-label-1::", BigDecimal.valueOf(8.37)),
-						new PlacePrediction("::place-label-2::", BigDecimal.valueOf(3.21))
+						new PlaceLabelPrediction("::place-label-1::", BigDecimal.valueOf(8.37)),
+						new PlaceLabelPrediction("::place-label-2::", BigDecimal.valueOf(3.21))
 					)
 				),
 				result
@@ -94,19 +95,19 @@ class LocalPredictionServiceTest {
 			when(predictionApi.name(new PredictNamePayload("::text::"))).thenReturn(call);
 			when(call.execute()).thenReturn(Response.error(400, okhttp3.ResponseBody.create(null, "")));
 
-			NamePredictionResult result = predictionService.name("::text::");
+			NameLabelPredictionResult result = predictionService.name("::text::");
 
 			assertEquals(List.of(), result.names());
 			assertEquals(List.of(), result.places());
 		}
 
 		@Test
-		void given_name_io_exception_then_rethrow() throws IOException {
+		void given_name_io_exception_then_wrap_as_api_request_exception() throws IOException {
 			Call<PredictNameResponse> call = mock();
 			when(predictionApi.name(new PredictNamePayload("::text::"))).thenReturn(call);
 			when(call.execute()).thenThrow(new IOException("connection refused"));
 
-			assertThrows(IOException.class, () -> predictionService.name("::text::"));
+			assertThrows(ApiRequestException.class, () -> predictionService.name("::text::"));
 		}
 	}
 
@@ -142,13 +143,13 @@ class LocalPredictionServiceTest {
 				)
 			)));
 
-			List<CategoryPrediction> result = this.predictionService.category("::name-label::");
+			List<CategoryLabelPrediction> result = this.predictionService.category("::name-label::");
 
 			assertEquals(
 				Arrays.asList(
-					new CategoryPrediction("::category-label-1::", BigDecimal.valueOf(1.2)),
-					new CategoryPrediction("::category-label-2::", BigDecimal.valueOf(7.28)),
-					new CategoryPrediction("::category-label-3::", BigDecimal.valueOf(1.64))
+					new CategoryLabelPrediction("::category-label-1::", BigDecimal.valueOf(1.2)),
+					new CategoryLabelPrediction("::category-label-2::", BigDecimal.valueOf(7.28)),
+					new CategoryLabelPrediction("::category-label-3::", BigDecimal.valueOf(1.64))
 				),
 				result
 			);
@@ -160,18 +161,18 @@ class LocalPredictionServiceTest {
 			when(this.predictionApi.category(any())).thenReturn(call);
 			when(call.execute()).thenReturn(Response.error(500, okhttp3.ResponseBody.create(null, "")));
 
-			List<CategoryPrediction> result = this.predictionService.category("::name-label::");
+			List<CategoryLabelPrediction> result = this.predictionService.category("::name-label::");
 
 			assertEquals(List.of(), result);
 		}
 
 		@Test
-		void given_category_io_exception_then_rethrow() throws IOException {
+		void given_category_io_exception_then_wrap_as_api_request_exception() throws IOException {
 			Call<PredictCategoryResponse> call = mock();
 			when(this.predictionApi.category(any())).thenReturn(call);
 			when(call.execute()).thenThrow(new IOException("timeout"));
 
-			assertThrows(IOException.class, () -> this.predictionService.category("::name-label::"));
+			assertThrows(ApiRequestException.class, () -> this.predictionService.category("::name-label::"));
 		}
 
 	}

@@ -6,6 +6,7 @@ import es.tatai.obolus.back.domain.model.PlaceBuilder;
 import es.tatai.obolus.back.infrastructure.entity.PlaceEntity;
 import es.tatai.obolus.back.infrastructure.entity.PlaceEntityBuilder;
 import es.tatai.tools.database_query.Repository;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
