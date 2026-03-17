@@ -1,6 +1,7 @@
 package es.tatai.obolus.back.infrastructure.service;
 
 import es.tatai.obolus.back.domain.model.CategoryLabelPrediction;
+import es.tatai.obolus.back.domain.model.CategoryTrainingSample;
 import es.tatai.obolus.back.domain.model.NameLabelPrediction;
 import es.tatai.obolus.back.domain.model.NameLabelPredictionResult;
 import es.tatai.obolus.back.domain.model.NameTrainingSample;
@@ -13,6 +14,9 @@ import es.tatai.obolus.back.infrastructure.api.PredictCategoryResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictNamePayload;
 import es.tatai.obolus.back.infrastructure.api.PredictNameResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictionApi;
+import es.tatai.obolus.back.infrastructure.api.TrainCategoryPayload;
+import es.tatai.obolus.back.infrastructure.api.TrainCategoryResponse;
+import es.tatai.obolus.back.infrastructure.api.TrainCategorySamplePayload;
 import es.tatai.obolus.back.infrastructure.api.TrainNameLabelsPayload;
 import es.tatai.obolus.back.infrastructure.api.TrainNamePayload;
 import es.tatai.obolus.back.infrastructure.api.TrainNameResponse;
@@ -177,6 +181,71 @@ class LocalPredictionServiceTest {
 
 			assertThrows(ApiRequestException.class, () -> this.predictionService.trainName(List.of(
 				new NameTrainingSample("::tx-text-5::", "::label-c::", Optional.empty())
+			)));
+		}
+
+	}
+
+	@Nested
+	class TrainCategory {
+
+		@InjectMocks
+		private LocalPredictionService predictionService;
+
+		@Mock
+		private PredictionApi predictionApi;
+
+		@Test
+		void given_samples_then_request_api() throws IOException {
+			Call<TrainCategoryResponse> call = mock();
+			when(this.predictionApi.trainCategory(any())).thenReturn(call);
+			when(call.execute()).thenReturn(Response.success(new TrainCategoryResponse(3)));
+
+			this.predictionService.trainCategory(List.of(
+				new CategoryTrainingSample("::merchant-a::", "::category-x::"),
+				new CategoryTrainingSample("::merchant-b::", "::category-y::")
+			));
+
+			verify(this.predictionApi).trainCategory(new TrainCategoryPayload(List.of(
+				new TrainCategorySamplePayload("::merchant-a::", "::category-x::"),
+				new TrainCategorySamplePayload("::merchant-b::", "::category-y::")
+			)));
+		}
+
+		@Test
+		void given_successful_train_response_then_return_samples_count() throws IOException {
+			Call<TrainCategoryResponse> call = mock();
+			when(this.predictionApi.trainCategory(any())).thenReturn(call);
+			when(call.execute()).thenReturn(Response.success(new TrainCategoryResponse(7)));
+
+			int result = this.predictionService.trainCategory(List.of(
+				new CategoryTrainingSample("::merchant-c::", "::category-z::")
+			));
+
+			assertEquals(7, result);
+		}
+
+		@Test
+		void given_error_train_response_then_return_zero() throws IOException {
+			Call<TrainCategoryResponse> call = mock();
+			when(this.predictionApi.trainCategory(any())).thenReturn(call);
+			when(call.execute()).thenReturn(Response.error(422, okhttp3.ResponseBody.create(null, "")));
+
+			int result = this.predictionService.trainCategory(List.of(
+				new CategoryTrainingSample("::merchant-d::", "::category-w::")
+			));
+
+			assertEquals(0, result);
+		}
+
+		@Test
+		void given_train_io_exception_then_wrap_as_api_request_exception() throws IOException {
+			Call<TrainCategoryResponse> call = mock();
+			when(this.predictionApi.trainCategory(any())).thenReturn(call);
+			when(call.execute()).thenThrow(new IOException("socket closed"));
+
+			assertThrows(ApiRequestException.class, () -> this.predictionService.trainCategory(List.of(
+				new CategoryTrainingSample("::merchant-e::", "::category-v::")
 			)));
 		}
 
