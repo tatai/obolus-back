@@ -59,7 +59,7 @@ public class CategoryController {
 	public ResponseEntity<CategoryResponse> create(@RequestBody @Valid CategoryCreateRequest request) throws ResourceCreateException {
 		return ResponseEntity.ok(this.categoryResponseMapper.map(this.categoryRepository.create(
 			request.getName(),
-			request.getCategoryGroupId()
+			request.getCategoryGroup().get()
 		)));
 	}
 
@@ -70,7 +70,7 @@ public class CategoryController {
 	) throws ResourceUpdateException, ResourceNotAvailableException {
 		return ResponseEntity.ok(
 			this.categoryResponseMapper.map(
-				this.categoryRepository.update(id, request.getName(), request.getCategoryGroupId())
+				this.categoryRepository.update(id, request.getName(), request.getCategoryGroup().get().id())
 			)
 		);
 	}

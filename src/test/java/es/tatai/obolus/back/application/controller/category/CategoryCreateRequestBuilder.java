@@ -1,7 +1,8 @@
 package es.tatai.obolus.back.application.controller.category;
 
 import es.tatai.obolus.back.Builder;
-import es.tatai.obolus.back.FakeUuid;
+import es.tatai.obolus.back.application.request.CategoryGroupOnRequest;
+import es.tatai.obolus.back.domain.model.CategoryGroupBuilder;
 
 public class CategoryCreateRequestBuilder extends Builder<CategoryCreateRequest> {
 
@@ -9,8 +10,7 @@ public class CategoryCreateRequestBuilder extends Builder<CategoryCreateRequest>
 	public CategoryCreateRequest build(int seed) {
 		return new CategoryCreateRequest()
 			.setName("::name-" + seed + "::")
-			.setCategoryGroupId(FakeUuid.uuid(100 + seed));
+			.setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(100 + seed)));
 	}
 
 }
-

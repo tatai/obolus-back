@@ -1,18 +1,17 @@
 package es.tatai.obolus.back.application.validation;
 
-import es.tatai.obolus.back.FakeUuid;
-import es.tatai.obolus.back.domain.repository.CategoryGroupRepository;
+import es.tatai.obolus.back.application.request.CategoryGroupOnRequest;
+import es.tatai.obolus.back.domain.model.CategoryGroupBuilder;
+import jakarta.validation.ConstraintValidatorContext;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CategoryGroupIsAvailableValidatorTest {
@@ -20,32 +19,47 @@ class CategoryGroupIsAvailableValidatorTest {
 	@InjectMocks
 	private CategoryGroupIsAvailableValidator validator;
 
-	@Mock
-	private CategoryGroupRepository categoryGroupRepository;
-
 	@Test
-	void given_null_input_then_return_true() {
+	void given_value_when_it_is_null_then_return_valid() {
 		assertTrue(this.validator.isValid(null, null));
 	}
 
 	@Test
-	void given_input_then_check_if_it_is_valid() {
-		this.validator.isValid(FakeUuid.uuid(2), null);
-
-		verify(this.categoryGroupRepository).isValid(FakeUuid.uuid(2));
+	void given_value_when_its_content_is_null_then_return_valid() {
+		assertTrue(this.validator.isValid(CategoryGroupOnRequest.setNull(), null));
 	}
 
 	@Test
-	void given_input_when_category_group_is_valid_then_return_true() {
-		when(this.categoryGroupRepository.isValid(any())).thenReturn(true);
+	void given_value_when_its_content_is_invalid_then_return_invalid() {
+		ConstraintValidatorContext.ConstraintViolationBuilder constraintViolationBuilder = mock(
+			ConstraintValidatorContext.ConstraintViolationBuilder.class
+		);
+		ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
+		when(context.buildConstraintViolationWithTemplate(any())).thenReturn(constraintViolationBuilder);
 
-		assertTrue(this.validator.isValid(FakeUuid.uuid(3), null));
+		assertFalse(this.validator.isValid(CategoryGroupOnRequest.invalid(), context));
+		verify(context).disableDefaultConstraintViolation();
+		verify(context).buildConstraintViolationWithTemplate("{invalidMessage}");
+		verify(constraintViolationBuilder).addConstraintViolation();
 	}
 
 	@Test
-	void given_input_when_category_group_is_not_valid_then_return_false() {
-		assertFalse(this.validator.isValid(FakeUuid.uuid(6), null));
+	void given_value_when_its_content_is_unavailable_then_return_invalid() {
+		ConstraintValidatorContext.ConstraintViolationBuilder constraintViolationBuilder = mock(
+			ConstraintValidatorContext.ConstraintViolationBuilder.class
+		);
+		ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
+		when(context.buildConstraintViolationWithTemplate(any())).thenReturn(constraintViolationBuilder);
+
+		assertFalse(this.validator.isValid(CategoryGroupOnRequest.unavailable(), context));
+		verify(context).disableDefaultConstraintViolation();
+		verify(context).buildConstraintViolationWithTemplate("{unavailableMessage}");
+		verify(constraintViolationBuilder).addConstraintViolation();
+	}
+
+	@Test
+	void given_value_when_its_content_is_valid_then_return_valid() {
+		assertTrue(this.validator.isValid(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(6)), null));
 	}
 
 }
-

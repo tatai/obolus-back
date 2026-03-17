@@ -7,6 +7,7 @@ import es.tatai.obolus.back.domain.model.CategoryGroupBuilder;
 import es.tatai.obolus.back.infrastructure.entity.CategoryEntity;
 import es.tatai.obolus.back.infrastructure.entity.CategoryGroupEntity;
 import es.tatai.obolus.back.infrastructure.entity.CategoryGroupEntityBuilder;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,53 +28,87 @@ class CategoryMapperTest {
 	@Mock
 	private CategoryGroupMapper categoryGroupMapper;
 
-	@Test
-	void given_input_then_map_category_group() {
-		this.mapper.map(
-			new CategoryEntity()
-				.setId(FakeUuid.uuid(7))
-				.setName("::name::")
-				.setLabel("::label::")
-				.setCategoryGroupId(FakeUuid.uuid(4))
-				.setCreatedAt(FakeClock.dateTime(3)),
-			new CategoryGroupEntity()
-				.setId(FakeUuid.uuid(4))
-				.setName("::category-group-name::")
-				.setCreatedAt(FakeClock.dateTime(2))
-		);
+	@Nested
+	class MapWithCategoryGroupEntity {
 
-		verify(this.categoryGroupMapper).map(
-			new CategoryGroupEntity()
-				.setId(FakeUuid.uuid(4))
-				.setName("::category-group-name::")
-				.setCreatedAt(FakeClock.dateTime(2))
-		);
+		@Test
+		void given_input_then_map_category_group() {
+			mapper.map(
+				new CategoryEntity()
+					.setId(FakeUuid.uuid(7))
+					.setName("::name::")
+					.setLabel("::label::")
+					.setCategoryGroupId(FakeUuid.uuid(4))
+					.setCreatedAt(FakeClock.dateTime(3)),
+				new CategoryGroupEntity()
+					.setId(FakeUuid.uuid(4))
+					.setName("::category-group-name::")
+					.setCreatedAt(FakeClock.dateTime(2))
+			);
+
+			verify(categoryGroupMapper).map(
+				new CategoryGroupEntity()
+					.setId(FakeUuid.uuid(4))
+					.setName("::category-group-name::")
+					.setCreatedAt(FakeClock.dateTime(2))
+			);
+		}
+
+		@Test
+		void given_input_then_map_values() {
+			when(categoryGroupMapper.map(any())).thenReturn(new CategoryGroupBuilder().build(5));
+
+			Category category = mapper.map(
+				new CategoryEntity()
+					.setId(FakeUuid.uuid(7))
+					.setName("::name::")
+					.setLabel("::label::")
+					.setCategoryGroupId(FakeUuid.uuid(4))
+					.setCreatedAt(FakeClock.dateTime(3)),
+				new CategoryGroupEntityBuilder().build(2)
+			);
+
+			assertEquals(
+				new Category(
+					FakeUuid.uuid(7),
+					"::name::",
+					"::label::",
+					new CategoryGroupBuilder().build(5),
+					FakeClock.dateTime(3)
+				),
+				category
+			);
+		}
+
 	}
 
-	@Test
-	void given_input_then_map_values() {
-		when(this.categoryGroupMapper.map(any())).thenReturn(new CategoryGroupBuilder().build(5));
+	@Nested
+	class MapWithCategoryGroup {
 
-		Category category = this.mapper.map(
-			new CategoryEntity()
-				.setId(FakeUuid.uuid(7))
-				.setName("::name::")
-				.setLabel("::label::")
-				.setCategoryGroupId(FakeUuid.uuid(4))
-				.setCreatedAt(FakeClock.dateTime(3)),
-			new CategoryGroupEntityBuilder().build(2)
-		);
+		@Test
+		void given_input_then_map_values() {
+			Category category = mapper.map(
+				new CategoryEntity()
+					.setId(FakeUuid.uuid(9))
+					.setName("::name::")
+					.setLabel("::label::")
+					.setCategoryGroupId(FakeUuid.uuid(6))
+					.setCreatedAt(FakeClock.dateTime(1)),
+				new CategoryGroupBuilder().build(6)
+			);
 
-		assertEquals(
-			new Category(
-				FakeUuid.uuid(7),
-				"::name::",
-				"::label::",
-				new CategoryGroupBuilder().build(5),
-				FakeClock.dateTime(3)
-			),
-			category
-		);
+			assertEquals(
+				new Category(
+					FakeUuid.uuid(9),
+					"::name::",
+					"::label::",
+					new CategoryGroupBuilder().build(6),
+					FakeClock.dateTime(1)
+				),
+				category
+			);
+		}
+
 	}
 
 }

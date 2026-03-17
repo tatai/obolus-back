@@ -17,9 +17,10 @@ public @interface CategoryGroupIsAvailable {
 
 	String message() default "";
 
+	String invalidMessage() default "";
+
 	Class<?>[] groups() default {};
 
 	Class<? extends Payload>[] payload() default {};
 
 }
-

@@ -8,6 +8,8 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Category;
 import es.tatai.obolus.back.domain.model.CategoryBuilder;
+import es.tatai.obolus.back.domain.model.CategoryGroup;
+import es.tatai.obolus.back.domain.model.CategoryGroupBuilder;
 import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.obolus.back.infrastructure.entity.CategoryEntity;
 import es.tatai.obolus.back.infrastructure.entity.CategoryEntityBuilder;
@@ -99,7 +101,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(2)
 					))
 				));
-			when(this.categoryMapper.map(any(), any()))
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class)))
 				.thenReturn(new CategoryBuilder().build(8))
 				.thenReturn(new CategoryBuilder().build(5));
 
@@ -161,7 +163,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(1)
 					))
 				));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(8));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(8));
 
 			List<Category> categories = this.repository.findAllByCategoryGroupId(FakeUuid.uuid(5));
 
@@ -197,7 +199,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(1)
 					))
 				));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(8));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(8));
 
 			this.repository.find(FakeUuid.uuid(2));
 
@@ -216,7 +218,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(1)
 					))
 				));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(8));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(8));
 
 			Optional<Category> category = this.repository.find(FakeUuid.uuid(2));
 
@@ -259,7 +261,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(6)
 					))
 				));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(9));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(9));
 
 			this.repository.findByLabel("::label::");
 
@@ -278,7 +280,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(6)
 					))
 				));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(9));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(9));
 
 			Optional<Category> category = this.repository.findByLabel("::label::");
 
@@ -303,9 +305,6 @@ class LocalCategoryRepositoryTest {
 		private Repository<CategoryEntity> categoryRepository;
 
 		@Mock
-		private Repository<CategoryGroupEntity> categoryGroupRepository;
-
-		@Mock
 		private CategoryMapper categoryMapper;
 
 		@Mock
@@ -315,7 +314,6 @@ class LocalCategoryRepositoryTest {
 		void setUp() {
 			this.repository = new LocalCategoryRepository(
 				this.categoryRepository,
-				this.categoryGroupRepository,
 				this.categoryMapper,
 				this.labelGenerator,
 				Clock.fixed(FakeClock.dateTime(7).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
@@ -323,15 +321,12 @@ class LocalCategoryRepositoryTest {
 		}
 
 		@Test
-		void given_input_then_generate_label() throws ResourceCreateException, QueryInsertException {
+		void given_input_then_generate_label_from_category_group_name_and_name() throws ResourceCreateException, QueryInsertException {
 			when(this.categoryRepository.insert(any())).thenReturn(new CategoryEntityBuilder().build(3));
-			when(this.categoryGroupRepository.fetchOne(
-				any(),
-				any()
-			)).thenReturn(Optional.of(new CategoryGroupEntityBuilder().build(5)));
 
-			this.repository.create("::name::", FakeUuid.uuid(5));
+			this.repository.create("::name::", new CategoryGroupBuilder().build(5));
 
+			verify(this.labelGenerator).generate("::name-5::");
 			verify(this.labelGenerator).generate("::name::");
 		}
 
@@ -339,61 +334,36 @@ class LocalCategoryRepositoryTest {
 		void given_input_then_create_entity() throws ResourceCreateException, QueryInsertException {
 			when(this.labelGenerator.generate(any())).thenReturn("::generated-label::");
 			when(this.categoryRepository.insert(any())).thenReturn(new CategoryEntityBuilder().build(3));
-			when(this.categoryGroupRepository.fetchOne(
-				any(),
-				any()
-			)).thenReturn(Optional.of(new CategoryGroupEntityBuilder().build(5)));
 
-			this.repository.create("::name::", FakeUuid.uuid(5));
+			this.repository.create("::name::", new CategoryGroupBuilder().build(5));
 
 			verify(this.categoryRepository).insert(
 				new CategoryEntity()
 					.setName("::name::")
-					.setLabel("::generated-label::")
+					.setLabel("::generated-label::-::generated-label::")
 					.setCategoryGroupId(FakeUuid.uuid(5))
 					.setCreatedAt(FakeClock.dateTime(7))
 			);
 		}
 
 		@Test
-		void given_input_when_entity_is_created_then_load_category_group() throws ResourceCreateException, QueryInsertException {
-			when(this.categoryRepository.insert(any())).thenReturn(new CategoryEntityBuilder().build(3));
-			when(this.categoryGroupRepository.fetchOne(
-				any(),
-				any()
-			)).thenReturn(Optional.of(new CategoryGroupEntityBuilder().build(5)));
-
-			this.repository.create("::name::", FakeUuid.uuid(5));
-
-			verify(this.categoryGroupRepository).fetchOne(any(), eq(CategoryGroupEntity.class));
-		}
-
-		@Test
 		void given_input_when_entities_are_ready_then_create_category() throws ResourceCreateException, QueryInsertException {
 			when(this.categoryRepository.insert(any())).thenReturn(new CategoryEntityBuilder().build(3));
-			when(this.categoryGroupRepository.fetchOne(
-				any(),
-				any()
-			)).thenReturn(Optional.of(new CategoryGroupEntityBuilder().build(5)));
 
-			this.repository.create("::name::", FakeUuid.uuid(5));
+			this.repository.create("::name::", new CategoryGroupBuilder().build(5));
 
 			verify(this.categoryMapper).map(
 				new CategoryEntityBuilder().build(3),
-				new CategoryGroupEntityBuilder().build(5)
+				new CategoryGroupBuilder().build(5)
 			);
 		}
 
 		@Test
 		void given_entity_when_category_is_ready_then_return_it() throws QueryInsertException, ResourceCreateException {
 			when(this.categoryRepository.insert(any())).thenReturn(new CategoryEntityBuilder().build(3));
-			when(this.categoryGroupRepository.fetchOne(
-				any(),
-				any()
-			)).thenReturn(Optional.of(new CategoryGroupEntityBuilder().build(5)));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(7));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroup.class))).thenReturn(new CategoryBuilder().build(7));
 
-			Category category = this.repository.create("::name::", FakeUuid.uuid(5));
+			Category category = this.repository.create("::name::", new CategoryGroupBuilder().build(5));
 
 			assertEquals(new CategoryBuilder().build(7), category);
 		}
@@ -402,15 +372,7 @@ class LocalCategoryRepositoryTest {
 		void given_input_when_creation_fails_then_expect_exception() throws QueryInsertException {
 			when(this.categoryRepository.insert(any())).thenThrow(QueryInsertException.class);
 
-			assertThrows(ResourceCreateException.class, () -> this.repository.create("::name::", FakeUuid.uuid(5)));
-		}
-
-		@Test
-		void given_input_when_category_group_not_found_then_expect_exception() throws QueryInsertException {
-			when(this.categoryRepository.insert(any())).thenReturn(new CategoryEntityBuilder().build(3));
-			when(this.categoryGroupRepository.fetchOne(any(), any())).thenReturn(Optional.empty());
-
-			assertThrows(ResourceCreateException.class, () -> this.repository.create("::name::", FakeUuid.uuid(5)));
+			assertThrows(ResourceCreateException.class, () -> this.repository.create("::name::", new CategoryGroupBuilder().build(2)));
 		}
 	}
 
@@ -436,7 +398,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(1)
 					))
 				));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(2));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(2));
 
 			this.repository.update(FakeUuid.uuid(6), "::new-name::", FakeUuid.uuid(3));
 
@@ -476,7 +438,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(1)
 					))
 				));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(5));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(5));
 
 			this.repository.update(FakeUuid.uuid(6), "::name::", FakeUuid.uuid(1));
 
@@ -493,7 +455,7 @@ class LocalCategoryRepositoryTest {
 						new CategoryGroupEntityBuilder().build(1)
 					))
 				));
-			when(this.categoryMapper.map(any(), any())).thenReturn(new CategoryBuilder().build(2));
+			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(2));
 
 			Category category = this.repository.update(FakeUuid.uuid(8), "::name::", FakeUuid.uuid(5));
 

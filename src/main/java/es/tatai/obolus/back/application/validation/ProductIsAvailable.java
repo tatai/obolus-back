@@ -15,7 +15,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ProductIsAvailable {
 
-	String unavailableMessage() default "";
+	String message() default "";
 
 	String invalidMessage() default "";
 

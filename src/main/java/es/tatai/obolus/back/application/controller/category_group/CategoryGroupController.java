@@ -1,6 +1,6 @@
 package es.tatai.obolus.back.application.controller.category_group;
 
-import es.tatai.obolus.back.application.validation.CategoryGroupIsAvailable;
+import es.tatai.obolus.back.application.validation.CategoryGroupIdIsAvailable;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
@@ -49,7 +49,7 @@ public class CategoryGroupController {
 
 	@PutMapping("/category-groups/{id}")
 	public ResponseEntity<CategoryGroupResponse> update(
-		@PathVariable("id") @CategoryGroupIsAvailable UUID id,
+		@PathVariable("id") @CategoryGroupIdIsAvailable UUID id,
 		@RequestBody @Valid CategoryGroupUpdateRequest request
 	) throws ResourceUpdateException, ResourceNotAvailableException {
 		return ResponseEntity.ok(

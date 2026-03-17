@@ -1,0 +1,51 @@
+package es.tatai.obolus.back.application.validation;
+
+import es.tatai.obolus.back.FakeUuid;
+import es.tatai.obolus.back.domain.repository.CategoryGroupRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class CategoryGroupIdIsAvailableValidatorTest {
+
+	@InjectMocks
+	private CategoryGroupIdIsAvailableValidator validator;
+
+	@Mock
+	private CategoryGroupRepository categoryGroupRepository;
+
+	@Test
+	void given_null_input_then_return_true() {
+		assertTrue(this.validator.isValid(null, null));
+	}
+
+	@Test
+	void given_input_then_check_if_it_is_valid() {
+		this.validator.isValid(FakeUuid.uuid(2), null);
+
+		verify(this.categoryGroupRepository).isValid(FakeUuid.uuid(2));
+	}
+
+	@Test
+	void given_input_when_category_group_is_valid_then_return_true() {
+		when(this.categoryGroupRepository.isValid(any())).thenReturn(true);
+
+		assertTrue(this.validator.isValid(FakeUuid.uuid(3), null));
+	}
+
+	@Test
+	void given_input_when_category_group_is_not_valid_then_return_false() {
+		assertFalse(this.validator.isValid(FakeUuid.uuid(6), null));
+	}
+
+}
+

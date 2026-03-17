@@ -1,6 +1,7 @@
 package es.tatai.obolus.back.application.controller.category;
 
 import es.tatai.obolus.back.FakeUuid;
+import es.tatai.obolus.back.application.request.CategoryGroupOnRequest;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
@@ -183,9 +184,9 @@ class CategoryControllerTest {
 			when(this.categoryRepository.create(any(), any())).thenReturn(new CategoryBuilder().build(2));
 
 			this.controller.create(new CategoryCreateRequest().setName("::name::")
-				.setCategoryGroupId(FakeUuid.uuid(5)));
+				.setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(5))));
 
-			verify(this.categoryRepository).create("::name::", FakeUuid.uuid(5));
+			verify(this.categoryRepository).create("::name::", new CategoryGroupBuilder().build(5));
 		}
 
 		@Test
@@ -238,7 +239,7 @@ class CategoryControllerTest {
 
 			this.controller.update(
 				FakeUuid.uuid(3),
-				new CategoryUpdateRequest().setName("::name::").setCategoryGroupId(FakeUuid.uuid(7))
+				new CategoryUpdateRequest().setName("::name::").setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(7)))
 			);
 
 			verify(this.categoryRepository).update(FakeUuid.uuid(3), "::name::", FakeUuid.uuid(7));

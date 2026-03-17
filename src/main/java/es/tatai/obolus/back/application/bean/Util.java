@@ -1,7 +1,9 @@
 package es.tatai.obolus.back.application.bean;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import es.tatai.obolus.back.application.request.CategoryGroupOnRequestDeserializer;
 import es.tatai.obolus.back.application.request.ProductOnRequestDeserializer;
+import es.tatai.obolus.back.domain.repository.CategoryGroupRepository;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
 import es.tatai.obolus.back.domain.util.Base64Encoder;
 import es.tatai.obolus.back.domain.util.JsonHydrator;
@@ -26,6 +28,11 @@ public class Util {
 	@Bean
 	public ProductOnRequestDeserializer productOnRequestDeserializer(ProductRepository productRepository) {
 		return new ProductOnRequestDeserializer(productRepository);
+	}
+
+	@Bean
+	public CategoryGroupOnRequestDeserializer categoryGroupOnRequestDeserializer(CategoryGroupRepository categoryGroupRepository) {
+		return new CategoryGroupOnRequestDeserializer(categoryGroupRepository);
 	}
 
 	@Bean

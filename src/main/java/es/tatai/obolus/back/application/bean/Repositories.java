@@ -122,14 +122,12 @@ public class Repositories {
 	@Bean
 	public CategoryRepository categoryRepository(
 		Repository<CategoryEntity> categoryEntityRepository,
-		Repository<CategoryGroupEntity> categoryGroupEntityRepository,
 		CategoryMapper categoryMapper,
 		LabelGenerator labelGenerator,
 		Clock clock
 	) {
 		return new LocalCategoryRepository(
 			categoryEntityRepository,
-			categoryGroupEntityRepository,
 			categoryMapper,
 			labelGenerator,
 			clock

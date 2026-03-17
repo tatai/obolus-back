@@ -4,6 +4,7 @@ import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Category;
+import es.tatai.obolus.back.domain.model.CategoryGroup;
 import es.tatai.obolus.back.domain.repository.CategoryRepository;
 import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.obolus.back.infrastructure.entity.CategoryEntity;
@@ -30,7 +31,6 @@ import java.util.UUID;
 public class LocalCategoryRepository implements CategoryRepository {
 
 	private final Repository<CategoryEntity> categoryRepository;
-	private final Repository<CategoryGroupEntity> categoryGroupRepository;
 	private final CategoryMapper categoryMapper;
 	private final LabelGenerator labelGenerator;
 	private final Clock clock;
@@ -144,29 +144,21 @@ public class LocalCategoryRepository implements CategoryRepository {
 	}
 
 	@Override
-	public Category create(String name, UUID categoryGroupId) throws ResourceCreateException {
+	public Category create(String name, CategoryGroup categoryGroup) throws ResourceCreateException {
 		CategoryEntity categoryEntity;
 		try {
 			categoryEntity = this.categoryRepository.insert(
 				new CategoryEntity()
 					.setName(name)
-					.setLabel(this.labelGenerator.generate(name))
-					.setCategoryGroupId(categoryGroupId)
+					.setLabel(this.labelGenerator.generate(categoryGroup.name()) + "-" + this.labelGenerator.generate(name))
+					.setCategoryGroupId(categoryGroup.id())
 					.setCreatedAt(LocalDateTime.now(this.clock))
 			);
 		} catch(QueryInsertException e) {
 			throw new ResourceCreateException(e);
 		}
 
-		CategoryGroupEntity categoryGroupEntity = this.categoryGroupRepository.fetchOne(
-			(CriteriaBuilder builder, CriteriaQuery<CategoryGroupEntity> query) -> {
-				Root<CategoryGroupEntity> categoryGroup = query.from(CategoryGroupEntity.class);
-				query.where(builder.equal(categoryGroup.get(CategoryGroupEntity_.id), categoryGroupId));
-			},
-			CategoryGroupEntity.class
-		).orElseThrow(() -> new ResourceCreateException(new RuntimeException("Category group not found")));
-
-		return this.categoryMapper.map(categoryEntity, categoryGroupEntity);
+		return this.categoryMapper.map(categoryEntity, categoryGroup);
 	}
 
 	@Override
@@ -211,4 +203,3 @@ public class LocalCategoryRepository implements CategoryRepository {
 	}
 
 }
-
