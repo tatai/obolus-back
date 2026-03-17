@@ -3,6 +3,7 @@ package es.tatai.obolus.back.infrastructure.service;
 import es.tatai.obolus.back.domain.model.CategoryLabelPrediction;
 import es.tatai.obolus.back.domain.model.NameLabelPrediction;
 import es.tatai.obolus.back.domain.model.NameLabelPredictionResult;
+import es.tatai.obolus.back.domain.model.NameTrainingSample;
 import es.tatai.obolus.back.domain.model.PlaceLabelPrediction;
 import es.tatai.obolus.back.infrastructure.api.CategoryPredictionResponse;
 import es.tatai.obolus.back.infrastructure.api.NamePredictionResponse;
@@ -12,6 +13,10 @@ import es.tatai.obolus.back.infrastructure.api.PredictCategoryResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictNamePayload;
 import es.tatai.obolus.back.infrastructure.api.PredictNameResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictionApi;
+import es.tatai.obolus.back.infrastructure.api.TrainNameLabelsPayload;
+import es.tatai.obolus.back.infrastructure.api.TrainNamePayload;
+import es.tatai.obolus.back.infrastructure.api.TrainNameResponse;
+import es.tatai.obolus.back.infrastructure.api.TrainNameSamplePayload;
 import es.tatai.obolus.back.infrastructure.exception.ApiRequestException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -26,6 +31,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -109,6 +115,71 @@ class LocalPredictionServiceTest {
 
 			assertThrows(ApiRequestException.class, () -> predictionService.name("::text::"));
 		}
+	}
+
+	@Nested
+	class TrainName {
+
+		@InjectMocks
+		private LocalPredictionService predictionService;
+
+		@Mock
+		private PredictionApi predictionApi;
+
+		@Test
+		void given_samples_then_request_api() throws IOException {
+			Call<TrainNameResponse> call = mock();
+			when(this.predictionApi.trainName(any())).thenReturn(call);
+			when(call.execute()).thenReturn(Response.success(new TrainNameResponse(2)));
+
+			this.predictionService.trainName(List.of(
+				new NameTrainingSample("::tx-text-1::", "::store-name::", Optional.of("::place-name::")),
+				new NameTrainingSample("::tx-text-2::", "::merchant-name::", Optional.empty())
+			));
+
+			verify(this.predictionApi).trainName(new TrainNamePayload(List.of(
+				new TrainNameSamplePayload("::tx-text-1::", new TrainNameLabelsPayload("::store-name::", "::place-name::")),
+				new TrainNameSamplePayload("::tx-text-2::", new TrainNameLabelsPayload("::merchant-name::", null))
+			)));
+		}
+
+		@Test
+		void given_successful_train_response_then_return_samples_count() throws IOException {
+			Call<TrainNameResponse> call = mock();
+			when(this.predictionApi.trainName(any())).thenReturn(call);
+			when(call.execute()).thenReturn(Response.success(new TrainNameResponse(5)));
+
+			int result = this.predictionService.trainName(List.of(
+				new NameTrainingSample("::tx-text-3::", "::label-a::", Optional.empty())
+			));
+
+			assertEquals(5, result);
+		}
+
+		@Test
+		void given_error_train_response_then_return_zero() throws IOException {
+			Call<TrainNameResponse> call = mock();
+			when(this.predictionApi.trainName(any())).thenReturn(call);
+			when(call.execute()).thenReturn(Response.error(503, okhttp3.ResponseBody.create(null, "")));
+
+			int result = this.predictionService.trainName(List.of(
+				new NameTrainingSample("::tx-text-4::", "::label-b::", Optional.of("::place-b::"))
+			));
+
+			assertEquals(0, result);
+		}
+
+		@Test
+		void given_train_io_exception_then_wrap_as_api_request_exception() throws IOException {
+			Call<TrainNameResponse> call = mock();
+			when(this.predictionApi.trainName(any())).thenReturn(call);
+			when(call.execute()).thenThrow(new IOException("connection reset"));
+
+			assertThrows(ApiRequestException.class, () -> this.predictionService.trainName(List.of(
+				new NameTrainingSample("::tx-text-5::", "::label-c::", Optional.empty())
+			)));
+		}
+
 	}
 
 	@Nested

@@ -3,6 +3,7 @@ package es.tatai.obolus.back.infrastructure.service;
 import es.tatai.obolus.back.domain.model.CategoryLabelPrediction;
 import es.tatai.obolus.back.domain.model.NameLabelPrediction;
 import es.tatai.obolus.back.domain.model.NameLabelPredictionResult;
+import es.tatai.obolus.back.domain.model.NameTrainingSample;
 import es.tatai.obolus.back.domain.model.PlaceLabelPrediction;
 import es.tatai.obolus.back.domain.service.PredictionService;
 import es.tatai.obolus.back.infrastructure.api.CategoryPredictionResponse;
@@ -13,6 +14,10 @@ import es.tatai.obolus.back.infrastructure.api.PredictCategoryResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictNamePayload;
 import es.tatai.obolus.back.infrastructure.api.PredictNameResponse;
 import es.tatai.obolus.back.infrastructure.api.PredictionApi;
+import es.tatai.obolus.back.infrastructure.api.TrainNameLabelsPayload;
+import es.tatai.obolus.back.infrastructure.api.TrainNamePayload;
+import es.tatai.obolus.back.infrastructure.api.TrainNameResponse;
+import es.tatai.obolus.back.infrastructure.api.TrainNameSamplePayload;
 import es.tatai.obolus.back.infrastructure.exception.ApiRequestException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -78,6 +83,30 @@ public class LocalPredictionService implements PredictionService {
 				categoryResponse.confidence()
 			))
 			.toList();
+	}
+
+	@Override
+	public int trainName(List<NameTrainingSample> samples) {
+		List<TrainNameSamplePayload> samplePayloads = samples.stream()
+			.map((NameTrainingSample sample) -> new TrainNameSamplePayload(
+				sample.text(),
+				new TrainNameLabelsPayload(sample.name(), sample.place().orElse(null))
+			))
+			.toList();
+
+		Response<TrainNameResponse> response;
+		try {
+			response = this.predictionApi.trainName(new TrainNamePayload(samplePayloads)).execute();
+		} catch(IOException e) {
+			throw new ApiRequestException("Failed to call prediction train name API", e);
+		}
+
+		if(!response.isSuccessful()) {
+			log.error("Prediction train name API returned error status {}: {}", response.code(), response.message());
+			return 0;
+		}
+
+		return response.body().samplesCount();
 	}
 
 }
