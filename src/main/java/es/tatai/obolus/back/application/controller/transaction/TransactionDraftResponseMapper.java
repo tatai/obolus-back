@@ -28,6 +28,7 @@ public class TransactionDraftResponseMapper {
 			.map((CategoryPrediction categoryPrediction) -> new PredictedCategoryResponse(categoryPrediction.id(), categoryPrediction.confidence()))
 			.toList();
 		response.setCategoryPredictions(categories);
+		response.setDuplicationWarning(transactionDraftPrediction.foundSimilar());
 
 		return response;
 	}

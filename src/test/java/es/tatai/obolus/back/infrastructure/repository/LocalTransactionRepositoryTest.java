@@ -6,6 +6,8 @@ import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
+import es.tatai.obolus.back.domain.model.TransactionDraft;
+import es.tatai.obolus.back.domain.model.TransactionDraftBuilder;
 import es.tatai.obolus.back.domain.model.TransactionFilterBuilder;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
@@ -141,6 +143,64 @@ class LocalTransactionRepositoryTest {
 			long result = this.repository.count(new TransactionFilterBuilder().build(12));
 
 			assertEquals(0L, result);
+		}
+
+	}
+
+	@Nested
+	class Exist {
+
+		@InjectMocks
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@Mock
+		private Sha256Hasher sha256Hasher;
+
+		@Test
+		void given_draft_when_transaction_exists_then_return_true() {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.count(any())).thenReturn(1L);
+
+			boolean result = this.repository.exist(new TransactionDraftBuilder().build(17));
+
+			assertEquals(true, result);
+		}
+
+		@Test
+		void given_draft_when_transaction_does_not_exist_then_return_false() {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.count(any())).thenReturn(0L);
+
+			boolean result = this.repository.exist(new TransactionDraftBuilder().build(19));
+
+			assertEquals(false, result);
+		}
+
+		@Test
+		void given_draft_then_query_by_hash() {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.count(any())).thenReturn(0L);
+
+			this.repository.exist(new TransactionDraftBuilder().build(21));
+
+			verify(this.transactionRepository).count(any());
+		}
+
+		@Test
+		void given_draft_then_hash_its_fields() {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.count(any())).thenReturn(0L);
+
+			this.repository.exist(new TransactionDraft(
+				Optional.of(FakeClock.date(23)),
+				Optional.of("::text::"),
+				Optional.of(BigDecimal.valueOf(15.0))
+			));
+
+			verify(this.sha256Hasher).hash(FakeClock.date(23).toString() + "::text::" + BigDecimal.valueOf(15.0).toPlainString());
 		}
 
 	}

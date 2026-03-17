@@ -37,13 +37,15 @@ public class UseCases {
 		ProductRepository productRepository,
 		TabularDataParserFactory tabularDataParserFactory,
 		TransactionExtractorFactory transactionExtractorFactory,
-		TransactionDraftPredictor transactionDraftPredictor
+		TransactionDraftPredictor transactionDraftPredictor,
+		TransactionRepository transactionRepository
 	) {
 		return new ProcessTransactionsFileUseCase(
 			productRepository,
 			tabularDataParserFactory,
 			transactionExtractorFactory,
-			transactionDraftPredictor
+			transactionDraftPredictor,
+			transactionRepository
 		);
 	}
 

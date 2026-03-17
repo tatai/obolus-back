@@ -18,6 +18,7 @@ import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionDraftBuilder;
 import es.tatai.obolus.back.domain.model.TransactionDraftPrediction;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
+import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.service.TabularDataParser;
 import es.tatai.obolus.back.domain.service.TabularDataParserFactory;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractor;
@@ -36,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyChar;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -62,6 +64,9 @@ class ProcessTransactionsFileUseCaseTest {
 
 	@Mock
 	private TransactionDraftPredictor transactionDraftPredictor;
+
+	@Mock
+	private TransactionRepository transactionRepository;
 
 	@Test
 	void given_file_then_load_configuration() throws ProjectConfigurationException, InvalidTabularDataException {
@@ -205,7 +210,8 @@ class ProcessTransactionsFileUseCaseTest {
 				Optional.empty(),
 				Optional.of(BigDecimal.valueOf(30.0)),
 				new NamePredictionResult(List.of(), List.of()),
-				List.of()
+				List.of(),
+				false
 			)),
 			result
 		);
@@ -232,6 +238,7 @@ class ProcessTransactionsFileUseCaseTest {
 			)));
 		when(this.transactionDraftPredictor.name(any())).thenReturn(namePrediction);
 		when(this.transactionDraftPredictor.category(any())).thenReturn(categories);
+		when(this.transactionRepository.exist(any())).thenReturn(true);
 
 		List<TransactionDraftPrediction> result = this.useCase.execute(FakeUuid.uuid(3), "::file-content::".getBytes());
 
@@ -241,10 +248,48 @@ class ProcessTransactionsFileUseCaseTest {
 				Optional.of("::text::"),
 				Optional.of(BigDecimal.valueOf(75.0)),
 				namePrediction,
-				categories
+				categories,
+				true
 			)),
 			result
 		);
+	}
+
+	@Test
+	void given_draft_with_all_fields_then_query_hash_in_database() throws InvalidTabularDataException, ProjectConfigurationException {
+		TransactionDraft draft = new TransactionDraft(
+			Optional.of(FakeClock.date(5)),
+			Optional.of("::text::"),
+			Optional.of(BigDecimal.valueOf(50.0))
+		);
+		when(this.productRepository.configuration(any()))
+			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(8)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
+		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
+		when(this.transactionExtractor.extract(any())).thenReturn(List.of(draft));
+		when(this.transactionDraftPredictor.name(any())).thenReturn(new NamePredictionResult(List.of(), List.of()));
+
+		this.useCase.execute(FakeUuid.uuid(11), "::file-content::".getBytes());
+
+		verify(this.transactionRepository).exist(draft);
+	}
+
+	@Test
+	void given_draft_with_absent_field_then_skip_database_check() throws InvalidTabularDataException, ProjectConfigurationException {
+		when(this.productRepository.configuration(any()))
+			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(3)));
+		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
+		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
+		when(this.transactionExtractor.extract(any()))
+			.thenReturn(List.of(new TransactionDraft(
+				Optional.of(FakeClock.date(9)),
+				Optional.empty(),
+				Optional.of(BigDecimal.valueOf(20.0))
+			)));
+
+		this.useCase.execute(FakeUuid.uuid(13), "::file-content::".getBytes());
+
+		verify(this.transactionRepository, never()).exist(any());
 	}
 
 }

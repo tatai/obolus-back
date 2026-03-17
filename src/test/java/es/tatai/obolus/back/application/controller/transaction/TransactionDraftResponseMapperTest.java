@@ -36,13 +36,15 @@ class TransactionDraftResponseMapperTest {
 					List.of(new NamePrediction(FakeUuid.uuid(3), "::name-label::", BigDecimal.valueOf(0.9))),
 					List.of(new PlacePrediction(FakeUuid.uuid(5), "::place-label::", BigDecimal.valueOf(0.8)))
 				),
-				List.of(new CategoryPrediction(FakeUuid.uuid(8), "::category-label::", BigDecimal.valueOf(0.7)))
+				List.of(new CategoryPrediction(FakeUuid.uuid(8), "::category-label::", BigDecimal.valueOf(0.7))),
+				true
 			)
 		);
 
 		assertEquals(FakeClock.date(7), response.getDate());
 		assertEquals("::text::", response.getText());
 		assertEquals(BigDecimal.valueOf(123.45), response.getAmount());
+		assertEquals(true, response.isDuplicationWarning());
 		assertEquals(
 			new PredictedNameResultResponse(
 				List.of(new PredictedNameResponse(FakeUuid.uuid(3), BigDecimal.valueOf(0.9))),
@@ -64,13 +66,15 @@ class TransactionDraftResponseMapperTest {
 				Optional.empty(),
 				Optional.empty(),
 				new NamePredictionResult(List.of(), List.of()),
-				List.of()
+				List.of(),
+				false
 			)
 		);
 
 		assertNull(response.getDate());
 		assertNull(response.getText());
 		assertNull(response.getAmount());
+		assertEquals(false, response.isDuplicationWarning());
 	}
 
 }

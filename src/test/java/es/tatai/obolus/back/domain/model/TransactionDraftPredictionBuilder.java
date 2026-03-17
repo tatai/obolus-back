@@ -15,7 +15,8 @@ public class TransactionDraftPredictionBuilder extends Builder<TransactionDraftP
 			Optional.of("::text-" + seed + "::"),
 			Optional.of(BigDecimal.valueOf(seed / 100.0)),
 			new NamePredictionResultBuilder().build(seed),
-			new CategoryPredictionBuilder().buildList(seed)
+			new CategoryPredictionBuilder().buildList(seed),
+			seed % 3 == 0
 		);
 	}
 

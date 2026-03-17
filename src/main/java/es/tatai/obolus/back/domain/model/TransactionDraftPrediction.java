@@ -10,6 +10,7 @@ public record TransactionDraftPrediction(
 	Optional<String> text,
 	Optional<BigDecimal> amount,
 	NamePredictionResult namePrediction,
-	List<CategoryPrediction> categoryPredictions
+	List<CategoryPrediction> categoryPredictions,
+	boolean foundSimilar
 ) {
 }

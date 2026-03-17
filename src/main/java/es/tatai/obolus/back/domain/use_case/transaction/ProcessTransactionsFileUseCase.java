@@ -8,6 +8,7 @@ import es.tatai.obolus.back.domain.model.ProductConfiguration;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionDraftPrediction;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
+import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.service.TabularDataParserFactory;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class ProcessTransactionsFileUseCase {
 	private final TabularDataParserFactory tabularDataParserFactory;
 	private final TransactionExtractorFactory transactionExtractorFactory;
 	private final TransactionDraftPredictor transactionDraftPredictor;
+	private final TransactionRepository transactionRepository;
 
 	public List<TransactionDraftPrediction> execute(
 		UUID productId,
@@ -46,7 +48,8 @@ public class ProcessTransactionsFileUseCase {
 				draft.text(),
 				draft.amount(),
 				new NamePredictionResult(List.of(), List.of()),
-				List.of()
+				List.of(),
+				false
 			);
 		}
 		NamePredictionResult namePrediction = this.transactionDraftPredictor.name(draft.text().get());
@@ -57,7 +60,8 @@ public class ProcessTransactionsFileUseCase {
 			draft.text(),
 			draft.amount(),
 			namePrediction,
-			categories
+			categories,
+			draft.hasValidValues() && this.transactionRepository.exist(draft)
 		);
 	}
 

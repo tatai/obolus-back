@@ -20,7 +20,8 @@ class TransactionDraftPredictionTest {
 			Optional.of("::text::"),
 			Optional.of(BigDecimal.valueOf(123.45)),
 			new NamePredictionResultBuilder().build(5),
-			new CategoryPredictionBuilder().buildList(4)
+			new CategoryPredictionBuilder().buildList(4),
+			true
 		);
 
 		assertEquals(Optional.of(FakeClock.date(3)), prediction.date());
@@ -28,6 +29,7 @@ class TransactionDraftPredictionTest {
 		assertEquals(Optional.of(BigDecimal.valueOf(123.45)), prediction.amount());
 		assertEquals(new NamePredictionResultBuilder().build(5), prediction.namePrediction());
 		assertEquals(new CategoryPredictionBuilder().buildList(4), prediction.categoryPredictions());
+		assertEquals(true, prediction.foundSimilar());
 	}
 
 }

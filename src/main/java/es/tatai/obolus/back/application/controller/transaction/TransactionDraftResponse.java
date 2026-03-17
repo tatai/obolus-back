@@ -23,6 +23,9 @@ public class TransactionDraftResponse {
 	@JsonProperty("amount")
 	private BigDecimal amount;
 
+	@JsonProperty("duplicationWarning")
+	private boolean duplicationWarning;
+
 	@JsonProperty("namePrediction")
 	private PredictedNameResultResponse namePrediction;
 

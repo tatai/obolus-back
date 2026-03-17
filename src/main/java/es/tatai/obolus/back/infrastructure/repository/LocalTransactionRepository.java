@@ -3,6 +3,7 @@ package es.tatai.obolus.back.infrastructure.repository;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
+import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionFilter;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
@@ -17,6 +18,7 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -79,9 +81,7 @@ public class LocalTransactionRepository implements TransactionRepository {
 					.setPlaceId(input.placeId().orElse(null))
 					.setProductId(input.productId())
 					.setCategoryId(input.categoryId())
-					.setHash(
-						this.sha256Hasher.hash(input.date().toString() + input.text() + input.amount().toPlainString())
-					)
+					.setHash(this.hashFor(input.date(), input.text(), input.amount()))
 					.setCreatedAt(LocalDateTime.now(this.clock))
 			);
 		} catch(QueryInsertException e) {
@@ -89,6 +89,29 @@ public class LocalTransactionRepository implements TransactionRepository {
 		}
 
 		return this.transactionMapper.map(entity);
+	}
+
+	@Override
+	public boolean exist(TransactionDraft draft) {
+		return draft.date().flatMap((LocalDate date) ->
+			draft.text().flatMap((String text) ->
+				draft.amount().map((BigDecimal amount) ->
+					this.hashFor(date, text, amount)
+				)
+			)
+		).map((String hash) ->
+			this.transactionRepository.count(
+				(CriteriaBuilder builder, CriteriaQuery<Long> query) -> {
+					Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+					query.select(builder.count(transaction))
+						.where(builder.equal(transaction.get(TransactionEntity_.hash), hash));
+				}
+			) > 0
+		).orElse(false);
+	}
+
+	private String hashFor(LocalDate date, String text, BigDecimal amount) {
+		return this.sha256Hasher.hash(date.toString() + text + amount.toPlainString());
 	}
 
 	private List<Predicate> addFilterConditions(
