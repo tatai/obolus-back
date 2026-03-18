@@ -431,6 +431,142 @@ class LocalProductRepositoryTest {
 	}
 
 	@Nested
+	class UpdateConfiguration {
+
+		@InjectMocks
+		private LocalProductRepository repository;
+
+		@Mock
+		private Repository<ProductEntity> productRepository;
+
+		@Mock
+		private JsonHydrator jsonHydrator;
+
+		@Test
+		void given_input_then_dehydrate_file_configuration() throws ResourceUpdateException, ResourceNotAvailableException, HydrationException, QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(1);
+			when(this.productRepository.fetchOne(any()))
+				.thenReturn(
+					Optional.of(new NativeQueryTupleTransformer()
+						.transformTuple(
+							Arrays.asList(FakeUuid.uuid(3), "::file-type::", "::file-configuration::").toArray(),
+							Arrays.asList("id", "fileType", "fileConfiguration").toArray(new String[0])
+						)
+					)
+				);
+			when(this.jsonHydrator.dehydrate(any())).thenReturn("::json::");
+			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
+				.thenReturn(new ProjectFileConfigurationEntityBuilder().build(5));
+
+			this.repository.updateConfiguration(
+				FakeUuid.uuid(4),
+				"csv",
+				new ProjectFileConfiguration(1, 2, 3, 4, "::date-format::", 'S')
+			);
+
+			verify(this.jsonHydrator).dehydrate(
+				new ProjectFileConfigurationEntity(1, 2, 3, 4, "::date-format::", 'S')
+			);
+		}
+
+		@Test
+		void given_input_then_update_entity() throws ResourceUpdateException, ResourceNotAvailableException, HydrationException, QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(1);
+			when(this.productRepository.fetchOne(any()))
+				.thenReturn(
+					Optional.of(new NativeQueryTupleTransformer()
+						.transformTuple(
+							Arrays.asList(FakeUuid.uuid(6), "::file-type::", "::file-configuration::").toArray(),
+							Arrays.asList("id", "fileType", "fileConfiguration").toArray(new String[0])
+						)
+					)
+				);
+			when(this.jsonHydrator.dehydrate(any())).thenReturn("::json::");
+			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
+				.thenReturn(new ProjectFileConfigurationEntityBuilder().build(3));
+
+			this.repository.updateConfiguration(FakeUuid.uuid(9), "xlsx", new ProjectFileConfiguration(5, 6, 7, 8, "::fmt::", 'T'));
+
+			verify(this.productRepository).update(any(), eq(ProductEntity.class));
+		}
+
+		@Test
+		void given_input_when_dehydration_fails_then_expect_error() throws HydrationException {
+			when(this.jsonHydrator.dehydrate(any())).thenThrow(HydrationException.class);
+
+			assertThrows(
+				ResourceUpdateException.class,
+				() -> this.repository.updateConfiguration(FakeUuid.uuid(2), "csv", new ProjectFileConfiguration(0, 1, 2, 3, "::fmt::", 'A'))
+			);
+		}
+
+		@Test
+		void given_input_when_no_rows_are_updated_then_expect_error() throws HydrationException, QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(0);
+			when(this.jsonHydrator.dehydrate(any())).thenReturn("::json::");
+
+			assertThrows(
+				ResourceNotAvailableException.class,
+				() -> this.repository.updateConfiguration(FakeUuid.uuid(7), "xlsx", new ProjectFileConfiguration(1, 2, 3, 4, "::fmt::", 'B'))
+			);
+		}
+
+		@Test
+		void given_input_when_entity_is_updated_then_load_configuration() throws ResourceUpdateException, ResourceNotAvailableException, HydrationException, QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(3);
+			when(this.productRepository.fetchOne(any()))
+				.thenReturn(
+					Optional.of(new NativeQueryTupleTransformer()
+						.transformTuple(
+							Arrays.asList(FakeUuid.uuid(5), "::file-type::", "::file-configuration::").toArray(),
+							Arrays.asList("id", "fileType", "fileConfiguration").toArray(new String[0])
+						)
+					)
+				);
+			when(this.jsonHydrator.dehydrate(any())).thenReturn("::json::");
+			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
+				.thenReturn(new ProjectFileConfigurationEntityBuilder().build(4));
+
+			this.repository.updateConfiguration(FakeUuid.uuid(8), "csv", new ProjectFileConfiguration(2, 3, 4, 5, "::fmt::", 'C'));
+
+			verify(this.productRepository).fetchOne(any());
+		}
+
+		@Test
+		void given_input_when_configuration_is_ready_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException, HydrationException, QueryExecuteException {
+			when(this.productRepository.update(any(), any())).thenReturn(2);
+			when(this.productRepository.fetchOne(any()))
+				.thenReturn(
+					Optional.of(new NativeQueryTupleTransformer()
+						.transformTuple(
+							Arrays.asList(FakeUuid.uuid(3), "xlsx", "::file-configuration::").toArray(),
+							Arrays.asList("id", "fileType", "fileConfiguration").toArray(new String[0])
+						)
+					)
+				);
+			when(this.jsonHydrator.dehydrate(any())).thenReturn("::json::");
+			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
+				.thenReturn(new ProjectFileConfigurationEntity(5, 6, 7, 8, "::date-format::", 'D'));
+
+			ProductConfiguration configuration = this.repository.updateConfiguration(
+				FakeUuid.uuid(1),
+				"xlsx",
+				new ProjectFileConfiguration(5, 6, 7, 8, "::date-format::", 'D')
+			);
+
+			assertEquals(
+				new ProductConfiguration(
+					FakeUuid.uuid(3),
+					"xlsx",
+					new ProjectFileConfiguration(5, 6, 7, 8, "::date-format::", 'D')
+				),
+				configuration
+			);
+		}
+
+	}
+
+	@Nested
 	class IsValid {
 
 		@InjectMocks

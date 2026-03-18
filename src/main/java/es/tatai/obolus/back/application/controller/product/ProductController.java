@@ -5,6 +5,7 @@ import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Product;
+import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class ProductController {
 
 	private final ProductRepository productRepository;
 	private final ProductResponseMapper productResponseMapper;
+	private final ProductFileConfigurationResponseMapper productFileConfigurationResponseMapper;
 
 	@GetMapping("/products")
 	public ResponseEntity<ProductListResponse> list() {
@@ -60,6 +62,37 @@ public class ProductController {
 			request.getName(),
 			request.getAccountId()
 		)));
+	}
+
+	@GetMapping("/products/{id}/file-configuration")
+	public ResponseEntity<ProductFileConfigurationResponse> getFileConfiguration(
+		@PathVariable("id") @ProductIdIsAvailable UUID id
+	) throws ResourceNotAvailableException {
+		return this.productRepository.configuration(id)
+			.map(this.productFileConfigurationResponseMapper::map)
+			.map(ResponseEntity::ok)
+			.orElseThrow(() -> new ResourceNotAvailableException("No file configuration found for product with id " + id));
+	}
+
+	@PostMapping("/products/{id}/file-configuration")
+	public ResponseEntity<ProductFileConfigurationResponse> updateFileConfiguration(
+		@PathVariable("id") @ProductIdIsAvailable UUID id,
+		@RequestBody @Valid ProductFileConfigurationRequest request
+	) throws ResourceUpdateException, ResourceNotAvailableException {
+		return ResponseEntity.ok(this.productFileConfigurationResponseMapper.map(
+			this.productRepository.updateConfiguration(
+				id,
+				request.getFileType(),
+				new ProjectFileConfiguration(
+					request.getStartRow(),
+					request.getDateColumn(),
+					request.getTextColumn(),
+					request.getAmountColumn(),
+					request.getDateFormat(),
+					request.getSeparator().charAt(0)
+				)
+			)
+		));
 	}
 
 }

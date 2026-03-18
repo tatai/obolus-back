@@ -5,6 +5,8 @@ import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.ProductBuilder;
+import es.tatai.obolus.back.domain.model.ProductConfigurationBuilder;
+import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Arrays;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -224,6 +227,139 @@ class ProductControllerTest {
 			assertThrows(
 				ResourceNotAvailableException.class,
 				() -> this.controller.update(FakeUuid.uuid(6), new ProductUpdateRequestBuilder().build(2))
+			);
+		}
+	}
+
+	@Nested
+	class GetFileConfiguration {
+
+		@InjectMocks
+		private ProductController controller;
+
+		@Mock
+		private ProductRepository productRepository;
+
+		@Mock
+		private ProductFileConfigurationResponseMapper productFileConfigurationResponseMapper;
+
+		@Test
+		void given_id_then_load_configuration() throws ResourceNotAvailableException {
+			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(4)));
+			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(8));
+
+			this.controller.getFileConfiguration(FakeUuid.uuid(2));
+
+			verify(this.productRepository).configuration(FakeUuid.uuid(2));
+		}
+
+		@Test
+		void given_id_when_configuration_is_available_then_map_it() throws ResourceNotAvailableException {
+			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(6)));
+			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(3));
+
+			this.controller.getFileConfiguration(FakeUuid.uuid(5));
+
+			verify(this.productFileConfigurationResponseMapper).map(new ProductConfigurationBuilder().build(6));
+		}
+
+		@Test
+		void given_id_when_configuration_is_available_then_return_it() throws ResourceNotAvailableException {
+			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(3)));
+			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(7));
+
+			ResponseEntity<ProductFileConfigurationResponse> response = this.controller.getFileConfiguration(FakeUuid.uuid(9));
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(new ProductFileConfigurationResponseBuilder().build(7), response.getBody());
+		}
+
+		@Test
+		void given_id_when_configuration_is_not_available_then_expect_error() {
+			when(this.productRepository.configuration(any())).thenReturn(Optional.empty());
+
+			assertThrows(
+				ResourceNotAvailableException.class,
+				() -> this.controller.getFileConfiguration(FakeUuid.uuid(1))
+			);
+		}
+	}
+
+	@Nested
+	class UpdateFileConfiguration {
+
+		@InjectMocks
+		private ProductController controller;
+
+		@Mock
+		private ProductRepository productRepository;
+
+		@Mock
+		private ProductFileConfigurationResponseMapper productFileConfigurationResponseMapper;
+
+		@Test
+		void given_request_then_update_configuration() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(3));
+
+			this.controller.updateFileConfiguration(
+				FakeUuid.uuid(4),
+				new ProductFileConfigurationRequest()
+					.setFileType("csv")
+					.setStartRow(1)
+					.setDateColumn(2)
+					.setTextColumn(3)
+					.setAmountColumn(4)
+					.setDateFormat("::date-format::")
+					.setSeparator(",")
+			);
+
+			verify(this.productRepository).updateConfiguration(
+				FakeUuid.uuid(4),
+				"csv",
+				new ProjectFileConfiguration(1, 2, 3, 4, "::date-format::", ',')
+			);
+		}
+
+		@Test
+		void given_request_when_configuration_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(5));
+
+			this.controller.updateFileConfiguration(FakeUuid.uuid(2), new ProductFileConfigurationRequestBuilder().build(6));
+
+			verify(this.productFileConfigurationResponseMapper).map(new ProductConfigurationBuilder().build(5));
+		}
+
+		@Test
+		void given_request_when_configuration_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(2));
+			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(9));
+
+			ResponseEntity<ProductFileConfigurationResponse> response = this.controller.updateFileConfiguration(
+				FakeUuid.uuid(7),
+				new ProductFileConfigurationRequestBuilder().build(3)
+			);
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(new ProductFileConfigurationResponseBuilder().build(9), response.getBody());
+		}
+
+		@Test
+		void given_request_when_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.updateConfiguration(any(), any(), any())).thenThrow(ResourceUpdateException.class);
+
+			assertThrows(
+				ResourceUpdateException.class,
+				() -> this.controller.updateFileConfiguration(FakeUuid.uuid(8), new ProductFileConfigurationRequestBuilder().build(1))
+			);
+		}
+
+		@Test
+		void given_request_when_product_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.productRepository.updateConfiguration(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
+
+			assertThrows(
+				ResourceNotAvailableException.class,
+				() -> this.controller.updateFileConfiguration(FakeUuid.uuid(6), new ProductFileConfigurationRequestBuilder().build(4))
 			);
 		}
 	}

@@ -185,6 +185,51 @@ public class LocalProductRepository implements ProductRepository {
 	}
 
 	@Override
+	public ProductConfiguration updateConfiguration(
+		UUID id,
+		String fileType,
+		ProjectFileConfiguration fileConfiguration
+	) throws ResourceUpdateException, ResourceNotAvailableException {
+		String fileConfigurationJson;
+		try {
+			fileConfigurationJson = this.jsonHydrator.dehydrate(new ProjectFileConfigurationEntity(
+				fileConfiguration.startRow(),
+				fileConfiguration.dateColumn(),
+				fileConfiguration.textColumn(),
+				fileConfiguration.amountColumn(),
+				fileConfiguration.dateFormat(),
+				fileConfiguration.separator()
+			));
+		} catch(HydrationException e) {
+			throw new ResourceUpdateException(e);
+		}
+
+		int affectedRows;
+		try {
+			affectedRows = this.productRepository.update(
+				(CriteriaBuilder builder, CriteriaUpdate<ProductEntity> query) -> {
+					Root<ProductEntity> product = query.from(ProductEntity.class);
+
+					query.set(product.get(ProductEntity_.fileType), fileType)
+						.set(product.get(ProductEntity_.fileConfiguration), fileConfigurationJson)
+						.where(builder.equal(product.get(ProductEntity_.id), id));
+				},
+				ProductEntity.class
+			);
+		} catch(QueryExecuteException e) {
+			throw new ResourceUpdateException(e);
+		}
+
+		if(affectedRows == 0) {
+			throw new ResourceNotAvailableException("Cannot update configuration for product with id " + id);
+		}
+
+		return this.configuration(id)
+			.orElseThrow(() -> new ResourceNotAvailableException("Cannot load configuration for product with id "
+				+ id));
+	}
+
+	@Override
 	public boolean isValid(UUID id) {
 		return this.productRepository.count(
 			(CriteriaBuilder builder, CriteriaQuery<Long> query) -> {
