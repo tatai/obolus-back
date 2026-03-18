@@ -35,3 +35,4 @@ app:
 external-services:
   prediction:
     host: ${PREDICTION_API_HOST:http://transaction-service.accounting.localtest.me:8500}
+    timeout-seconds: ${PREDICTION_API_TIMEOUT_SECONDS:30}

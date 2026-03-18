@@ -13,4 +13,6 @@ public class ExternalServiceProperties {
 	@NotNull(message = "Host is mandatory")
 	private String host;
 
+	private int timeoutSeconds;
+
 }
