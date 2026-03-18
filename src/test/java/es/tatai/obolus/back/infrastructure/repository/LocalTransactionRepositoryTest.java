@@ -5,15 +5,18 @@ import es.tatai.obolus.back.FakeUuid;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
+import es.tatai.obolus.back.domain.model.TransactionCategoryGroup;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionDraftBuilder;
 import es.tatai.obolus.back.domain.model.TransactionFilterBuilder;
+import es.tatai.obolus.back.domain.model.TransactionNameGroup;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntityBuilder;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryInsertException;
+import jakarta.persistence.Tuple;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -29,11 +32,13 @@ import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -201,6 +206,76 @@ class LocalTransactionRepositoryTest {
 			));
 
 			verify(this.sha256Hasher).hash(FakeClock.date(23).toString() + "::text::" + BigDecimal.valueOf(15.0).toPlainString());
+		}
+
+	}
+
+	@Nested
+	class FindTrainingNames {
+
+		@InjectMocks
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@Test
+		void given_transactions_then_return_name_groups() {
+			Tuple tupleWithPlace = mock(Tuple.class);
+			when(tupleWithPlace.get(0, String.class)).thenReturn("::text-a::");
+			when(tupleWithPlace.get(1, UUID.class)).thenReturn(FakeUuid.uuid(3));
+			when(tupleWithPlace.get(2, UUID.class)).thenReturn(FakeUuid.uuid(8));
+
+			Tuple tupleWithoutPlace = mock(Tuple.class);
+			when(tupleWithoutPlace.get(0, String.class)).thenReturn("::text-b::");
+			when(tupleWithoutPlace.get(1, UUID.class)).thenReturn(FakeUuid.uuid(6));
+			when(tupleWithoutPlace.get(2, UUID.class)).thenReturn(null);
+
+			when(this.transactionRepository.execute(any())).thenReturn(List.of(tupleWithPlace, tupleWithoutPlace));
+
+			List<TransactionNameGroup> result = this.repository.findTrainingNames();
+
+			assertEquals(
+				List.of(
+					new TransactionNameGroup("::text-a::", FakeUuid.uuid(3), Optional.of(FakeUuid.uuid(8))),
+					new TransactionNameGroup("::text-b::", FakeUuid.uuid(6), Optional.empty())
+				),
+				result
+			);
+		}
+
+	}
+
+	@Nested
+	class FindTrainingCategories {
+
+		@InjectMocks
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@Test
+		void given_transactions_then_return_category_groups() {
+			Tuple tuple1 = mock(Tuple.class);
+			when(tuple1.get(0, UUID.class)).thenReturn(FakeUuid.uuid(2));
+			when(tuple1.get(1, UUID.class)).thenReturn(FakeUuid.uuid(9));
+
+			Tuple tuple2 = mock(Tuple.class);
+			when(tuple2.get(0, UUID.class)).thenReturn(FakeUuid.uuid(5));
+			when(tuple2.get(1, UUID.class)).thenReturn(FakeUuid.uuid(11));
+
+			when(this.transactionRepository.execute(any())).thenReturn(List.of(tuple1, tuple2));
+
+			List<TransactionCategoryGroup> result = this.repository.findTrainingCategories();
+
+			assertEquals(
+				List.of(
+					new TransactionCategoryGroup(FakeUuid.uuid(2), FakeUuid.uuid(9)),
+					new TransactionCategoryGroup(FakeUuid.uuid(5), FakeUuid.uuid(11))
+				),
+				result
+			);
 		}
 
 	}

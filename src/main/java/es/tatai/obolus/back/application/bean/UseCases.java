@@ -10,6 +10,7 @@ import es.tatai.obolus.back.domain.service.TabularDataParserFactory;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import es.tatai.obolus.back.domain.use_case.transaction.ListTransactionsUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
+import es.tatai.obolus.back.domain.use_case.transaction.TrainModelsUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.TransactionDraftPredictor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,6 +31,17 @@ public class UseCases {
 		CategoryRepository categoryRepository
 	) {
 		return new TransactionDraftPredictor(predictionService, merchantRepository, placeRepository, categoryRepository);
+	}
+
+	@Bean
+	public TrainModelsUseCase trainModelsUseCase(
+		TransactionRepository transactionRepository,
+		MerchantRepository merchantRepository,
+		PlaceRepository placeRepository,
+		CategoryRepository categoryRepository,
+		PredictionService predictionService
+	) {
+		return new TrainModelsUseCase(transactionRepository, merchantRepository, placeRepository, categoryRepository, predictionService);
 	}
 
 	@Bean
