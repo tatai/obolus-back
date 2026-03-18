@@ -2,9 +2,11 @@ package es.tatai.obolus.back.infrastructure.repository;
 
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.model.Transaction;
+import es.tatai.obolus.back.domain.model.TransactionCategoryGroup;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionFilter;
+import es.tatai.obolus.back.domain.model.TransactionNameGroup;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
@@ -12,6 +14,7 @@ import es.tatai.obolus.back.infrastructure.entity.TransactionEntity_;
 import es.tatai.tools.database_query.Page;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryInsertException;
+import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
@@ -24,6 +27,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 public class LocalTransactionRepository implements TransactionRepository {
@@ -112,6 +117,40 @@ public class LocalTransactionRepository implements TransactionRepository {
 
 	private String hashFor(LocalDate date, String text, BigDecimal amount) {
 		return this.sha256Hasher.hash(date.toString() + text + amount.toPlainString());
+	}
+
+	@Override
+	public List<TransactionNameGroup> findTrainingNames() {
+		return this.transactionRepository.execute(
+			(CriteriaBuilder builder, CriteriaQuery<Tuple> query) -> {
+				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+				query.multiselect(
+					transaction.get(TransactionEntity_.text),
+					transaction.get(TransactionEntity_.merchantId),
+					transaction.get(TransactionEntity_.placeId)
+				).distinct(true);
+			}
+		).stream().map((Tuple tuple) -> new TransactionNameGroup(
+			tuple.get(0, String.class),
+			tuple.get(1, UUID.class),
+			Optional.ofNullable(tuple.get(2, UUID.class))
+		)).toList();
+	}
+
+	@Override
+	public List<TransactionCategoryGroup> findTrainingCategories() {
+		return this.transactionRepository.execute(
+			(CriteriaBuilder builder, CriteriaQuery<Tuple> query) -> {
+				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+				query.multiselect(
+					transaction.get(TransactionEntity_.merchantId),
+					transaction.get(TransactionEntity_.categoryId)
+				).distinct(true);
+			}
+		).stream().map((Tuple tuple) -> new TransactionCategoryGroup(
+			tuple.get(0, UUID.class),
+			tuple.get(1, UUID.class)
+		)).toList();
 	}
 
 	private List<Predicate> addFilterConditions(

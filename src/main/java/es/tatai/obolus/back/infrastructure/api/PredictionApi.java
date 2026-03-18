@@ -12,4 +12,10 @@ public interface PredictionApi {
 	@POST("/transactions/category/predict")
 	Call<PredictCategoryResponse> category(@Body PredictCategoryPayload payload);
 
+	@POST("/models/name")
+	Call<TrainNameResponse> trainName(@Body TrainNamePayload payload);
+
+	@POST("/models/category")
+	Call<TrainCategoryResponse> trainCategory(@Body TrainCategoryPayload payload);
+
 }

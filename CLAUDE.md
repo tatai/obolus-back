@@ -116,16 +116,18 @@ Test names must describe the expected functional behaviour, not a concrete actio
 - `Builder<T>.buildList(int items)` — generates a list of `items` objects using seeds `0..items-1`
 
 **Mocking pattern** in service tests:
-- Use a dedicated `given_<input>_then_request_<dependency>()` test with `when(mock.method(any()))` + `verify(mock.method(specificArg))` to assert the correct arguments are passed
+- Use a dedicated `given_<input>_then_request_<dependency>()` test with `when(mock.method(any()))` + `verify(mock.method(specificArg))` to assert the correct arguments are passed. Write one such test per dependency method called by the class under test.
 - In all other tests use `when(mock.method(any()))` — do not repeat the argument check
+- Do not add `when(mock.method()).thenReturn(value)` when Mockito's default return value suffices for the test. Mockito returns empty collections for `List`/`Set`/`Map`, `Optional.empty()` for `Optional`, `0` for primitives, and `null` for objects. Only stub when the return value is needed by the logic being tested.
 
 **Assertions:**
 - For DTOs and value objects (records): one `assertEquals` per property to verify each getter independently
 - For complex results returned by services: assert the complete result object with a single `assertEquals`
-- Do not use builder-generated values as expected values in assertions — use explicit literal values
+- Do not use builder-generated values as expected values in assertions or `verify` calls — use explicit literal values. Builders are black boxes: they produce valid objects, but their field values are opaque. When a test needs to assert on a specific field value, construct the object directly (e.g. `new Merchant(FakeUuid.uuid(3), "::name::", "::merchant-label::", FakeClock.dateTime(1))`).
 - Never access properties of the result under test (e.g., `result.getValue()`) as the basis for an expected value
+- When testing code that processes a collection, always use more than one element to verify all items are handled correctly.
 
-**`@Nested`** classes are used to group tests by method within a test class.
+**`@Nested`** classes are used to group tests by method within a test class. When a test class covers only one method, place all tests directly in the top-level class — no `@Nested` wrapper needed.
 
 **Unit tests are mandatory for every production class created.** Each new class must have a corresponding `*Test` class with full coverage of its public methods, following the conventions above. Do not consider a feature complete until all its classes have unit tests. This applies to domain models, mappers, repository implementations, controllers, converters, validators, and any other class introduced.
 
