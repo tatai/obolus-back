@@ -16,6 +16,7 @@ public record Transaction(
 	UUID productId,
 	UUID categoryId,
 	String hash,
-	LocalDateTime createdAt
+	LocalDateTime createdAt,
+	Optional<String> comment
 ) {
 }

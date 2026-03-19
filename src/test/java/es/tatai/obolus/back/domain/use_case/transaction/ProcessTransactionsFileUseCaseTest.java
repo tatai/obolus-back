@@ -13,6 +13,7 @@ import es.tatai.obolus.back.domain.model.ProductConfiguration;
 import es.tatai.obolus.back.domain.model.ProductConfigurationBuilder;
 import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
 import es.tatai.obolus.back.domain.model.ProjectFileConfigurationBuilder;
+import es.tatai.obolus.back.domain.model.TabularData;
 import es.tatai.obolus.back.domain.model.TabularDataBuilder;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionDraftBuilder;
@@ -136,41 +137,49 @@ class ProcessTransactionsFileUseCaseTest {
 	@Test
 	void given_tabular_data_then_obtain_transaction_extractor() throws InvalidTabularDataException, ProjectConfigurationException {
 		when(this.productRepository.configuration(any()))
-			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(5)));
+			.thenReturn(Optional.of(new ProductConfiguration(
+				FakeUuid.uuid(5),
+				"::file-type-5::",
+				new ProjectFileConfiguration(5, 105, 205, 305, "::date-format-5::", 'F')
+			)));
 		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 
 		this.useCase.execute(FakeUuid.uuid(3), "::file-content::".getBytes());
 
-		verify(this.transactionExtractorFactory).create(new ProjectFileConfigurationBuilder().build(5));
+		verify(this.transactionExtractorFactory).create(new ProjectFileConfiguration(5, 105, 205, 305, "::date-format-5::", 'F'));
 	}
 
 	@Test
 	void given_tabular_data_then_extract_transactions() throws InvalidTabularDataException, ProjectConfigurationException {
+		TabularData parsedData = new TabularDataBuilder().build(6);
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(3)));
 		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
-		when(this.tabularDataParser.parse(any(), anyChar())).thenReturn(new TabularDataBuilder().build(6));
+		when(this.tabularDataParser.parse(any(), anyChar())).thenReturn(parsedData);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 
 		this.useCase.execute(FakeUuid.uuid(4), "::file-content::".getBytes());
 
-		verify(this.transactionExtractor).extract(new TabularDataBuilder().build(6));
+		verify(this.transactionExtractor).extract(parsedData);
 	}
 
 	@Test
 	void given_extracted_draft_then_enrich_it() throws InvalidTabularDataException, ProjectConfigurationException {
-		TransactionDraft draft = new TransactionDraftBuilder().build(2);
 		when(this.productRepository.configuration(any()))
 			.thenReturn(Optional.of(new ProductConfigurationBuilder().build(4)));
 		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
-		when(this.transactionExtractor.extract(any())).thenReturn(List.of(draft));
+		when(this.transactionExtractor.extract(any())).thenReturn(List.of(new TransactionDraft(
+			Optional.of(FakeClock.date(8)),
+			Optional.of("::draft-text::"),
+			Optional.of(BigDecimal.valueOf(30.0))
+		)));
 		when(this.transactionDraftPredictor.name(any())).thenReturn(new NamePredictionResult(List.of(), List.of()));
 
 		this.useCase.execute(FakeUuid.uuid(6), "::file-content::".getBytes());
 
-		verify(this.transactionDraftPredictor).name("::text-2::");
+		verify(this.transactionDraftPredictor).name("::draft-text::");
 	}
 
 	@Test

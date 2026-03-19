@@ -4,5 +4,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.UUID;
 
-public record TransactionCategoryResponse(@JsonProperty("id") UUID id, @JsonProperty("name") String name) {
+public record TransactionCategoryResponse(
+	@JsonProperty("id") UUID id,
+	@JsonProperty("name") String name,
+	@JsonProperty("categoryGroup") TransactionCategoryGroupResponse categoryGroup
+) {
 }

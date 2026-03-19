@@ -18,7 +18,8 @@ public class TransactionCreateInputBuilder extends Builder<TransactionCreateInpu
 			FakeUuid.uuid(seed + 1),
 			Optional.of(FakeUuid.uuid(seed + 2)),
 			FakeUuid.uuid(seed + 3),
-			FakeUuid.uuid(seed + 4)
+			FakeUuid.uuid(seed + 4),
+			Optional.of("::comment-" + seed + "::")
 		);
 	}
 

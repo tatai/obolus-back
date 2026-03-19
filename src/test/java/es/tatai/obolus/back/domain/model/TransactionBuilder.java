@@ -21,7 +21,8 @@ public class TransactionBuilder extends Builder<Transaction> {
 			FakeUuid.uuid(seed + 3),
 			FakeUuid.uuid(seed + 4),
 			"::hash-" + seed + "::",
-			FakeClock.dateTime(seed)
+			FakeClock.dateTime(seed),
+			Optional.of("::comment-" + seed + "::")
 		);
 	}
 

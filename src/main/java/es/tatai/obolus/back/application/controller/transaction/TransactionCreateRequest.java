@@ -46,6 +46,11 @@ public class TransactionCreateRequest {
 	@Getter(AccessLevel.NONE)
 	private UUID placeId;
 
+	@Size(max = 512, message = "length")
+	@JsonProperty("comment")
+	@Getter(AccessLevel.NONE)
+	private String comment;
+
 	@NotNull(message = "required")
 	@ProductIdIsAvailable
 	@JsonProperty("productId")
@@ -58,6 +63,10 @@ public class TransactionCreateRequest {
 
 	public Optional<UUID> getPlaceId() {
 		return Optional.ofNullable(this.placeId);
+	}
+
+	public Optional<String> getComment() {
+		return Optional.ofNullable(this.comment);
 	}
 
 }

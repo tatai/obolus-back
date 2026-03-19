@@ -310,7 +310,8 @@ class LocalTransactionRepositoryTest {
 
 			this.repository.create(new TransactionCreateInput(
 				FakeClock.date(1), "::text::", BigDecimal.valueOf(42.50),
-				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5)
+				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5),
+				Optional.of("::comment::")
 			));
 
 			verify(this.transactionRepository).insert(
@@ -320,6 +321,7 @@ class LocalTransactionRepositoryTest {
 					.setAmount(BigDecimal.valueOf(42.50))
 					.setMerchantId(FakeUuid.uuid(2))
 					.setPlaceId(FakeUuid.uuid(3))
+					.setComment("::comment::")
 					.setProductId(FakeUuid.uuid(4))
 					.setCategoryId(FakeUuid.uuid(5))
 					.setHash("::hash::")
@@ -333,7 +335,8 @@ class LocalTransactionRepositoryTest {
 
 			this.repository.create(new TransactionCreateInput(
 				FakeClock.date(1), "::text::", BigDecimal.valueOf(42.50),
-				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5)
+				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5),
+				Optional.of("::comment::")
 			));
 
 			verify(this.sha256Hasher).hash(FakeClock.date(1).toString() + "::text::" + BigDecimal.valueOf(42.50)
@@ -346,7 +349,8 @@ class LocalTransactionRepositoryTest {
 
 			this.repository.create(new TransactionCreateInput(
 				FakeClock.date(1), "::text::", BigDecimal.valueOf(10.00),
-				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5)
+				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5),
+				Optional.empty()
 			));
 
 			verify(this.transactionMapper).map(new TransactionEntityBuilder().build(3));
@@ -359,7 +363,8 @@ class LocalTransactionRepositoryTest {
 
 			Transaction transaction = this.repository.create(new TransactionCreateInput(
 				FakeClock.date(1), "::text::", BigDecimal.valueOf(10.00),
-				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5)
+				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5),
+				Optional.of("::comment::")
 			));
 
 			assertEquals(new TransactionBuilder().build(7), transaction);
@@ -373,7 +378,8 @@ class LocalTransactionRepositoryTest {
 				ResourceCreateException.class, () ->
 					this.repository.create(new TransactionCreateInput(
 						FakeClock.date(1), "::text::", BigDecimal.valueOf(10.00),
-						FakeUuid.uuid(2), Optional.empty(), FakeUuid.uuid(4), FakeUuid.uuid(5)
+						FakeUuid.uuid(2), Optional.empty(), FakeUuid.uuid(4), FakeUuid.uuid(5),
+						Optional.empty()
 					))
 			);
 		}

@@ -20,7 +20,8 @@ class TransactionCreateInputTest {
 			FakeUuid.uuid(2),
 			Optional.of(FakeUuid.uuid(3)),
 			FakeUuid.uuid(4),
-			FakeUuid.uuid(5)
+			FakeUuid.uuid(5),
+			Optional.of("::comment::")
 		);
 
 		assertEquals(FakeClock.date(1), input.date());
@@ -30,6 +31,7 @@ class TransactionCreateInputTest {
 		assertEquals(Optional.of(FakeUuid.uuid(3)), input.placeId());
 		assertEquals(FakeUuid.uuid(4), input.productId());
 		assertEquals(FakeUuid.uuid(5), input.categoryId());
+		assertEquals(Optional.of("::comment::"), input.comment());
 	}
 
 }

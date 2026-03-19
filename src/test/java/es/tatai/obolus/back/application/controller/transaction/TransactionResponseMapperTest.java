@@ -4,6 +4,7 @@ import es.tatai.obolus.back.FakeClock;
 import es.tatai.obolus.back.FakeUuid;
 import es.tatai.obolus.back.domain.model.Account;
 import es.tatai.obolus.back.domain.model.Category;
+import es.tatai.obolus.back.domain.model.CategoryGroup;
 import es.tatai.obolus.back.domain.model.Merchant;
 import es.tatai.obolus.back.domain.model.Place;
 import es.tatai.obolus.back.domain.model.Product;
@@ -53,7 +54,8 @@ class TransactionResponseMapperTest {
 			FakeUuid.uuid(4),
 			FakeUuid.uuid(5),
 			"::hash::",
-			FakeClock.dateTime(6)
+			FakeClock.dateTime(6),
+			Optional.of("::comment::")
 		);
 	}
 
@@ -69,7 +71,7 @@ class TransactionResponseMapperTest {
 			when(merchantRepository.find(any())).thenReturn(Optional.of(new Merchant(FakeUuid.uuid(1), "::merchant::", "::label::", FakeClock.dateTime(8))));
 			when(placeRepository.find(any())).thenReturn(Optional.of(new Place(FakeUuid.uuid(2), "::place::", "::label::", FakeClock.dateTime(9))));
 			when(productRepository.find(any())).thenReturn(Optional.of(stubProduct()));
-			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", null, FakeClock.dateTime(11))));
+			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", new CategoryGroup(FakeUuid.uuid(20), "::category-group::", FakeClock.dateTime(21)), FakeClock.dateTime(11))));
 
 			mapper.map(transaction());
 
@@ -81,7 +83,7 @@ class TransactionResponseMapperTest {
 			when(merchantRepository.find(any())).thenReturn(Optional.of(new Merchant(FakeUuid.uuid(1), "::merchant::", "::label::", FakeClock.dateTime(8))));
 			when(placeRepository.find(any())).thenReturn(Optional.of(new Place(FakeUuid.uuid(2), "::place::", "::label::", FakeClock.dateTime(9))));
 			when(productRepository.find(any())).thenReturn(Optional.of(stubProduct()));
-			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", null, FakeClock.dateTime(11))));
+			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", new CategoryGroup(FakeUuid.uuid(22), "::category-group::", FakeClock.dateTime(23)), FakeClock.dateTime(11))));
 
 			mapper.map(transaction());
 
@@ -93,7 +95,7 @@ class TransactionResponseMapperTest {
 			when(merchantRepository.find(any())).thenReturn(Optional.of(new Merchant(FakeUuid.uuid(1), "::merchant::", "::label::", FakeClock.dateTime(8))));
 			when(placeRepository.find(any())).thenReturn(Optional.of(new Place(FakeUuid.uuid(2), "::place::", "::label::", FakeClock.dateTime(9))));
 			when(productRepository.find(any())).thenReturn(Optional.of(stubProduct()));
-			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", null, FakeClock.dateTime(11))));
+			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", new CategoryGroup(FakeUuid.uuid(24), "::category-group::", FakeClock.dateTime(25)), FakeClock.dateTime(11))));
 
 			mapper.map(transaction());
 
@@ -105,7 +107,7 @@ class TransactionResponseMapperTest {
 			when(merchantRepository.find(any())).thenReturn(Optional.of(new Merchant(FakeUuid.uuid(1), "::merchant::", "::label::", FakeClock.dateTime(8))));
 			when(placeRepository.find(any())).thenReturn(Optional.of(new Place(FakeUuid.uuid(2), "::place::", "::label::", FakeClock.dateTime(9))));
 			when(productRepository.find(any())).thenReturn(Optional.of(stubProduct()));
-			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", null, FakeClock.dateTime(11))));
+			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", new CategoryGroup(FakeUuid.uuid(26), "::category-group::", FakeClock.dateTime(27)), FakeClock.dateTime(11))));
 
 			mapper.map(transaction());
 
@@ -117,7 +119,7 @@ class TransactionResponseMapperTest {
 			when(merchantRepository.find(any())).thenReturn(Optional.of(new Merchant(FakeUuid.uuid(1), "::merchant::", "::label::", FakeClock.dateTime(8))));
 			when(placeRepository.find(any())).thenReturn(Optional.of(new Place(FakeUuid.uuid(2), "::place::", "::label::", FakeClock.dateTime(9))));
 			when(productRepository.find(any())).thenReturn(Optional.of(stubProduct()));
-			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", null, FakeClock.dateTime(11))));
+			when(categoryRepository.find(any())).thenReturn(Optional.of(new Category(FakeUuid.uuid(5), "::category::", "::label::", new CategoryGroup(FakeUuid.uuid(14), "::category-group::", FakeClock.dateTime(15)), FakeClock.dateTime(11))));
 
 			TransactionResponse response = mapper.map(transaction());
 
@@ -130,7 +132,8 @@ class TransactionResponseMapperTest {
 					new TransactionMerchantResponse(FakeUuid.uuid(1), "::merchant::"),
 					Optional.of(new TransactionPlaceResponse(FakeUuid.uuid(2), "::place::")),
 					new TransactionProductResponse(FakeUuid.uuid(4), "::product::", new TransactionAccountResponse(FakeUuid.uuid(13), "::account::")),
-					new TransactionCategoryResponse(FakeUuid.uuid(5), "::category::")
+					new TransactionCategoryResponse(FakeUuid.uuid(5), "::category::", new TransactionCategoryGroupResponse(FakeUuid.uuid(14), "::category-group::")),
+					Optional.of("::comment::")
 				), response
 			);
 		}

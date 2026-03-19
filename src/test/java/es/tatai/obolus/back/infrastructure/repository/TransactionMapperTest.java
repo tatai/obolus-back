@@ -30,6 +30,7 @@ class TransactionMapperTest {
 				.setAmount(BigDecimal.valueOf(99.50))
 				.setMerchantId(FakeUuid.uuid(1))
 				.setPlaceId(FakeUuid.uuid(2))
+				.setComment("::comment::")
 				.setProductId(FakeUuid.uuid(4))
 				.setCategoryId(FakeUuid.uuid(5))
 				.setHash("::hash::")
@@ -47,7 +48,8 @@ class TransactionMapperTest {
 				FakeUuid.uuid(4),
 				FakeUuid.uuid(5),
 				"::hash::",
-				FakeClock.dateTime(6)
+				FakeClock.dateTime(6),
+				Optional.of("::comment::")
 			), transaction
 		);
 	}
@@ -68,6 +70,24 @@ class TransactionMapperTest {
 		);
 
 		assertEquals(Optional.empty(), transaction.placeId());
+	}
+
+	@Test
+	void given_entity_without_comment_then_map_empty_optional() {
+		Transaction transaction = this.mapper.map(
+			new TransactionEntity()
+				.setId(FakeUuid.uuid(9))
+				.setDate(FakeClock.date(4))
+				.setText("::text::")
+				.setAmount(BigDecimal.valueOf(15.00))
+				.setMerchantId(FakeUuid.uuid(6))
+				.setProductId(FakeUuid.uuid(8))
+				.setCategoryId(FakeUuid.uuid(11))
+				.setHash("::hash::")
+				.setCreatedAt(FakeClock.dateTime(2))
+		);
+
+		assertEquals(Optional.empty(), transaction.comment());
 	}
 
 }

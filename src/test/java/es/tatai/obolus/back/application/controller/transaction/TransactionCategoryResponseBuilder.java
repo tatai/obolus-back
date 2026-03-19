@@ -7,7 +7,7 @@ public class TransactionCategoryResponseBuilder extends Builder<TransactionCateg
 
 	@Override
 	public TransactionCategoryResponse build(int seed) {
-		return new TransactionCategoryResponse(FakeUuid.uuid(seed), "::category-name-" + seed + "::");
+		return new TransactionCategoryResponse(FakeUuid.uuid(seed), "::category-name-" + seed + "::", new TransactionCategoryGroupResponseBuilder().build(seed));
 	}
 
 }

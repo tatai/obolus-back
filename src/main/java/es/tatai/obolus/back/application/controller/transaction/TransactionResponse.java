@@ -17,6 +17,7 @@ public record TransactionResponse(
 	@JsonProperty("merchant") TransactionMerchantResponse merchant,
 	@JsonProperty("place") Optional<TransactionPlaceResponse> place,
 	@JsonProperty("product") TransactionProductResponse product,
-	@JsonProperty("category") TransactionCategoryResponse category
+	@JsonProperty("category") TransactionCategoryResponse category,
+	@JsonProperty("comment") Optional<String> comment
 ) {
 }

@@ -9,10 +9,15 @@ class TransactionCategoryResponseTest {
 
 	@Test
 	void given_input_then_store_values() {
-		TransactionCategoryResponse response = new TransactionCategoryResponse(FakeUuid.uuid(5), "::category-name::");
+		TransactionCategoryResponse response = new TransactionCategoryResponse(
+			FakeUuid.uuid(5),
+			"::category-name::",
+			new TransactionCategoryGroupResponse(FakeUuid.uuid(9), "::category-group-name::")
+		);
 
 		assertEquals(FakeUuid.uuid(5), response.id());
 		assertEquals("::category-name::", response.name());
+		assertEquals(new TransactionCategoryGroupResponse(FakeUuid.uuid(9), "::category-group-name::"), response.categoryGroup());
 	}
 
 }

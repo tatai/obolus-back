@@ -84,6 +84,7 @@ public class LocalTransactionRepository implements TransactionRepository {
 					.setAmount(input.amount())
 					.setMerchantId(input.merchantId())
 					.setPlaceId(input.placeId().orElse(null))
+					.setComment(input.comment().orElse(null))
 					.setProductId(input.productId())
 					.setCategoryId(input.categoryId())
 					.setHash(this.hashFor(input.date(), input.text(), input.amount()))

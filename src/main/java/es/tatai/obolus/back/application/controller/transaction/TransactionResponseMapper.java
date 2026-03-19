@@ -1,5 +1,6 @@
 package es.tatai.obolus.back.application.controller.transaction;
 
+import es.tatai.obolus.back.domain.model.Place;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.repository.CategoryRepository;
 import es.tatai.obolus.back.domain.repository.MerchantRepository;
@@ -27,9 +28,10 @@ public class TransactionResponseMapper {
 			transaction.text(),
 			transaction.amount(),
 			new TransactionMerchantResponse(merchant.id(), merchant.name()),
-			place.map(p -> new TransactionPlaceResponse(p.id(), p.name())),
+			place.map((Place foundPlace) -> new TransactionPlaceResponse(foundPlace.id(), foundPlace.name())),
 			new TransactionProductResponse(product.id(), product.name(), new TransactionAccountResponse(product.account().id(), product.account().name())),
-			new TransactionCategoryResponse(category.id(), category.name())
+			new TransactionCategoryResponse(category.id(), category.name(), new TransactionCategoryGroupResponse(category.categoryGroup().id(), category.categoryGroup().name())),
+			transaction.comment()
 		);
 	}
 

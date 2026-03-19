@@ -16,6 +16,7 @@ public class TransactionCreateRequestBuilder extends Builder<TransactionCreateRe
 			.setAmount(BigDecimal.valueOf(10.00))
 			.setMerchantId(FakeUuid.uuid(seed + 1))
 			.setPlaceId(FakeUuid.uuid(seed + 2))
+			.setComment("::comment-" + seed + "::")
 			.setProductId(FakeUuid.uuid(seed + 3))
 			.setCategoryId(FakeUuid.uuid(seed + 4));
 	}

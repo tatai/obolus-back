@@ -234,21 +234,26 @@ class TransactionControllerTest {
 			when(this.transactionRepository.create(any()))
 				.thenReturn(new TransactionBuilder().build(3));
 
-			this.controller.create(new TransactionCreateRequestBuilder().build(5)
+			this.controller.create(new TransactionCreateRequest()
+				.setDate(FakeClock.date(7))
+				.setText("::text::")
+				.setAmount(BigDecimal.valueOf(25.00))
 				.setMerchantId(FakeUuid.uuid(1))
 				.setPlaceId(FakeUuid.uuid(2))
+				.setComment("::comment::")
 				.setProductId(FakeUuid.uuid(3))
 				.setCategoryId(FakeUuid.uuid(4))
 			);
 
 			verify(this.transactionRepository).create(new TransactionCreateInput(
-				FakeClock.date(5),
-				"::text-5::",
-				BigDecimal.valueOf(10.00),
+				FakeClock.date(7),
+				"::text::",
+				BigDecimal.valueOf(25.00),
 				FakeUuid.uuid(1),
 				Optional.of(FakeUuid.uuid(2)),
 				FakeUuid.uuid(3),
-				FakeUuid.uuid(4)
+				FakeUuid.uuid(4),
+				Optional.of("::comment::")
 			));
 		}
 

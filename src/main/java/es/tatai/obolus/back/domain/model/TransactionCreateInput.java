@@ -12,6 +12,7 @@ public record TransactionCreateInput(
 	UUID merchantId,
 	Optional<UUID> placeId,
 	UUID productId,
-	UUID categoryId
+	UUID categoryId,
+	Optional<String> comment
 ) {
 }

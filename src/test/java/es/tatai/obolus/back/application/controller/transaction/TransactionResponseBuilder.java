@@ -19,7 +19,8 @@ public class TransactionResponseBuilder extends Builder<TransactionResponse> {
 			new TransactionMerchantResponseBuilder().build(seed),
 			Optional.of(new TransactionPlaceResponseBuilder().build(seed)),
 			new TransactionProductResponseBuilder().build(seed),
-			new TransactionCategoryResponseBuilder().build(seed)
+			new TransactionCategoryResponseBuilder().build(seed),
+			Optional.of("::comment-" + seed + "::")
 		);
 	}
 

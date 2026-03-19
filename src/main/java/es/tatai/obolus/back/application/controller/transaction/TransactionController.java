@@ -67,7 +67,8 @@ public class TransactionController {
 						request.getMerchantId(),
 						request.getPlaceId(),
 						request.getProductId(),
-						request.getCategoryId()
+						request.getCategoryId(),
+						request.getComment()
 					)
 				)
 			)

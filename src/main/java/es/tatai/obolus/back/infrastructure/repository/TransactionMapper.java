@@ -9,7 +9,7 @@ public class TransactionMapper {
 		return new Transaction(
 			entity.getId(), entity.getDate(), entity.getText(), entity.getAmount(),
 			entity.getMerchantId(), entity.getPlaceId(), entity.getProductId(), entity.getCategoryId(),
-			entity.getHash(), entity.getCreatedAt()
+			entity.getHash(), entity.getCreatedAt(), entity.getComment()
 		);
 	}
 

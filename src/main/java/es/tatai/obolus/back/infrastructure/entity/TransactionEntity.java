@@ -42,6 +42,11 @@ public class TransactionEntity {
 	@Column(name = "place_id")
 	@Getter(AccessLevel.NONE)
 	private UUID placeId;
+
+	@Column(name = "comment")
+	@Getter(AccessLevel.NONE)
+	private String comment;
+
 	@Column(name = "product_id", nullable = false)
 	private UUID productId;
 	@Column(name = "category_id", nullable = false)
@@ -53,6 +58,10 @@ public class TransactionEntity {
 
 	public Optional<UUID> getPlaceId() {
 		return Optional.ofNullable(this.placeId);
+	}
+
+	public Optional<String> getComment() {
+		return Optional.ofNullable(this.comment);
 	}
 
 }

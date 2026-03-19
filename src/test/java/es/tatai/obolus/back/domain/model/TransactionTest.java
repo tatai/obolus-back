@@ -23,7 +23,8 @@ class TransactionTest {
 			FakeUuid.uuid(5),
 			FakeUuid.uuid(6),
 			"::hash::",
-			FakeClock.dateTime(7)
+			FakeClock.dateTime(7),
+			Optional.of("::comment::")
 		);
 
 		assertEquals(FakeUuid.uuid(1), transaction.id());
@@ -36,6 +37,7 @@ class TransactionTest {
 		assertEquals(FakeUuid.uuid(6), transaction.categoryId());
 		assertEquals("::hash::", transaction.hash());
 		assertEquals(FakeClock.dateTime(7), transaction.createdAt());
+		assertEquals(Optional.of("::comment::"), transaction.comment());
 	}
 
 }
