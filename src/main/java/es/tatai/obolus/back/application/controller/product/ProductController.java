@@ -5,8 +5,9 @@ import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Product;
-import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
+import es.tatai.obolus.back.domain.model.UpdateProductFileConfigurationInput;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
+import es.tatai.obolus.back.domain.use_case.product.UpdateProductFileConfigurationUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,7 @@ public class ProductController {
 	private final ProductRepository productRepository;
 	private final ProductResponseMapper productResponseMapper;
 	private final ProductFileConfigurationResponseMapper productFileConfigurationResponseMapper;
+	private final UpdateProductFileConfigurationUseCase updateProductFileConfigurationUseCase;
 
 	@GetMapping("/products")
 	public ResponseEntity<ProductListResponse> list() {
@@ -80,16 +82,16 @@ public class ProductController {
 		@RequestBody @Valid ProductFileConfigurationRequest request
 	) throws ResourceUpdateException, ResourceNotAvailableException {
 		return ResponseEntity.ok(this.productFileConfigurationResponseMapper.map(
-			this.productRepository.updateConfiguration(
+			this.updateProductFileConfigurationUseCase.execute(
 				id,
 				request.getFileType(),
-				new ProjectFileConfiguration(
+				new UpdateProductFileConfigurationInput(
 					request.getStartRow(),
 					request.getDateColumn(),
 					request.getTextColumn(),
 					request.getAmountColumn(),
 					request.getDateFormat(),
-					request.getSeparator().charAt(0)
+					request.getSeparator()
 				)
 			)
 		));

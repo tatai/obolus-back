@@ -6,8 +6,9 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.ProductBuilder;
 import es.tatai.obolus.back.domain.model.ProductConfigurationBuilder;
-import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
+import es.tatai.obolus.back.domain.model.UpdateProductFileConfigurationInput;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
+import es.tatai.obolus.back.domain.use_case.product.UpdateProductFileConfigurationUseCase;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -292,14 +293,14 @@ class ProductControllerTest {
 		private ProductController controller;
 
 		@Mock
-		private ProductRepository productRepository;
+		private UpdateProductFileConfigurationUseCase updateProductFileConfigurationUseCase;
 
 		@Mock
 		private ProductFileConfigurationResponseMapper productFileConfigurationResponseMapper;
 
 		@Test
-		void given_request_then_update_configuration() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(3));
+		void given_csv_request_then_pass_input_to_use_case() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(3));
 
 			this.controller.updateFileConfiguration(
 				FakeUuid.uuid(4),
@@ -313,16 +314,37 @@ class ProductControllerTest {
 					.setSeparator(",")
 			);
 
-			verify(this.productRepository).updateConfiguration(
+			verify(this.updateProductFileConfigurationUseCase).execute(
 				FakeUuid.uuid(4),
 				"csv",
-				new ProjectFileConfiguration(1, 2, 3, 4, "::date-format::", ',')
+				new UpdateProductFileConfigurationInput(1, 2, 3, 4, "::date-format::", ",")
+			);
+		}
+
+		@Test
+		void given_xlsx_request_then_pass_input_with_null_fields_to_use_case() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(7));
+
+			this.controller.updateFileConfiguration(
+				FakeUuid.uuid(9),
+				new ProductFileConfigurationRequest()
+					.setFileType("xlsx")
+					.setStartRow(5)
+					.setDateColumn(6)
+					.setTextColumn(7)
+					.setAmountColumn(8)
+			);
+
+			verify(this.updateProductFileConfigurationUseCase).execute(
+				FakeUuid.uuid(9),
+				"xlsx",
+				new UpdateProductFileConfigurationInput(5, 6, 7, 8, null, null)
 			);
 		}
 
 		@Test
 		void given_request_when_configuration_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(5));
+			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(5));
 
 			this.controller.updateFileConfiguration(FakeUuid.uuid(2), new ProductFileConfigurationRequestBuilder().build(6));
 
@@ -331,7 +353,7 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_when_configuration_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(2));
+			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(2));
 			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(9));
 
 			ResponseEntity<ProductFileConfigurationResponse> response = this.controller.updateFileConfiguration(
@@ -345,7 +367,7 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_when_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.updateConfiguration(any(), any(), any())).thenThrow(ResourceUpdateException.class);
+			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenThrow(ResourceUpdateException.class);
 
 			assertThrows(
 				ResourceUpdateException.class,
@@ -355,7 +377,7 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_when_product_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.productRepository.updateConfiguration(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
+			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
 
 			assertThrows(
 				ResourceNotAvailableException.class,

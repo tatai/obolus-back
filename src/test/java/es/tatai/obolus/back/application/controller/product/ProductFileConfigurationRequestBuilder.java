@@ -6,14 +6,17 @@ public class ProductFileConfigurationRequestBuilder extends Builder<ProductFileC
 
 	@Override
 	public ProductFileConfigurationRequest build(int seed) {
-		return new ProductFileConfigurationRequest()
+		ProductFileConfigurationRequest request = new ProductFileConfigurationRequest()
 			.setFileType(seed % 2 == 0 ? "csv" : "xlsx")
 			.setStartRow(seed)
 			.setDateColumn(seed + 1)
 			.setTextColumn(seed + 2)
-			.setAmountColumn(seed + 3)
-			.setDateFormat("::date-format-" + seed + "::")
-			.setSeparator(String.valueOf((char) ('A' + (seed % 26))));
+			.setAmountColumn(seed + 3);
+		if (seed % 2 == 0) {
+			request.setDateFormat("::date-format-" + seed + "::");
+			request.setSeparator(String.valueOf((char) ('A' + (seed % 26))));
+		}
+		return request;
 	}
 
 }

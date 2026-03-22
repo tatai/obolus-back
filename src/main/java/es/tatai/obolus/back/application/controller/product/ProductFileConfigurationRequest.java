@@ -2,16 +2,17 @@ package es.tatai.obolus.back.application.controller.product;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import es.tatai.obolus.back.application.validation.ValidProductFileConfiguration;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
 @Data
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
+@ValidProductFileConfiguration
 public class ProductFileConfigurationRequest {
 
 	@NotNull(message = "required")
@@ -39,13 +40,9 @@ public class ProductFileConfigurationRequest {
 	@JsonProperty("amountColumn")
 	private Integer amountColumn;
 
-	@NotNull(message = "required")
-	@Size(min = 1, max = 128, message = "length")
 	@JsonProperty("dateFormat")
 	private String dateFormat;
 
-	@NotNull(message = "required")
-	@Size(min = 1, max = 1, message = "length")
 	@JsonProperty("separator")
 	private String separator;
 
