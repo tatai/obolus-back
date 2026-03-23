@@ -27,6 +27,7 @@
 		<okhttp.version>5.3.2</okhttp.version>
 		<retrofit.version>2.12.0</retrofit.version>
 		<logbook.version>3.12.2</logbook.version>
+		<keycloak-security-starter.version>1.0.0</keycloak-security-starter.version>
 
 		<junit-jupiter.version>5.14.2</junit-jupiter.version>
 		<mockito-jupiter.version>2.20.0</mockito-jupiter.version>
@@ -209,6 +210,12 @@
 			<groupId>org.apache.poi</groupId>
 			<artifactId>poi-ooxml</artifactId>
 			<version>${apache-poi.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>es.tatai.security</groupId>
+			<artifactId>keycloak-security-starter</artifactId>
+			<version>${keycloak-security-starter.version}</version>
 		</dependency>
 
 		<!-- Testing -->

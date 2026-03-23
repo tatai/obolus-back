@@ -17,4 +17,7 @@ public class ExternalServicesProperties {
 	@NotNull(message = "Prediction API configuration is mandatory")
 	private ExternalServiceProperties prediction;
 
+	@NotNull(message = "Auth configuration is mandatory")
+	private AuthProperties auth;
+
 }

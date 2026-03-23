@@ -35,6 +35,7 @@ The application requires these environment variables to run:
 | `DATABASE_USERNAME` | DB username |
 | `DATABASE_PASSWORD` | DB password |
 | `PREDICTION_API_HOST` | Base URL of the prediction service (default: `http://transaction-service.accounting.localtest.me:8500`) |
+| `KEYCLOAK_PERMISSIONS_URL` | URL of the Keycloak permissions endpoint for opaque token introspection |
 | `PORT` | HTTP port (default: `8080`) |
 
 ## Architecture
