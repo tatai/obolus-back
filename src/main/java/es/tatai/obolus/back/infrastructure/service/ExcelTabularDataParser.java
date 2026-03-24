@@ -31,6 +31,7 @@ public class ExcelTabularDataParser implements TabularDataParser {
 			for(Row row : sheet) {
 				int lastCellNum = row.getLastCellNum();
 				if(lastCellNum < 0) {
+					dataBuilder.addRow(new TabularRow(rowIndex++, new ArrayList<>()));
 					continue;
 				}
 
