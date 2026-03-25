@@ -11,7 +11,8 @@ public class CategoryResponseBuilder extends Builder<CategoryResponse> {
 		return new CategoryResponse(
 			FakeUuid.uuid(seed),
 			"::name-" + seed + "::",
-			new CategoryGroupResponseBuilder().build(seed)
+			new CategoryGroupResponseBuilder().build(seed),
+			seed % 2 == 0
 		);
 	}
 

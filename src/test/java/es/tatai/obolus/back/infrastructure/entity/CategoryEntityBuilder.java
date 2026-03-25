@@ -13,6 +13,7 @@ public class CategoryEntityBuilder extends Builder<CategoryEntity> {
 			.setName("::name-" + seed + "::")
 			.setLabel("::label-" + seed + "::")
 			.setCategoryGroupId(FakeUuid.uuid(100 + seed))
+			.setExpense(seed % 2 == 0)
 			.setCreatedAt(FakeClock.dateTime(seed));
 	}
 

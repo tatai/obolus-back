@@ -13,7 +13,8 @@ public class CategoryResponseMapper {
 		return new CategoryResponse(
 			category.id(),
 			category.name(),
-			this.categoryGroupResponseMapper.map(category.categoryGroup())
+			this.categoryGroupResponseMapper.map(category.categoryGroup()),
+			category.expense()
 		);
 	}
 

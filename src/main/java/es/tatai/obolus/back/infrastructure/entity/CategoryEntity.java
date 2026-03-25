@@ -31,6 +31,9 @@ public class CategoryEntity {
 	@Column(name = "category_group_id", nullable = false)
 	private UUID categoryGroupId;
 
+	@Column(name = "expense", nullable = false)
+	private boolean expense;
+
 	@Column(name = "created_at", nullable = false)
 	private LocalDateTime createdAt;
 

@@ -10,7 +10,8 @@ public class CategoryUpdateRequestBuilder extends Builder<CategoryUpdateRequest>
 	public CategoryUpdateRequest build(int seed) {
 		return new CategoryUpdateRequest()
 			.setName("::name-" + seed + "::")
-			.setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(seed)));
+			.setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(seed)))
+			.setExpense(seed % 2 == 0);
 	}
 
 }

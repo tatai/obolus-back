@@ -5,6 +5,7 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Category;
 import es.tatai.obolus.back.domain.model.CategoryGroup;
+import es.tatai.obolus.back.domain.model.CategoryUpdateInput;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,11 +23,7 @@ public interface CategoryRepository {
 
 	Category create(String name, CategoryGroup categoryGroup) throws ResourceCreateException;
 
-	Category update(
-		UUID id,
-		String name,
-		UUID categoryGroupId
-	) throws ResourceUpdateException, ResourceNotAvailableException;
+	Category update(UUID id, CategoryUpdateInput input) throws ResourceUpdateException, ResourceNotAvailableException;
 
 	boolean isValid(UUID id);
 

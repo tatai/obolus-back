@@ -17,6 +17,7 @@ public class CategoryMapper {
 			categoryEntity.getName(),
 			categoryEntity.getLabel(),
 			this.categoryGroupMapper.map(categoryGroupEntity),
+			categoryEntity.isExpense(),
 			categoryEntity.getCreatedAt()
 		);
 	}
@@ -27,6 +28,7 @@ public class CategoryMapper {
 			categoryEntity.getName(),
 			categoryEntity.getLabel(),
 			categoryGroup,
+			categoryEntity.isExpense(),
 			categoryEntity.getCreatedAt()
 		);
 	}

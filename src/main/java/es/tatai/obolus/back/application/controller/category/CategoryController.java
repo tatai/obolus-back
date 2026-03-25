@@ -6,6 +6,7 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Category;
 import es.tatai.obolus.back.domain.model.CategoryGroup;
+import es.tatai.obolus.back.domain.model.CategoryUpdateInput;
 import es.tatai.obolus.back.domain.repository.CategoryRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -70,7 +71,11 @@ public class CategoryController {
 	) throws ResourceUpdateException, ResourceNotAvailableException {
 		return ResponseEntity.ok(
 			this.categoryResponseMapper.map(
-				this.categoryRepository.update(id, request.getName(), request.getCategoryGroup().get().id())
+				this.categoryRepository.update(id, new CategoryUpdateInput(
+					request.getName(),
+					request.getCategoryGroup().get().id(),
+					request.getExpense()
+				))
 			)
 		);
 	}

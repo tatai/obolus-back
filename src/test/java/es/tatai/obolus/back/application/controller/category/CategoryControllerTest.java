@@ -7,6 +7,7 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.CategoryBuilder;
 import es.tatai.obolus.back.domain.model.CategoryGroupBuilder;
+import es.tatai.obolus.back.domain.model.CategoryUpdateInput;
 import es.tatai.obolus.back.domain.repository.CategoryRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -235,19 +236,19 @@ class CategoryControllerTest {
 
 		@Test
 		void given_request_then_update_category() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any(), any())).thenReturn(new CategoryBuilder().build(5));
+			when(this.categoryRepository.update(any(), any())).thenReturn(new CategoryBuilder().build(5));
 
 			this.controller.update(
 				FakeUuid.uuid(3),
-				new CategoryUpdateRequest().setName("::name::").setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(7)))
+				new CategoryUpdateRequest().setName("::name::").setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(7))).setExpense(false)
 			);
 
-			verify(this.categoryRepository).update(FakeUuid.uuid(3), "::name::", FakeUuid.uuid(7));
+			verify(this.categoryRepository).update(FakeUuid.uuid(3), new CategoryUpdateInput("::name::", FakeUuid.uuid(7), false));
 		}
 
 		@Test
 		void given_request_when_category_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any(), any())).thenReturn(new CategoryBuilder().build(7));
+			when(this.categoryRepository.update(any(), any())).thenReturn(new CategoryBuilder().build(7));
 
 			this.controller.update(FakeUuid.uuid(3), new CategoryUpdateRequestBuilder().build(3));
 
@@ -256,7 +257,7 @@ class CategoryControllerTest {
 
 		@Test
 		void given_request_when_category_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any(), any())).thenReturn(new CategoryBuilder().build(7));
+			when(this.categoryRepository.update(any(), any())).thenReturn(new CategoryBuilder().build(7));
 			when(this.categoryResponseMapper.map(any())).thenReturn(new CategoryResponseBuilder().build(5));
 
 			ResponseEntity<CategoryResponse> response = this.controller.update(
@@ -270,7 +271,7 @@ class CategoryControllerTest {
 
 		@Test
 		void given_request_when_category_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any(), any())).thenThrow(ResourceUpdateException.class);
+			when(this.categoryRepository.update(any(), any())).thenThrow(ResourceUpdateException.class);
 
 			assertThrows(
 				ResourceUpdateException.class,
@@ -280,7 +281,7 @@ class CategoryControllerTest {
 
 		@Test
 		void given_request_when_category_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.categoryRepository.update(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
+			when(this.categoryRepository.update(any(), any())).thenThrow(ResourceNotAvailableException.class);
 
 			assertThrows(
 				ResourceNotAvailableException.class,

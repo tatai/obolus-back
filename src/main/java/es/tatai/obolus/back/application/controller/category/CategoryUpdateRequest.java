@@ -27,4 +27,8 @@ public class CategoryUpdateRequest {
 	@JsonProperty("categoryGroupId")
 	private CategoryGroupOnRequest categoryGroup;
 
+	@NotNull(message = "required")
+	@JsonProperty("expense")
+	private Boolean expense;
+
 }

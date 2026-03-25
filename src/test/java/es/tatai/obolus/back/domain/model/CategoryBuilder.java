@@ -13,6 +13,7 @@ public class CategoryBuilder extends Builder<Category> {
 			"::name-" + seed + "::",
 			"::label-" + seed + "::",
 			new CategoryGroupBuilder().build(seed),
+			seed % 2 == 0,
 			FakeClock.dateTime(seed)
 		);
 	}

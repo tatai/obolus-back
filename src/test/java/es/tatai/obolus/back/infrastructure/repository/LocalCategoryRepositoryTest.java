@@ -10,6 +10,7 @@ import es.tatai.obolus.back.domain.model.Category;
 import es.tatai.obolus.back.domain.model.CategoryBuilder;
 import es.tatai.obolus.back.domain.model.CategoryGroup;
 import es.tatai.obolus.back.domain.model.CategoryGroupBuilder;
+import es.tatai.obolus.back.domain.model.CategoryUpdateInput;
 import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.obolus.back.infrastructure.entity.CategoryEntity;
 import es.tatai.obolus.back.infrastructure.entity.CategoryEntityBuilder;
@@ -315,6 +316,7 @@ class LocalCategoryRepositoryTest {
 					.setName("::name::")
 					.setLabel("::generated-label::-::generated-label::")
 					.setCategoryGroupId(FakeUuid.uuid(5))
+					.setExpense(true)
 					.setCreatedAt(FakeClock.dateTime(7))
 			);
 		}
@@ -373,7 +375,7 @@ class LocalCategoryRepositoryTest {
 				));
 			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(2));
 
-			this.repository.update(FakeUuid.uuid(6), "::new-name::", FakeUuid.uuid(3));
+			this.repository.update(FakeUuid.uuid(6), new CategoryUpdateInput("::new-name::", FakeUuid.uuid(3), false));
 
 			verify(this.categoryRepository).update(any(), eq(CategoryEntity.class));
 		}
@@ -387,7 +389,7 @@ class LocalCategoryRepositoryTest {
 
 			assertThrows(
 				ResourceUpdateException.class,
-				() -> this.repository.update(FakeUuid.uuid(9), "::name::", FakeUuid.uuid(4))
+				() -> this.repository.update(FakeUuid.uuid(9), new CategoryUpdateInput("::name::", FakeUuid.uuid(4), true))
 			);
 		}
 
@@ -397,7 +399,7 @@ class LocalCategoryRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(2), "::name::", FakeUuid.uuid(8))
+				() -> this.repository.update(FakeUuid.uuid(2), new CategoryUpdateInput("::name::", FakeUuid.uuid(8), true))
 			);
 		}
 
@@ -413,7 +415,7 @@ class LocalCategoryRepositoryTest {
 				));
 			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(new CategoryBuilder().build(5));
 
-			this.repository.update(FakeUuid.uuid(6), "::name::", FakeUuid.uuid(1));
+			this.repository.update(FakeUuid.uuid(6), new CategoryUpdateInput("::name::", FakeUuid.uuid(1), false));
 
 			verify(this.categoryRepository).execute(any());
 		}
@@ -431,7 +433,7 @@ class LocalCategoryRepositoryTest {
 				));
 			when(this.categoryMapper.map(any(CategoryEntity.class), any(CategoryGroupEntity.class))).thenReturn(expectedCategory);
 
-			Category category = this.repository.update(FakeUuid.uuid(8), "::name::", FakeUuid.uuid(5));
+			Category category = this.repository.update(FakeUuid.uuid(8), new CategoryUpdateInput("::name::", FakeUuid.uuid(5), true));
 
 			assertEquals(expectedCategory, category);
 		}
@@ -442,7 +444,7 @@ class LocalCategoryRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.update(FakeUuid.uuid(5), "::name::", FakeUuid.uuid(9))
+				() -> this.repository.update(FakeUuid.uuid(5), new CategoryUpdateInput("::name::", FakeUuid.uuid(9), false))
 			);
 		}
 	}

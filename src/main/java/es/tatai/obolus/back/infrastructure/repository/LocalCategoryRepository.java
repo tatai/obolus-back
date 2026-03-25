@@ -5,6 +5,7 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Category;
 import es.tatai.obolus.back.domain.model.CategoryGroup;
+import es.tatai.obolus.back.domain.model.CategoryUpdateInput;
 import es.tatai.obolus.back.domain.repository.CategoryRepository;
 import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.obolus.back.infrastructure.entity.CategoryEntity;
@@ -152,6 +153,7 @@ public class LocalCategoryRepository implements CategoryRepository {
 					.setName(name)
 					.setLabel(this.labelGenerator.generate(categoryGroup.name()) + "-" + this.labelGenerator.generate(name))
 					.setCategoryGroupId(categoryGroup.id())
+					.setExpense(true)
 					.setCreatedAt(LocalDateTime.now(this.clock))
 			);
 		} catch(QueryInsertException e) {
@@ -162,19 +164,16 @@ public class LocalCategoryRepository implements CategoryRepository {
 	}
 
 	@Override
-	public Category update(
-		UUID id,
-		String name,
-		UUID categoryGroupId
-	) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Category update(UUID id, CategoryUpdateInput input) throws ResourceUpdateException, ResourceNotAvailableException {
 		int affectedRows;
 		try {
 			affectedRows = this.categoryRepository.update(
 				(CriteriaBuilder builder, CriteriaUpdate<CategoryEntity> query) -> {
 					Root<CategoryEntity> category = query.from(CategoryEntity.class);
 
-					query.set(category.get(CategoryEntity_.name), name)
-						.set(category.get(CategoryEntity_.categoryGroupId), categoryGroupId)
+					query.set(category.get(CategoryEntity_.name), input.name())
+						.set(category.get(CategoryEntity_.categoryGroupId), input.categoryGroupId())
+						.set(category.get(CategoryEntity_.expense), input.expense())
 						.where(builder.equal(category.get(CategoryEntity_.id), id));
 				},
 				CategoryEntity.class

@@ -34,6 +34,7 @@ class CategoryResponseMapperTest {
 				"::category-name::",
 				"::label::",
 				new CategoryGroupBuilder().build(4),
+				true,
 				FakeClock.dateTime(3)
 			)
 		);
@@ -51,12 +52,13 @@ class CategoryResponseMapperTest {
 				"::category-name::",
 				"::label::",
 				new CategoryGroupBuilder().build(4),
+				false,
 				FakeClock.dateTime(3)
 			)
 		);
 
 		assertEquals(
-			new CategoryResponse(FakeUuid.uuid(7), "::category-name::", new CategoryGroupResponseBuilder().build(5)),
+			new CategoryResponse(FakeUuid.uuid(7), "::category-name::", new CategoryGroupResponseBuilder().build(5), false),
 			response
 		);
 	}

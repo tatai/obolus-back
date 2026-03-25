@@ -39,6 +39,7 @@ class CategoryMapperTest {
 					.setName("::name::")
 					.setLabel("::label::")
 					.setCategoryGroupId(FakeUuid.uuid(4))
+					.setExpense(true)
 					.setCreatedAt(FakeClock.dateTime(3)),
 				new CategoryGroupEntity()
 					.setId(FakeUuid.uuid(4))
@@ -64,6 +65,7 @@ class CategoryMapperTest {
 					.setName("::name::")
 					.setLabel("::label::")
 					.setCategoryGroupId(FakeUuid.uuid(4))
+					.setExpense(true)
 					.setCreatedAt(FakeClock.dateTime(3)),
 				new CategoryGroupEntityBuilder().build(2)
 			);
@@ -74,6 +76,7 @@ class CategoryMapperTest {
 					"::name::",
 					"::label::",
 					new CategoryGroupBuilder().build(5),
+					true,
 					FakeClock.dateTime(3)
 				),
 				category
@@ -93,6 +96,7 @@ class CategoryMapperTest {
 					.setName("::name::")
 					.setLabel("::label::")
 					.setCategoryGroupId(FakeUuid.uuid(6))
+					.setExpense(false)
 					.setCreatedAt(FakeClock.dateTime(1)),
 				new CategoryGroupBuilder().build(6)
 			);
@@ -103,6 +107,7 @@ class CategoryMapperTest {
 					"::name::",
 					"::label::",
 					new CategoryGroupBuilder().build(6),
+					false,
 					FakeClock.dateTime(1)
 				),
 				category

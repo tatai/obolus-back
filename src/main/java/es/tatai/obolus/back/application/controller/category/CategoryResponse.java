@@ -10,7 +10,8 @@ import java.util.UUID;
 public record CategoryResponse(
 	@JsonProperty("id") UUID id,
 	@JsonProperty("name") String name,
-	@JsonProperty("group") CategoryGroupResponse group
+	@JsonProperty("group") CategoryGroupResponse group,
+	@JsonProperty("expense") boolean expense
 ) {
 
 }

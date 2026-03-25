@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 class CategoryTest {
@@ -18,6 +19,7 @@ class CategoryTest {
 			"::name::",
 			"::label::",
 			new CategoryGroupBuilder().build(3),
+			true,
 			FakeClock.dateTime(5)
 		);
 
@@ -25,6 +27,7 @@ class CategoryTest {
 		assertEquals("::name::", category.name());
 		assertEquals("::label::", category.label());
 		assertEquals(new CategoryGroupBuilder().build(3), category.categoryGroup());
+		assertTrue(category.expense());
 		assertEquals(FakeClock.dateTime(5), category.createdAt());
 	}
 

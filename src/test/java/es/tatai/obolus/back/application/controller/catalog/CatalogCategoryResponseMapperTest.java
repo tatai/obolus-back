@@ -25,6 +25,7 @@ class CatalogCategoryResponseMapperTest {
 				"::name::",
 				"::label::",
 				new CategoryGroup(FakeUuid.uuid(1), "::group::", FakeClock.dateTime(1)),
+				true,
 				FakeClock.dateTime(5)
 			)
 		);
