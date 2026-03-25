@@ -40,9 +40,6 @@ public class ProductFileConfigurationRequest {
 	@JsonProperty("amountColumn")
 	private Integer amountColumn;
 
-	@JsonProperty("dateFormat")
-	private String dateFormat;
-
 	@JsonProperty("separator")
 	private String separator;
 

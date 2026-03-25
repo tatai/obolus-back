@@ -310,14 +310,13 @@ class ProductControllerTest {
 					.setDateColumn(2)
 					.setTextColumn(3)
 					.setAmountColumn(4)
-					.setDateFormat("::date-format::")
 					.setSeparator(",")
 			);
 
 			verify(this.updateProductFileConfigurationUseCase).execute(
 				FakeUuid.uuid(4),
 				"csv",
-				new UpdateProductFileConfigurationInput(1, 2, 3, 4, "::date-format::", ",")
+				new UpdateProductFileConfigurationInput(1, 2, 3, 4, ",")
 			);
 		}
 
@@ -338,7 +337,7 @@ class ProductControllerTest {
 			verify(this.updateProductFileConfigurationUseCase).execute(
 				FakeUuid.uuid(9),
 				"xlsx",
-				new UpdateProductFileConfigurationInput(5, 6, 7, 8, null, null)
+				new UpdateProductFileConfigurationInput(5, 6, 7, 8, null)
 			);
 		}
 

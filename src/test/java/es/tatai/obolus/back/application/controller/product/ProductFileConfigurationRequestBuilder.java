@@ -13,7 +13,6 @@ public class ProductFileConfigurationRequestBuilder extends Builder<ProductFileC
 			.setTextColumn(seed + 2)
 			.setAmountColumn(seed + 3);
 		if (seed % 2 == 0) {
-			request.setDateFormat("::date-format-" + seed + "::");
 			request.setSeparator(String.valueOf((char) ('A' + (seed % 26))));
 		}
 		return request;

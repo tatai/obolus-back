@@ -16,7 +16,6 @@ class ProjectFileConfigurationTest {
 			2,
 			8,
 			6,
-			"::date-format::",
 			'c'
 		);
 
@@ -24,7 +23,6 @@ class ProjectFileConfigurationTest {
 		assertEquals(2, projectFileConfiguration.dateColumn());
 		assertEquals(8, projectFileConfiguration.textColumn());
 		assertEquals(6, projectFileConfiguration.amountColumn());
-		assertEquals("::date-format::", projectFileConfiguration.dateFormat());
 		assertEquals('c', projectFileConfiguration.separator());
 	}
 

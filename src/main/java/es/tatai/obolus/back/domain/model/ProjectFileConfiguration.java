@@ -5,7 +5,6 @@ public record ProjectFileConfiguration(
 	int dateColumn,
 	int textColumn,
 	int amountColumn,
-	String dateFormat,
 	char separator
 ) {
 }

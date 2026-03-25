@@ -7,7 +7,6 @@ public record ProjectFileConfigurationResponse(
 	@JsonProperty("dateColumn") int dateColumn,
 	@JsonProperty("textColumn") int textColumn,
 	@JsonProperty("amountColumn") int amountColumn,
-	@JsonProperty("dateFormat") String dateFormat,
 	@JsonProperty("separator") char separator
 ) {
 }

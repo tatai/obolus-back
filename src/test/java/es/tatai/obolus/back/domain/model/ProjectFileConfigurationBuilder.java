@@ -11,7 +11,6 @@ public class ProjectFileConfigurationBuilder extends Builder<ProjectFileConfigur
 			seed + 100,
 			seed + 200,
 			seed + 300,
-			"::date-format-" + seed + "::",
 			(char)('A' + (seed % 26))
 		);
 	}

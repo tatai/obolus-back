@@ -37,30 +37,30 @@ class UpdateProductFileConfigurationUseCaseTest {
 		this.useCase.execute(
 			FakeUuid.uuid(5),
 			"csv",
-			new UpdateProductFileConfigurationInput(1, 2, 3, 4, "::date-format::", ",")
+			new UpdateProductFileConfigurationInput(1, 2, 3, 4, ",")
 		);
 
 		verify(this.productRepository).updateConfiguration(
 			FakeUuid.uuid(5),
 			"csv",
-			new ProjectFileConfiguration(1, 2, 3, 4, "::date-format::", ',')
+			new ProjectFileConfiguration(1, 2, 3, 4, ',')
 		);
 	}
 
 	@Test
-	void given_xlsx_type_and_input_then_pass_default_fields_to_repository() throws ResourceUpdateException, ResourceNotAvailableException {
+	void given_xlsx_type_and_input_then_pass_default_separator_to_repository() throws ResourceUpdateException, ResourceNotAvailableException {
 		when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(7));
 
 		this.useCase.execute(
 			FakeUuid.uuid(2),
 			"xlsx",
-			new UpdateProductFileConfigurationInput(6, 7, 8, 9, null, null)
+			new UpdateProductFileConfigurationInput(6, 7, 8, 9, null)
 		);
 
 		verify(this.productRepository).updateConfiguration(
 			FakeUuid.uuid(2),
 			"xlsx",
-			new ProjectFileConfiguration(6, 7, 8, 9, "yyyy-MM-dd", ',')
+			new ProjectFileConfiguration(6, 7, 8, 9, ',')
 		);
 	}
 

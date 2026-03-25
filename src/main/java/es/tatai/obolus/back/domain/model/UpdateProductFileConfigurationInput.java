@@ -5,7 +5,6 @@ public record UpdateProductFileConfigurationInput(
 	int dateColumn,
 	int textColumn,
 	int amountColumn,
-	String dateFormat,
 	String separator
 ) {
 }

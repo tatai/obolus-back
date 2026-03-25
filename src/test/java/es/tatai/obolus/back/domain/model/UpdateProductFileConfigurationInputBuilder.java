@@ -11,7 +11,6 @@ public class UpdateProductFileConfigurationInputBuilder extends Builder<UpdatePr
 			seed + 1,
 			seed + 2,
 			seed + 3,
-			"::date-format-" + seed + "::",
 			String.valueOf((char) ('A' + (seed % 26)))
 		);
 	}

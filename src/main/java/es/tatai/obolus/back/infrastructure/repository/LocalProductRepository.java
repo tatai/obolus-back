@@ -121,7 +121,6 @@ public class LocalProductRepository implements ProductRepository {
 							fileConfiguration.dateColumn(),
 							fileConfiguration.textColumn(),
 							fileConfiguration.amountColumn(),
-							fileConfiguration.dateFormat(),
 							fileConfiguration.separator()
 						)
 					);
@@ -197,7 +196,6 @@ public class LocalProductRepository implements ProductRepository {
 				fileConfiguration.dateColumn(),
 				fileConfiguration.textColumn(),
 				fileConfiguration.amountColumn(),
-				fileConfiguration.dateFormat(),
 				fileConfiguration.separator()
 			));
 		} catch(HydrationException e) {

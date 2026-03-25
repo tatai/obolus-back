@@ -13,7 +13,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UpdateProductFileConfigurationUseCase {
 
-	private static final String XLSX_DEFAULT_DATE_FORMAT = "yyyy-MM-dd";
 	private static final char XLSX_DEFAULT_SEPARATOR = ',';
 
 	private final ProductRepository productRepository;
@@ -23,7 +22,6 @@ public class UpdateProductFileConfigurationUseCase {
 		String fileType,
 		UpdateProductFileConfigurationInput input
 	) throws ResourceUpdateException, ResourceNotAvailableException {
-		String dateFormat = "csv".equals(fileType) ? input.dateFormat() : XLSX_DEFAULT_DATE_FORMAT;
 		char separator = "csv".equals(fileType) ? input.separator().charAt(0) : XLSX_DEFAULT_SEPARATOR;
 
 		return this.productRepository.updateConfiguration(
@@ -34,7 +32,6 @@ public class UpdateProductFileConfigurationUseCase {
 				input.dateColumn(),
 				input.textColumn(),
 				input.amountColumn(),
-				dateFormat,
 				separator
 			)
 		);

@@ -3,8 +3,6 @@ package es.tatai.obolus.back.domain.service.transaction_extractor;
 import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
 import lombok.RequiredArgsConstructor;
 
-import java.time.format.DateTimeFormatter;
-
 @RequiredArgsConstructor
 public class TransactionExtractorFactory {
 
@@ -15,7 +13,7 @@ public class TransactionExtractorFactory {
 		return new TransactionExtractor(
 			configuration,
 			this.textExtractor,
-			new DateExtractor(DateTimeFormatter.ofPattern(configuration.dateFormat())),
+			new DateExtractor(),
 			this.amountExtractor
 		);
 	}

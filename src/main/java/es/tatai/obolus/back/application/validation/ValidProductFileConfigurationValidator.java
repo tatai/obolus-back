@@ -26,18 +26,6 @@ public class ValidProductFileConfigurationValidator implements ConstraintValidat
 
 		boolean valid = true;
 
-		if (isNull(request.getDateFormat())) {
-			context.buildConstraintViolationWithTemplate("required")
-				.addPropertyNode("dateFormat")
-				.addConstraintViolation();
-			valid = false;
-		} else if (request.getDateFormat().length() < 1 || request.getDateFormat().length() > 128) {
-			context.buildConstraintViolationWithTemplate("length")
-				.addPropertyNode("dateFormat")
-				.addConstraintViolation();
-			valid = false;
-		}
-
 		if (isNull(request.getSeparator())) {
 			context.buildConstraintViolationWithTemplate("required")
 				.addPropertyNode("separator")

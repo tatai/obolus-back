@@ -17,7 +17,7 @@ class ProductFileConfigurationResponseMapperTest {
 			new ProductConfiguration(
 				FakeUuid.uuid(3),
 				"csv",
-				new ProjectFileConfiguration(1, 2, 3, 4, "::date-format::", 'S')
+				new ProjectFileConfiguration(1, 2, 3, 4, 'S')
 			)
 		);
 
@@ -30,7 +30,7 @@ class ProductFileConfigurationResponseMapperTest {
 			new ProductConfiguration(
 				FakeUuid.uuid(7),
 				"xlsx",
-				new ProjectFileConfiguration(5, 6, 7, 8, "::date-format::", 'T')
+				new ProjectFileConfiguration(5, 6, 7, 8, 'T')
 			)
 		);
 
@@ -43,12 +43,12 @@ class ProductFileConfigurationResponseMapperTest {
 			new ProductConfiguration(
 				FakeUuid.uuid(9),
 				"csv",
-				new ProjectFileConfiguration(2, 4, 6, 8, "::my-date-format::", 'W')
+				new ProjectFileConfiguration(2, 4, 6, 8, 'W')
 			)
 		);
 
 		assertEquals(
-			new ProjectFileConfigurationResponse(2, 4, 6, 8, "::my-date-format::", 'W'),
+			new ProjectFileConfigurationResponse(2, 4, 6, 8, 'W'),
 			response.configuration()
 		);
 	}

@@ -90,7 +90,6 @@ public class ProductController {
 					request.getDateColumn(),
 					request.getTextColumn(),
 					request.getAmountColumn(),
-					request.getDateFormat(),
 					request.getSeparator()
 				)
 			)

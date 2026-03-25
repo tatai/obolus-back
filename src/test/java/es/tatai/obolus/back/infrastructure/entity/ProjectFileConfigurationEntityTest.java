@@ -16,7 +16,6 @@ class ProjectFileConfigurationEntityTest {
 			7,
 			4,
 			3,
-			"::date-format::",
 			'a'
 		);
 
@@ -24,7 +23,6 @@ class ProjectFileConfigurationEntityTest {
 		assertEquals(7, entity.dateColumn());
 		assertEquals(4, entity.textColumn());
 		assertEquals(3, entity.amountColumn());
-		assertEquals("::date-format::", entity.dateFormat());
 		assertEquals('a', entity.separator());
 	}
 
