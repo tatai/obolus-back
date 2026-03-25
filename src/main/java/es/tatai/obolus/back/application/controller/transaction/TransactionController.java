@@ -1,12 +1,17 @@
 package es.tatai.obolus.back.application.controller.transaction;
 
 import es.tatai.obolus.back.application.configuration.properties.AppProperties;
+import es.tatai.obolus.back.application.validation.TransactionIsAvailable;
 import es.tatai.obolus.back.domain.exception.Base64EncodingException;
 import es.tatai.obolus.back.domain.exception.InvalidTabularDataException;
 import es.tatai.obolus.back.domain.exception.ProjectConfigurationException;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
+import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
 import es.tatai.obolus.back.domain.model.TransactionFilter;
+import es.tatai.obolus.back.domain.model.TransactionUpdateInput;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.use_case.transaction.ListTransactionsUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
@@ -16,13 +21,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @RestController
@@ -61,6 +69,35 @@ public class TransactionController {
 			this.transactionResponseMapper.map(
 				this.transactionRepository.create(
 					new TransactionCreateInput(
+						request.getDate(),
+						request.getText(),
+						request.getAmount(),
+						request.getMerchantId(),
+						request.getPlaceId(),
+						request.getProductId(),
+						request.getCategoryId(),
+						request.getComment()
+					)
+				)
+			)
+		);
+	}
+
+	@GetMapping("/transactions/{id}")
+	public ResponseEntity<TransactionResponse> detail(@PathVariable("id") Transaction transaction) {
+		return ResponseEntity.ok(this.transactionResponseMapper.map(transaction));
+	}
+
+	@PutMapping("/transactions/{id}")
+	public ResponseEntity<TransactionResponse> update(
+		@PathVariable("id") @TransactionIsAvailable UUID id,
+		@RequestBody @Valid TransactionUpdateRequest request
+	) throws ResourceUpdateException, ResourceNotAvailableException {
+		return ResponseEntity.ok(
+			this.transactionResponseMapper.map(
+				this.transactionRepository.update(
+					id,
+					new TransactionUpdateInput(
 						request.getDate(),
 						request.getText(),
 						request.getAmount(),

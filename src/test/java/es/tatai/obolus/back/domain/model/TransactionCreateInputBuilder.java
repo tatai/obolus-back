@@ -14,11 +14,11 @@ public class TransactionCreateInputBuilder extends Builder<TransactionCreateInpu
 		return new TransactionCreateInput(
 			FakeClock.date(seed),
 			"::text-" + seed + "::",
-			BigDecimal.valueOf(10.00),
-			FakeUuid.uuid(seed + 1),
-			Optional.of(FakeUuid.uuid(seed + 2)),
-			FakeUuid.uuid(seed + 3),
-			FakeUuid.uuid(seed + 4),
+			BigDecimal.valueOf(seed / 100.0),
+			FakeUuid.uuid(seed + 100),
+			Optional.of(FakeUuid.uuid(seed + 200)),
+			FakeUuid.uuid(seed + 300),
+			FakeUuid.uuid(seed + 400),
 			Optional.of("::comment-" + seed + "::")
 		);
 	}

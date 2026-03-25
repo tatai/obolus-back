@@ -14,12 +14,12 @@ public class TransactionEntityBuilder extends Builder<TransactionEntity> {
 			.setId(FakeUuid.uuid(seed))
 			.setDate(FakeClock.date(seed))
 			.setText("::text-" + seed + "::")
-			.setAmount(BigDecimal.valueOf(10.00))
-			.setMerchantId(FakeUuid.uuid(seed + 1))
-			.setPlaceId(FakeUuid.uuid(seed + 2))
+			.setAmount(BigDecimal.valueOf(seed / 100.0))
+			.setMerchantId(FakeUuid.uuid(seed + 100))
+			.setPlaceId(FakeUuid.uuid(seed + 200))
 			.setComment("::comment-" + seed + "::")
-			.setProductId(FakeUuid.uuid(seed + 3))
-			.setCategoryId(FakeUuid.uuid(seed + 4))
+			.setProductId(FakeUuid.uuid(seed + 300))
+			.setCategoryId(FakeUuid.uuid(seed + 400))
 			.setHash("::hash-" + seed + "::")
 			.setCreatedAt(FakeClock.dateTime(seed));
 	}

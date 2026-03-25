@@ -1,0 +1,26 @@
+package es.tatai.obolus.back.domain.model;
+
+import es.tatai.obolus.back.Builder;
+import es.tatai.obolus.back.FakeClock;
+import es.tatai.obolus.back.FakeUuid;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+
+public class TransactionUpdateInputBuilder extends Builder<TransactionUpdateInput> {
+
+	@Override
+	public TransactionUpdateInput build(int seed) {
+		return new TransactionUpdateInput(
+			FakeClock.date(seed),
+			"::text-" + seed + "::",
+			BigDecimal.valueOf(seed / 100.0),
+			FakeUuid.uuid(seed + 100),
+			Optional.of(FakeUuid.uuid(seed + 200)),
+			FakeUuid.uuid(seed + 300),
+			FakeUuid.uuid(seed + 400),
+			Optional.of("::comment-" + seed + "::")
+		);
+	}
+
+}

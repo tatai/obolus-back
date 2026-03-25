@@ -1,22 +1,27 @@
 package es.tatai.obolus.back.infrastructure.repository;
 
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionCategoryGroup;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionFilter;
 import es.tatai.obolus.back.domain.model.TransactionNameGroup;
+import es.tatai.obolus.back.domain.model.TransactionUpdateInput;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity_;
 import es.tatai.tools.database_query.Page;
 import es.tatai.tools.database_query.Repository;
+import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.CriteriaUpdate;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +39,7 @@ import java.util.UUID;
 public class LocalTransactionRepository implements TransactionRepository {
 
 	private final Repository<TransactionEntity> transactionRepository;
+	private final LocalTransactionRepositoryHelper localTransactionRepositoryHelper;
 	private final TransactionMapper transactionMapper;
 	private final Sha256Hasher sha256Hasher;
 	private final Clock clock;
@@ -74,6 +80,22 @@ public class LocalTransactionRepository implements TransactionRepository {
 	}
 
 	@Override
+	public Optional<Transaction> find(UUID id) {
+		return this.localTransactionRepositoryHelper.find(id);
+	}
+
+	@Override
+	public boolean isValid(UUID id) {
+		return this.transactionRepository.count(
+			(CriteriaBuilder builder, CriteriaQuery<Long> query) -> {
+				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+				query.select(builder.count(transaction))
+					.where(builder.equal(transaction.get(TransactionEntity_.id), id));
+			}
+		) > 0;
+	}
+
+	@Override
 	public Transaction create(TransactionCreateInput input) throws ResourceCreateException {
 		TransactionEntity entity;
 		try {
@@ -95,6 +117,40 @@ public class LocalTransactionRepository implements TransactionRepository {
 		}
 
 		return this.transactionMapper.map(entity);
+	}
+
+	@Override
+	public Transaction update(UUID id, TransactionUpdateInput input) throws ResourceUpdateException, ResourceNotAvailableException {
+		String hash = this.hashFor(input.date(), input.text(), input.amount());
+		int affectedRows;
+		try {
+			affectedRows = this.transactionRepository.update(
+				(CriteriaBuilder builder, CriteriaUpdate<TransactionEntity> query) -> {
+					Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+
+					query.set(transaction.get(TransactionEntity_.date), input.date())
+						.set(transaction.get(TransactionEntity_.text), input.text())
+						.set(transaction.get(TransactionEntity_.amount), input.amount())
+						.set(transaction.get(TransactionEntity_.merchantId), input.merchantId())
+						.set(transaction.get(TransactionEntity_.placeId), input.placeId().orElse(null))
+						.set(transaction.get(TransactionEntity_.productId), input.productId())
+						.set(transaction.get(TransactionEntity_.categoryId), input.categoryId())
+						.set(transaction.get(TransactionEntity_.comment), input.comment().orElse(null))
+						.set(transaction.get(TransactionEntity_.hash), hash)
+						.where(builder.equal(transaction.get(TransactionEntity_.id), id));
+				},
+				TransactionEntity.class
+			);
+		} catch(QueryExecuteException e) {
+			throw new ResourceUpdateException(e);
+		}
+
+		if(affectedRows == 0) {
+			throw new ResourceNotAvailableException("Cannot update any transaction with id " + id);
+		}
+
+		return this.localTransactionRepositoryHelper.find(id)
+			.orElseThrow(() -> new ResourceNotAvailableException("Cannot load transaction with id " + id));
 	}
 
 	@Override

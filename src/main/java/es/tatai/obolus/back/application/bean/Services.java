@@ -28,9 +28,10 @@ public class Services {
 	@Bean
 	public TransactionExtractorFactory transactionExtractorFactory(
 		TextExtractor textExtractor,
+		DateFormatDetector dateFormatDetector,
 		AmountExtractor amountExtractor
 	) {
-		return new TransactionExtractorFactory(textExtractor, new DateFormatDetector(), amountExtractor);
+		return new TransactionExtractorFactory(textExtractor, dateFormatDetector, amountExtractor);
 	}
 
 	@Bean
@@ -41,6 +42,11 @@ public class Services {
 	@Bean
 	public AmountExtractor amountExtractor() {
 		return new AmountExtractor();
+	}
+
+	@Bean
+	public DateFormatDetector dateFormatDetector() {
+		return new DateFormatDetector();
 	}
 
 	@Bean

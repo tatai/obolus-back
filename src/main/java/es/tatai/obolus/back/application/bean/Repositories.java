@@ -31,6 +31,7 @@ import es.tatai.obolus.back.infrastructure.repository.LocalPlaceRepository;
 import es.tatai.obolus.back.infrastructure.repository.LocalPlaceRepositoryHelper;
 import es.tatai.obolus.back.infrastructure.repository.LocalProductRepository;
 import es.tatai.obolus.back.infrastructure.repository.LocalTransactionRepository;
+import es.tatai.obolus.back.infrastructure.repository.LocalTransactionRepositoryHelper;
 import es.tatai.obolus.back.infrastructure.repository.MerchantMapper;
 import es.tatai.obolus.back.infrastructure.repository.PlaceMapper;
 import es.tatai.obolus.back.infrastructure.repository.ProductMapper;
@@ -207,16 +208,25 @@ public class Repositories {
 	@Bean
 	public TransactionRepository transactionRepository(
 		Repository<TransactionEntity> transactionEntityRepository,
+		LocalTransactionRepositoryHelper localTransactionRepositoryHelper,
 		TransactionMapper transactionMapper,
 		Sha256Hasher sha256Hasher,
 		Clock clock
 	) {
-		return new LocalTransactionRepository(transactionEntityRepository, transactionMapper, sha256Hasher, clock);
+		return new LocalTransactionRepository(transactionEntityRepository, localTransactionRepositoryHelper, transactionMapper, sha256Hasher, clock);
 	}
 
 	@Bean
 	public Repository<TransactionEntity> transactionEntityRepository(EntityManager entityManager) {
 		return new Repository<>(entityManager);
+	}
+
+	@Bean
+	public LocalTransactionRepositoryHelper localTransactionRepositoryHelper(
+		Repository<TransactionEntity> transactionEntityRepository,
+		TransactionMapper transactionMapper
+	) {
+		return new LocalTransactionRepositoryHelper(transactionEntityRepository, transactionMapper);
 	}
 
 }

@@ -3,6 +3,8 @@ package es.tatai.obolus.back.infrastructure.repository;
 import es.tatai.obolus.back.FakeClock;
 import es.tatai.obolus.back.FakeUuid;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
 import es.tatai.obolus.back.domain.model.TransactionCategoryGroup;
@@ -11,10 +13,13 @@ import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionDraftBuilder;
 import es.tatai.obolus.back.domain.model.TransactionFilterBuilder;
 import es.tatai.obolus.back.domain.model.TransactionNameGroup;
+import es.tatai.obolus.back.domain.model.TransactionUpdateInput;
+import es.tatai.obolus.back.domain.model.TransactionUpdateInputBuilder;
 import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntityBuilder;
 import es.tatai.tools.database_query.Repository;
+import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
 import jakarta.persistence.Tuple;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,9 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class LocalTransactionRepositoryTest {
@@ -205,7 +208,165 @@ class LocalTransactionRepositoryTest {
 				Optional.of(BigDecimal.valueOf(15.0))
 			));
 
-			verify(this.sha256Hasher).hash(FakeClock.date(23).toString() + "::text::" + BigDecimal.valueOf(15.0).toPlainString());
+			verify(this.sha256Hasher).hash(FakeClock.date(23).toString() + "::text::" + BigDecimal.valueOf(15.0)
+				.toPlainString());
+		}
+
+	}
+
+	@Nested
+	class Find {
+
+		@InjectMocks
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private LocalTransactionRepositoryHelper localTransactionRepositoryHelper;
+
+		@Test
+		void given_id_when_transaction_exists_then_return_it() {
+			when(this.localTransactionRepositoryHelper.find(any()))
+				.thenReturn(Optional.of(new TransactionBuilder().build(4)));
+
+			Optional<Transaction> result = this.repository.find(FakeUuid.uuid(4));
+
+			assertEquals(Optional.of(new TransactionBuilder().build(4)), result);
+		}
+
+		@Test
+		void given_id_when_transaction_does_not_exist_then_return_empty() {
+			when(this.localTransactionRepositoryHelper.find(any())).thenReturn(Optional.empty());
+
+			Optional<Transaction> result = this.repository.find(FakeUuid.uuid(6));
+
+			assertEquals(Optional.empty(), result);
+		}
+
+	}
+
+	@Nested
+	class IsValid {
+
+		@InjectMocks
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@Test
+		void given_existing_id_then_return_true() {
+			when(this.transactionRepository.count(any())).thenReturn(1L);
+
+			assertEquals(true, this.repository.isValid(FakeUuid.uuid(9)));
+		}
+
+		@Test
+		void given_non_existing_id_then_return_false() {
+			when(this.transactionRepository.count(any())).thenReturn(0L);
+
+			assertEquals(false, this.repository.isValid(FakeUuid.uuid(11)));
+		}
+
+	}
+
+	@Nested
+	class Update {
+
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@Mock
+		private LocalTransactionRepositoryHelper localTransactionRepositoryHelper;
+
+		@Mock
+		private Sha256Hasher sha256Hasher;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				this.localTransactionRepositoryHelper,
+				mock(TransactionMapper.class),
+				this.sha256Hasher,
+				Clock.fixed(FakeClock.dateTime(2).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
+			);
+		}
+
+		@Test
+		void given_input_then_update_entity() throws ResourceUpdateException, ResourceNotAvailableException, QueryExecuteException {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.update(any(), eq(TransactionEntity.class))).thenReturn(1);
+			when(this.localTransactionRepositoryHelper.find(any()))
+				.thenReturn(Optional.of(new TransactionBuilder().build(5)));
+
+			this.repository.update(
+				FakeUuid.uuid(1), new TransactionUpdateInput(
+					FakeClock.date(3), "::text::", BigDecimal.valueOf(30.00),
+					FakeUuid.uuid(6), Optional.of(FakeUuid.uuid(7)), FakeUuid.uuid(8), FakeUuid.uuid(9),
+					Optional.of("::comment::")
+				)
+			);
+
+			verify(this.transactionRepository).update(any(), eq(TransactionEntity.class));
+		}
+
+		@Test
+		void given_input_then_hash_its_date_text_and_amount() throws ResourceUpdateException, ResourceNotAvailableException, QueryExecuteException {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.update(any(), eq(TransactionEntity.class))).thenReturn(1);
+			when(this.localTransactionRepositoryHelper.find(any()))
+				.thenReturn(Optional.of(new TransactionBuilder().build(5)));
+
+			this.repository.update(
+				FakeUuid.uuid(1), new TransactionUpdateInput(
+					FakeClock.date(3), "::text::", BigDecimal.valueOf(30.00),
+					FakeUuid.uuid(6), Optional.of(FakeUuid.uuid(7)), FakeUuid.uuid(8), FakeUuid.uuid(9),
+					Optional.empty()
+				)
+			);
+
+			verify(this.sha256Hasher).hash(FakeClock.date(3).toString() + "::text::" + BigDecimal.valueOf(30.00)
+				.toPlainString());
+		}
+
+		@Test
+		void given_updated_entity_when_found_then_return_mapped_transaction() throws ResourceUpdateException, ResourceNotAvailableException, QueryExecuteException {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.update(any(), eq(TransactionEntity.class))).thenReturn(1);
+			when(this.localTransactionRepositoryHelper.find(any()))
+				.thenReturn(Optional.of(new TransactionBuilder().build(13)));
+
+			Transaction result = this.repository.update(
+				FakeUuid.uuid(1),
+				new TransactionUpdateInputBuilder().build(4)
+			);
+
+			assertEquals(new TransactionBuilder().build(13), result);
+		}
+
+		@Test
+		void given_input_when_no_rows_affected_then_expect_exception() throws QueryExecuteException {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.update(any(), eq(TransactionEntity.class))).thenReturn(0);
+
+			assertThrows(
+				ResourceNotAvailableException.class, () ->
+					this.repository.update(FakeUuid.uuid(1), new TransactionUpdateInputBuilder().build(7))
+			);
+		}
+
+		@Test
+		void given_input_when_query_fails_then_expect_exception() throws QueryExecuteException {
+			when(this.sha256Hasher.hash(any())).thenReturn("::hash::");
+			when(this.transactionRepository.update(any(), eq(TransactionEntity.class)))
+				.thenThrow(QueryExecuteException.class);
+
+			assertThrows(
+				ResourceUpdateException.class, () ->
+					this.repository.update(FakeUuid.uuid(1), new TransactionUpdateInputBuilder().build(11))
+			);
 		}
 
 	}
@@ -298,6 +459,7 @@ class LocalTransactionRepositoryTest {
 		void setUp() {
 			this.repository = new LocalTransactionRepository(
 				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
 				this.transactionMapper,
 				this.sha256Hasher,
 				Clock.fixed(FakeClock.dateTime(7).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
@@ -348,7 +510,7 @@ class LocalTransactionRepositoryTest {
 			when(this.transactionRepository.insert(any())).thenReturn(new TransactionEntityBuilder().build(3));
 
 			this.repository.create(new TransactionCreateInput(
-				FakeClock.date(1), "::text::", BigDecimal.valueOf(10.00),
+				FakeClock.date(1), "::text::", BigDecimal.valueOf(5.51),
 				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5),
 				Optional.empty()
 			));
@@ -362,7 +524,7 @@ class LocalTransactionRepositoryTest {
 			when(this.transactionMapper.map(any())).thenReturn(new TransactionBuilder().build(7));
 
 			Transaction transaction = this.repository.create(new TransactionCreateInput(
-				FakeClock.date(1), "::text::", BigDecimal.valueOf(10.00),
+				FakeClock.date(1), "::text::", BigDecimal.valueOf(6.89),
 				FakeUuid.uuid(2), Optional.of(FakeUuid.uuid(3)), FakeUuid.uuid(4), FakeUuid.uuid(5),
 				Optional.of("::comment::")
 			));
@@ -377,7 +539,7 @@ class LocalTransactionRepositoryTest {
 			assertThrows(
 				ResourceCreateException.class, () ->
 					this.repository.create(new TransactionCreateInput(
-						FakeClock.date(1), "::text::", BigDecimal.valueOf(10.00),
+						FakeClock.date(1), "::text::", BigDecimal.valueOf(2.45),
 						FakeUuid.uuid(2), Optional.empty(), FakeUuid.uuid(4), FakeUuid.uuid(5),
 						Optional.empty()
 					))

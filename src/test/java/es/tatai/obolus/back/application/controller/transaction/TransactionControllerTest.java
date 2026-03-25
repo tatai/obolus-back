@@ -9,12 +9,15 @@ import es.tatai.obolus.back.domain.exception.Base64EncodingException;
 import es.tatai.obolus.back.domain.exception.InvalidTabularDataException;
 import es.tatai.obolus.back.domain.exception.ProjectConfigurationException;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
+import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Page;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
 import es.tatai.obolus.back.domain.model.TransactionFilter;
 import es.tatai.obolus.back.domain.model.TransactionDraftPredictionBuilder;
+import es.tatai.obolus.back.domain.model.TransactionUpdateInput;
 import es.tatai.obolus.back.domain.repository.TransactionRepository;
 import es.tatai.obolus.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.ListTransactionsUseCase;
@@ -213,6 +216,100 @@ class TransactionControllerTest {
 				ProjectConfigurationException.class,
 				() -> this.controller.importTransactions(new TransactionImportRequestBuilder().build(3))
 			);
+		}
+
+	}
+
+	@Nested
+	class Detail {
+
+		@InjectMocks
+		private TransactionController controller;
+
+		@Mock
+		private TransactionResponseMapper transactionResponseMapper;
+
+		@Test
+		void given_transaction_then_map_response() {
+			this.controller.detail(new TransactionBuilder().build(11));
+
+			verify(this.transactionResponseMapper).map(new TransactionBuilder().build(11));
+		}
+
+		@Test
+		void given_mapped_transaction_then_return_response() {
+			when(this.transactionResponseMapper.map(any(Transaction.class)))
+				.thenReturn(new TransactionResponseBuilder().build(13));
+
+			ResponseEntity<TransactionResponse> response = this.controller.detail(new TransactionBuilder().build(14));
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(new TransactionResponseBuilder().build(13), response.getBody());
+		}
+
+	}
+
+	@Nested
+	class Update {
+
+		@InjectMocks
+		private TransactionController controller;
+
+		@Mock
+		private TransactionRepository transactionRepository;
+
+		@Mock
+		private TransactionResponseMapper transactionResponseMapper;
+
+		@Test
+		void given_request_then_update_transaction() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.transactionRepository.update(any(), any())).thenReturn(new TransactionBuilder().build(20));
+
+			this.controller.update(FakeUuid.uuid(18), new TransactionUpdateRequest()
+				.setDate(FakeClock.date(19))
+				.setText("::text::")
+				.setAmount(BigDecimal.valueOf(75.00))
+				.setMerchantId(FakeUuid.uuid(21))
+				.setPlaceId(FakeUuid.uuid(22))
+				.setComment("::comment::")
+				.setProductId(FakeUuid.uuid(23))
+				.setCategoryId(FakeUuid.uuid(24))
+			);
+
+			verify(this.transactionRepository).update(FakeUuid.uuid(18), new TransactionUpdateInput(
+				FakeClock.date(19),
+				"::text::",
+				BigDecimal.valueOf(75.00),
+				FakeUuid.uuid(21),
+				Optional.of(FakeUuid.uuid(22)),
+				FakeUuid.uuid(23),
+				FakeUuid.uuid(24),
+				Optional.of("::comment::")
+			));
+		}
+
+		@Test
+		void given_updated_transaction_then_map_response() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.transactionRepository.update(any(), any())).thenReturn(new TransactionBuilder().build(25));
+
+			this.controller.update(FakeUuid.uuid(26), new TransactionUpdateRequestBuilder().build(27));
+
+			verify(this.transactionResponseMapper).map(new TransactionBuilder().build(25));
+		}
+
+		@Test
+		void given_mapped_transaction_then_return_response() throws ResourceUpdateException, ResourceNotAvailableException {
+			when(this.transactionRepository.update(any(), any())).thenReturn(new TransactionBuilder().build(28));
+			when(this.transactionResponseMapper.map(any(Transaction.class)))
+				.thenReturn(new TransactionResponseBuilder().build(29));
+
+			ResponseEntity<TransactionResponse> response = this.controller.update(
+				FakeUuid.uuid(30),
+				new TransactionUpdateRequestBuilder().build(31)
+			);
+
+			assertEquals(200, response.getStatusCode().value());
+			assertEquals(new TransactionResponseBuilder().build(29), response.getBody());
 		}
 
 	}
