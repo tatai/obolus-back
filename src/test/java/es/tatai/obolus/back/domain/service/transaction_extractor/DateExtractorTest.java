@@ -1,63 +1,163 @@
 package es.tatai.obolus.back.domain.service.transaction_extractor;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@ExtendWith(MockitoExtension.class)
 class DateExtractorTest {
 
-	private final DateExtractor dateExtractor = new DateExtractor();
+	@Nested
+	class AutoDetect {
 
-	@Test
-	void given_iso_format_date_then_parse_value() {
-		Optional<LocalDate> date = dateExtractor.extract("2026-03-15");
+		private DateExtractor dateExtractor;
 
-		assertEquals(Optional.of(LocalDate.of(2026, 3, 15)), date);
+		@BeforeEach
+		void setUp() {
+			this.dateExtractor = DateExtractor.autoDetect();
+		}
+
+		@Test
+		void given_iso_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2026, 3, 15)), this.dateExtractor.extract("2026-03-15"));
+		}
+
+		@Test
+		void given_european_format_date_with_padding_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2024, 11, 5)), this.dateExtractor.extract("05/11/2024"));
+		}
+
+		@Test
+		void given_european_format_date_without_padding_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2023, 4, 7)), this.dateExtractor.extract("7/4/2023"));
+		}
+
+		@Test
+		void given_european_short_year_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2025, 8, 9)), this.dateExtractor.extract("9/8/25"));
+		}
+
+		@Test
+		void given_american_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2024, 3, 25)), this.dateExtractor.extract("3/25/2024"));
+		}
+
+		@Test
+		void given_american_short_year_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2022, 6, 30)), this.dateExtractor.extract("6/30/22"));
+		}
+
+		@Test
+		void given_ambiguous_date_then_prefer_european_format() {
+			assertEquals(Optional.of(LocalDate.of(2021, 9, 3)), this.dateExtractor.extract("3/9/2021"));
+		}
+
+		@Test
+		void given_unparseable_value_then_return_empty() {
+			assertEquals(Optional.empty(), this.dateExtractor.extract("::invalid-date::"));
+		}
+
 	}
 
-	@Test
-	void given_european_format_date_with_padding_then_parse_value() {
-		Optional<LocalDate> date = dateExtractor.extract("05/11/2024");
+	@Nested
+	class European {
 
-		assertEquals(Optional.of(LocalDate.of(2024, 11, 5)), date);
+		private DateExtractor dateExtractor;
+
+		@BeforeEach
+		void setUp() {
+			this.dateExtractor = DateExtractor.european();
+		}
+
+		@Test
+		void given_iso_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2024, 7, 12)), this.dateExtractor.extract("2024-07-12"));
+		}
+
+		@Test
+		void given_european_format_date_with_padding_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2023, 11, 5)), this.dateExtractor.extract("05/11/2023"));
+		}
+
+		@Test
+		void given_european_format_date_without_padding_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2022, 3, 14)), this.dateExtractor.extract("14/3/2022"));
+		}
+
+		@Test
+		void given_european_short_year_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2024, 9, 7)), this.dateExtractor.extract("7/9/24"));
+		}
+
+		@Test
+		void given_american_only_date_then_return_empty() {
+			assertEquals(Optional.empty(), this.dateExtractor.extract("3/25/2024"));
+		}
+
+		@Test
+		void given_american_short_year_only_date_then_return_empty() {
+			assertEquals(Optional.empty(), this.dateExtractor.extract("6/30/22"));
+		}
+
+		@Test
+		void given_unparseable_value_then_return_empty() {
+			assertEquals(Optional.empty(), this.dateExtractor.extract("::invalid-date::"));
+		}
+
 	}
 
-	@Test
-	void given_european_format_date_without_padding_then_parse_value() {
-		Optional<LocalDate> date = dateExtractor.extract("7/4/2023");
+	@Nested
+	class American {
 
-		assertEquals(Optional.of(LocalDate.of(2023, 4, 7)), date);
-	}
+		private DateExtractor dateExtractor;
 
-	@Test
-	void given_american_format_date_then_parse_value() {
-		Optional<LocalDate> date = dateExtractor.extract("3/25/2024");
+		@BeforeEach
+		void setUp() {
+			this.dateExtractor = DateExtractor.american();
+		}
 
-		assertEquals(Optional.of(LocalDate.of(2024, 3, 25)), date);
-	}
+		@Test
+		void given_iso_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2025, 11, 18)), this.dateExtractor.extract("2025-11-18"));
+		}
 
-	@Test
-	void given_european_short_year_format_date_then_parse_value() {
-		Optional<LocalDate> date = dateExtractor.extract("9/8/25");
+		@Test
+		void given_american_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2021, 11, 30)), this.dateExtractor.extract("11/30/2021"));
+		}
 
-		assertEquals(Optional.of(LocalDate.of(2025, 8, 9)), date);
-	}
+		@Test
+		void given_american_short_year_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2023, 4, 28)), this.dateExtractor.extract("4/28/23"));
+		}
 
-	@Test
-	void given_american_short_year_format_date_then_parse_value() {
-		Optional<LocalDate> date = dateExtractor.extract("6/30/22");
+		@Test
+		void given_ambiguous_date_then_prefer_american_format() {
+			assertEquals(Optional.of(LocalDate.of(2024, 3, 4)), this.dateExtractor.extract("3/4/2024"));
+		}
 
-		assertEquals(Optional.of(LocalDate.of(2022, 6, 30)), date);
-	}
+		@Test
+		void given_european_only_date_then_return_empty() {
+			assertEquals(Optional.empty(), this.dateExtractor.extract("25/3/2024"));
+		}
 
-	@Test
-	void given_unparseable_value_then_return_empty() {
-		Optional<LocalDate> date = dateExtractor.extract("::invalid-date::");
+		@Test
+		void given_european_short_year_only_date_then_return_empty() {
+			assertEquals(Optional.empty(), this.dateExtractor.extract("28/4/25"));
+		}
 
-		assertEquals(Optional.empty(), date);
+		@Test
+		void given_unparseable_value_then_return_empty() {
+			assertEquals(Optional.empty(), this.dateExtractor.extract("::invalid-date::"));
+		}
+
 	}
 
 }

@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.StreamSupport;
 
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -15,15 +16,25 @@ public class TransactionExtractor {
 
 	private final ProjectFileConfiguration fileConfiguration;
 	private final TextExtractor textExtractor;
-	private final DateExtractor dateExtractor;
+	private final DateFormatDetector dateFormatDetector;
 	private final AmountExtractor amountExtractor;
 
 	public List<TransactionDraft> extract(TabularData data) {
-		return StreamSupport.stream(data.rows(fileConfiguration.startRow()).spliterator(), false)
+		Iterable<TabularRow> rows = data.rows(this.fileConfiguration.startRow());
+
+		List<String> dateStrings = StreamSupport.stream(rows.spliterator(), false)
+			.map((TabularRow row) -> this.textExtractor.extract(row, this.fileConfiguration.dateColumn()))
+			.flatMap(Optional::stream)
+			.toList();
+
+		DateExtractor dateExtractor = this.dateFormatDetector.detect(dateStrings);
+
+		return StreamSupport.stream(rows.spliterator(), false)
 			.map((TabularRow row) -> new TransactionDraft(
-				this.textExtractor.extract(row, fileConfiguration.dateColumn()).flatMap(this.dateExtractor::extract),
-				this.textExtractor.extract(row, fileConfiguration.textColumn()),
-				this.textExtractor.extract(row, fileConfiguration.amountColumn()).flatMap(this.amountExtractor::extract)
+				this.textExtractor.extract(row, this.fileConfiguration.dateColumn()).flatMap(dateExtractor::extract),
+				this.textExtractor.extract(row, this.fileConfiguration.textColumn()),
+				this.textExtractor.extract(row, this.fileConfiguration.amountColumn())
+					.flatMap(this.amountExtractor::extract)
 			))
 			.toList();
 	}

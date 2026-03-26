@@ -3,6 +3,7 @@ package es.tatai.obolus.back.application.bean;
 import es.tatai.obolus.back.domain.service.PredictionService;
 import es.tatai.obolus.back.domain.service.TabularDataParserFactory;
 import es.tatai.obolus.back.domain.service.transaction_extractor.AmountExtractor;
+import es.tatai.obolus.back.domain.service.transaction_extractor.DateFormatDetector;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TextExtractor;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import es.tatai.obolus.back.infrastructure.api.PredictionApi;
@@ -29,7 +30,7 @@ public class Services {
 		TextExtractor textExtractor,
 		AmountExtractor amountExtractor
 	) {
-		return new TransactionExtractorFactory(textExtractor, amountExtractor);
+		return new TransactionExtractorFactory(textExtractor, new DateFormatDetector(), amountExtractor);
 	}
 
 	@Bean

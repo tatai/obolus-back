@@ -32,7 +32,7 @@ class TransactionExtractorTest {
 	private TextExtractor textExtractor;
 
 	@Mock
-	private DateExtractor dateExtractor;
+	private DateFormatDetector dateFormatDetector;
 
 	@Mock
 	private AmountExtractor amountExtractor;
@@ -42,65 +42,76 @@ class TransactionExtractorTest {
 
 	@Test
 	void given_data_then_load_rows_from_starting_point() {
-		when(this.tabularData.rows(anyInt())).thenReturn(new TabularRowBuilder().buildList(6));
-		when(this.projectFileConfiguration.startRow()).thenReturn(2);
+		when(this.tabularData.rows(anyInt())).thenReturn(new TabularRowBuilder().buildList(5));
+		when(this.projectFileConfiguration.startRow()).thenReturn(3);
+		when(this.dateFormatDetector.detect(any())).thenReturn(DateExtractor.autoDetect());
 
 		this.extractor.extract(this.tabularData);
 
-		verify(this.tabularData).rows(2);
+		verify(this.tabularData).rows(3);
 	}
 
 	@Test
 	void given_rows_then_extract_values_of_all_columns() {
 		when(this.tabularData.rows(anyInt()))
 			.thenReturn(Arrays.asList(
-				new TabularRowBuilder().build(6),
-				new TabularRowBuilder().build(2)
+				new TabularRowBuilder().build(4),
+				new TabularRowBuilder().build(8)
 			));
 		when(this.projectFileConfiguration.amountColumn()).thenReturn(3);
 		when(this.projectFileConfiguration.textColumn()).thenReturn(2);
 		when(this.projectFileConfiguration.dateColumn()).thenReturn(1);
+		when(this.dateFormatDetector.detect(any())).thenReturn(DateExtractor.autoDetect());
 
 		this.extractor.extract(this.tabularData);
 
-		verify(this.textExtractor).extract(new TabularRowBuilder().build(6), 3);
-		verify(this.textExtractor).extract(new TabularRowBuilder().build(6), 2);
-		verify(this.textExtractor).extract(new TabularRowBuilder().build(6), 1);
-		verify(this.textExtractor).extract(new TabularRowBuilder().build(2), 3);
-		verify(this.textExtractor).extract(new TabularRowBuilder().build(2), 2);
-		verify(this.textExtractor).extract(new TabularRowBuilder().build(2), 1);
+		verify(this.textExtractor).extract(new TabularRowBuilder().build(4), 3);
+		verify(this.textExtractor).extract(new TabularRowBuilder().build(4), 2);
+		verify(this.textExtractor, times(2)).extract(new TabularRowBuilder().build(4), 1);
+		verify(this.textExtractor).extract(new TabularRowBuilder().build(8), 3);
+		verify(this.textExtractor).extract(new TabularRowBuilder().build(8), 2);
+		verify(this.textExtractor, times(2)).extract(new TabularRowBuilder().build(8), 1);
+	}
+
+	@Test
+	void given_date_strings_then_request_date_format_detection() {
+		when(this.tabularData.rows(anyInt())).thenReturn(new TabularRowBuilder().buildList(3));
+		when(this.projectFileConfiguration.dateColumn()).thenReturn(5);
+		when(this.textExtractor.extract(any(), anyInt())).thenReturn(Optional.empty());
+		when(this.textExtractor.extract(any(), eq(5))).thenReturn(Optional.of("::date-string::"));
+		when(this.dateFormatDetector.detect(any())).thenReturn(DateExtractor.autoDetect());
+
+		this.extractor.extract(this.tabularData);
+
+		verify(this.dateFormatDetector).detect(List.of("::date-string::", "::date-string::", "::date-string::"));
 	}
 
 	@Test
 	void given_rows_when_string_value_of_date_is_available_then_convert_to_date() {
-		when(this.tabularData.rows(anyInt()))
-			.thenReturn(new TabularRowBuilder().buildList(3));
-		when(this.textExtractor.extract(any(), anyInt()))
+		when(this.tabularData.rows(anyInt())).thenReturn(new TabularRowBuilder().buildList(2));
+		when(this.projectFileConfiguration.dateColumn()).thenReturn(1);
+		when(this.textExtractor.extract(any(), anyInt())).thenReturn(Optional.empty());
+		when(this.textExtractor.extract(any(), eq(1)))
 			.thenReturn(Optional.of("::date-1::"))
-			.thenReturn(Optional.of("::text-1::"))
-			.thenReturn(Optional.of("::amount-1::"))
 			.thenReturn(Optional.of("::date-2::"))
-			.thenReturn(Optional.of("::text-2::"))
-			.thenReturn(Optional.of("::amount-2::"))
-			.thenReturn(Optional.of("::date-3::"))
-			.thenReturn(Optional.of("::text-3::"))
-			.thenReturn(Optional.of("::amount-3::"));
+			.thenReturn(Optional.of("::date-1::"))
+			.thenReturn(Optional.of("::date-2::"));
+		DateExtractor mockDateExtractor = mock(DateExtractor.class);
+		when(this.dateFormatDetector.detect(any())).thenReturn(mockDateExtractor);
 
 		this.extractor.extract(this.tabularData);
 
-		verify(this.dateExtractor).extract("::date-1::");
-		verify(this.dateExtractor).extract("::date-2::");
-		verify(this.dateExtractor).extract("::date-3::");
+		verify(mockDateExtractor).extract("::date-1::");
+		verify(mockDateExtractor).extract("::date-2::");
 	}
 
 	@Test
 	void given_rows_when_string_value_of_amount_is_available_then_convert_to_number() {
-		when(this.tabularData.rows(anyInt()))
-			.thenReturn(new TabularRowBuilder().buildList(1));
-		when(this.textExtractor.extract(any(), anyInt()))
-			.thenReturn(Optional.of("::date::"))
-			.thenReturn(Optional.of("::text::"))
-			.thenReturn(Optional.of("::amount::"));
+		when(this.tabularData.rows(anyInt())).thenReturn(new TabularRowBuilder().buildList(1));
+		when(this.projectFileConfiguration.amountColumn()).thenReturn(3);
+		when(this.textExtractor.extract(any(), anyInt())).thenReturn(Optional.empty());
+		when(this.textExtractor.extract(any(), eq(3))).thenReturn(Optional.of("::amount::"));
+		when(this.dateFormatDetector.detect(any())).thenReturn(DateExtractor.autoDetect());
 
 		this.extractor.extract(this.tabularData);
 
@@ -109,35 +120,43 @@ class TransactionExtractorTest {
 
 	@Test
 	void given_rows_when_values_are_available_then_return_transaction_draft() {
-		when(this.tabularData.rows(anyInt()))
-			.thenReturn(new TabularRowBuilder().buildList(2));
-		when(this.textExtractor.extract(any(), anyInt()))
+		when(this.tabularData.rows(anyInt())).thenReturn(new TabularRowBuilder().buildList(2));
+		when(this.projectFileConfiguration.dateColumn()).thenReturn(1);
+		when(this.projectFileConfiguration.textColumn()).thenReturn(2);
+		when(this.projectFileConfiguration.amountColumn()).thenReturn(3);
+		when(this.textExtractor.extract(any(), eq(1)))
 			.thenReturn(Optional.of("::date-1::"))
-			.thenReturn(Optional.of("::text-1::"))
-			.thenReturn(Optional.of("::amount-1::"))
 			.thenReturn(Optional.of("::date-2::"))
-			.thenReturn(Optional.of("::text-2::"))
+			.thenReturn(Optional.of("::date-1::"))
+			.thenReturn(Optional.of("::date-2::"));
+		when(this.textExtractor.extract(any(), eq(2)))
+			.thenReturn(Optional.of("::text-1::"))
+			.thenReturn(Optional.of("::text-2::"));
+		when(this.textExtractor.extract(any(), eq(3)))
+			.thenReturn(Optional.of("::amount-1::"))
 			.thenReturn(Optional.of("::amount-2::"));
-		when(this.dateExtractor.extract(any()))
-			.thenReturn(Optional.of(FakeClock.date(6)))
-			.thenReturn(Optional.of(FakeClock.date(7)));
+		DateExtractor mockDateExtractor = mock(DateExtractor.class);
+		when(this.dateFormatDetector.detect(any())).thenReturn(mockDateExtractor);
+		when(mockDateExtractor.extract(any()))
+			.thenReturn(Optional.of(FakeClock.date(3)))
+			.thenReturn(Optional.of(FakeClock.date(9)));
 		when(this.amountExtractor.extract(any()))
-			.thenReturn(Optional.of(BigDecimal.valueOf(1.85)))
-			.thenReturn(Optional.of(BigDecimal.valueOf(6.20)));
+			.thenReturn(Optional.of(BigDecimal.valueOf(4.50)))
+			.thenReturn(Optional.of(BigDecimal.valueOf(11.30)));
 
 		List<TransactionDraft> transactionDrafts = this.extractor.extract(this.tabularData);
 
 		assertEquals(
 			Arrays.asList(
 				new TransactionDraft(
-					Optional.of(FakeClock.date(6)),
+					Optional.of(FakeClock.date(3)),
 					Optional.of("::text-1::"),
-					Optional.of(BigDecimal.valueOf(1.85))
+					Optional.of(BigDecimal.valueOf(4.50))
 				),
 				new TransactionDraft(
-					Optional.of(FakeClock.date(7)),
+					Optional.of(FakeClock.date(9)),
 					Optional.of("::text-2::"),
-					Optional.of(BigDecimal.valueOf(6.20))
+					Optional.of(BigDecimal.valueOf(11.30))
 				)
 			),
 			transactionDrafts
@@ -145,4 +164,3 @@ class TransactionExtractorTest {
 	}
 
 }
-

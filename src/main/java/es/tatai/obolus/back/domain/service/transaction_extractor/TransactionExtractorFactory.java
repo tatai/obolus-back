@@ -7,13 +7,14 @@ import lombok.RequiredArgsConstructor;
 public class TransactionExtractorFactory {
 
 	private final TextExtractor textExtractor;
+	private final DateFormatDetector dateFormatDetector;
 	private final AmountExtractor amountExtractor;
 
 	public TransactionExtractor create(ProjectFileConfiguration configuration) {
 		return new TransactionExtractor(
 			configuration,
 			this.textExtractor,
-			new DateExtractor(),
+			this.dateFormatDetector,
 			this.amountExtractor
 		);
 	}
