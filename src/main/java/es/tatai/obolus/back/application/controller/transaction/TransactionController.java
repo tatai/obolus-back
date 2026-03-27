@@ -60,6 +60,7 @@ public class TransactionController {
 		@RequestParam(name = "merchantId", required = false) List<UUID> merchantIds,
 		@RequestParam(name = "placeId", required = false) List<UUID> placeIds,
 		@RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+		@RequestParam(name = "productId", required = false) List<UUID> productIds,
 		@RequestParam(name = "comment", required = false) String comment
 	) {
 		return ResponseEntity.ok(
@@ -67,7 +68,7 @@ public class TransactionController {
 				this.listTransactionsUseCase.execute(
 					page,
 					this.appProperties.getTransactions().getPageSize(),
-					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate), Optional.ofNullable(description), Optional.ofNullable(minAmount), Optional.ofNullable(maxAmount), Optional.ofNullable(merchantIds), Optional.ofNullable(placeIds), Optional.ofNullable(categoryIds), Optional.ofNullable(comment))
+					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate), Optional.ofNullable(description), Optional.ofNullable(minAmount), Optional.ofNullable(maxAmount), Optional.ofNullable(merchantIds), Optional.ofNullable(placeIds), Optional.ofNullable(categoryIds), Optional.ofNullable(productIds), Optional.ofNullable(comment))
 				)
 			)
 		);

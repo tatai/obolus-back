@@ -23,6 +23,7 @@ class TransactionFilterTest {
 			Optional.of(List.of(FakeUuid.uuid(4), FakeUuid.uuid(9))),
 			Optional.of(List.of(FakeUuid.uuid(5), FakeUuid.uuid(7))),
 			Optional.of(List.of(FakeUuid.uuid(6), FakeUuid.uuid(8))),
+			Optional.of(List.of(FakeUuid.uuid(11), FakeUuid.uuid(13))),
 			Optional.of("::comment::")
 		);
 
@@ -34,6 +35,7 @@ class TransactionFilterTest {
 		assertEquals(Optional.of(List.of(FakeUuid.uuid(4), FakeUuid.uuid(9))), filter.merchantIds());
 		assertEquals(Optional.of(List.of(FakeUuid.uuid(5), FakeUuid.uuid(7))), filter.placeIds());
 		assertEquals(Optional.of(List.of(FakeUuid.uuid(6), FakeUuid.uuid(8))), filter.categoryIds());
+		assertEquals(Optional.of(List.of(FakeUuid.uuid(11), FakeUuid.uuid(13))), filter.productIds());
 		assertEquals(Optional.of("::comment::"), filter.comment());
 	}
 
