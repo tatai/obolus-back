@@ -1,6 +1,7 @@
 package es.tatai.obolus.back.infrastructure.repository;
 
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.exception.ResourceDeleteException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
@@ -16,10 +17,12 @@ import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity_;
 import es.tatai.tools.database_query.Page;
 import es.tatai.tools.database_query.Repository;
+import es.tatai.tools.database_query.exception.QueryDeleteException;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaDelete;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.CriteriaUpdate;
 import jakarta.persistence.criteria.Predicate;
@@ -151,6 +154,26 @@ public class LocalTransactionRepository implements TransactionRepository {
 
 		return this.localTransactionRepositoryHelper.find(id)
 			.orElseThrow(() -> new ResourceNotAvailableException("Cannot load transaction with id " + id));
+	}
+
+	@Override
+	public void delete(UUID id) throws ResourceDeleteException, ResourceNotAvailableException {
+		int affectedRows;
+		try {
+			affectedRows = this.transactionRepository.delete(
+				(CriteriaBuilder builder, CriteriaDelete<TransactionEntity> query) -> {
+					Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+					query.where(builder.equal(transaction.get(TransactionEntity_.id), id));
+				},
+				TransactionEntity.class
+			);
+		} catch(QueryDeleteException e) {
+			throw new ResourceDeleteException(e);
+		}
+
+		if(affectedRows == 0) {
+			throw new ResourceNotAvailableException("Cannot delete transaction with id " + id);
+		}
 	}
 
 	@Override

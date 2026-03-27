@@ -3,6 +3,7 @@ package es.tatai.obolus.back.infrastructure.repository;
 import es.tatai.obolus.back.FakeClock;
 import es.tatai.obolus.back.FakeUuid;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.exception.ResourceDeleteException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
@@ -19,6 +20,7 @@ import es.tatai.obolus.back.domain.util.Sha256Hasher;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntity;
 import es.tatai.obolus.back.infrastructure.entity.TransactionEntityBuilder;
 import es.tatai.tools.database_query.Repository;
+import es.tatai.tools.database_query.exception.QueryDeleteException;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
 import jakarta.persistence.Tuple;
@@ -367,6 +369,41 @@ class LocalTransactionRepositoryTest {
 				ResourceUpdateException.class, () ->
 					this.repository.update(FakeUuid.uuid(1), new TransactionUpdateInputBuilder().build(11))
 			);
+		}
+
+	}
+
+	@Nested
+	class Delete {
+
+		@InjectMocks
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@Test
+		void given_id_then_delete_transaction() throws ResourceDeleteException, ResourceNotAvailableException, QueryDeleteException {
+			when(this.transactionRepository.delete(any(), eq(TransactionEntity.class))).thenReturn(1);
+
+			this.repository.delete(FakeUuid.uuid(3));
+
+			verify(this.transactionRepository).delete(any(), eq(TransactionEntity.class));
+		}
+
+		@Test
+		void given_query_delete_exception_then_throw_resource_delete_exception() throws QueryDeleteException {
+			when(this.transactionRepository.delete(any(), eq(TransactionEntity.class)))
+				.thenThrow(new QueryDeleteException(new RuntimeException()));
+
+			assertThrows(ResourceDeleteException.class, () -> this.repository.delete(FakeUuid.uuid(6)));
+		}
+
+		@Test
+		void given_no_affected_rows_then_throw_resource_not_available_exception() throws QueryDeleteException {
+			when(this.transactionRepository.delete(any(), eq(TransactionEntity.class))).thenReturn(0);
+
+			assertThrows(ResourceNotAvailableException.class, () -> this.repository.delete(FakeUuid.uuid(14)));
 		}
 
 	}

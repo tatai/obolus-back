@@ -6,6 +6,7 @@ import es.tatai.obolus.back.domain.exception.Base64EncodingException;
 import es.tatai.obolus.back.domain.exception.InvalidTabularDataException;
 import es.tatai.obolus.back.domain.exception.ProjectConfigurationException;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.exception.ResourceDeleteException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
@@ -20,6 +21,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -110,6 +112,14 @@ public class TransactionController {
 				)
 			)
 		);
+	}
+
+	@DeleteMapping("/transactions/{id}")
+	public ResponseEntity<Void> delete(
+		@PathVariable("id") @TransactionIsAvailable UUID id
+	) throws ResourceDeleteException, ResourceNotAvailableException {
+		this.transactionRepository.delete(id);
+		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/transactions/import")

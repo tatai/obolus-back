@@ -1,6 +1,7 @@
 package es.tatai.obolus.back.domain.repository;
 
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
+import es.tatai.obolus.back.domain.exception.ResourceDeleteException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
@@ -28,6 +29,8 @@ public interface TransactionRepository {
 	Transaction create(TransactionCreateInput input) throws ResourceCreateException;
 
 	Transaction update(UUID id, TransactionUpdateInput input) throws ResourceUpdateException, ResourceNotAvailableException;
+
+	void delete(UUID id) throws ResourceDeleteException, ResourceNotAvailableException;
 
 	boolean exist(TransactionDraft draft);
 
