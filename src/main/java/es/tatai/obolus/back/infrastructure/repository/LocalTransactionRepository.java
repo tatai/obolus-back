@@ -252,6 +252,8 @@ public class LocalTransactionRepository implements TransactionRepository {
 			predicates.add(builder.lessThanOrEqualTo(transaction.get(TransactionEntity_.amount), max)));
 		filter.merchantIds().ifPresent((List<UUID> ids) ->
 			predicates.add(transaction.get(TransactionEntity_.merchantId).in(ids)));
+		filter.placeIds().ifPresent((List<UUID> ids) ->
+			predicates.add(transaction.get(TransactionEntity_.placeId).in(ids)));
 
 		return predicates;
 	}
