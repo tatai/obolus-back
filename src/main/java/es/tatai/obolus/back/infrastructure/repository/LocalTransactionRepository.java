@@ -246,6 +246,10 @@ public class LocalTransactionRepository implements TransactionRepository {
 			predicates.add(builder.lessThan(transaction.get(TransactionEntity_.date), to)));
 		filter.description().ifPresent((String desc) ->
 			predicates.add(builder.like(builder.lower(transaction.get(TransactionEntity_.text)), "%" + desc.toLowerCase() + "%")));
+		filter.minAmount().ifPresent((BigDecimal min) ->
+			predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.amount), min)));
+		filter.maxAmount().ifPresent((BigDecimal max) ->
+			predicates.add(builder.lessThanOrEqualTo(transaction.get(TransactionEntity_.amount), max)));
 
 		return predicates;
 	}

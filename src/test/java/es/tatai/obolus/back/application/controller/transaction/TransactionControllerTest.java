@@ -66,9 +66,9 @@ class TransactionControllerTest {
 			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
 				.thenReturn(new Page<>(new TransactionBuilder().buildList(6), 9, 3, 5));
 
-			this.controller.list(0, null, null, null);
+			this.controller.list(0, null, null, null, null, null);
 
-			verify(this.listTransactionsUseCase).execute(0, 50, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty()));
+			verify(this.listTransactionsUseCase).execute(0, 50, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
 		}
 
 		@Test
@@ -78,9 +78,9 @@ class TransactionControllerTest {
 			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
 				.thenReturn(new Page<>(new TransactionBuilder().buildList(2), 4, 6, 7));
 
-			this.controller.list(2, FakeClock.date(3), FakeClock.date(103), null);
+			this.controller.list(2, FakeClock.date(3), FakeClock.date(103), null, null, null);
 
-			verify(this.listTransactionsUseCase).execute(2, 25, new TransactionFilter(Optional.of(FakeClock.date(3)), Optional.of(FakeClock.date(103)), Optional.empty()));
+			verify(this.listTransactionsUseCase).execute(2, 25, new TransactionFilter(Optional.of(FakeClock.date(3)), Optional.of(FakeClock.date(103)), Optional.empty(), Optional.empty(), Optional.empty()));
 		}
 
 		@Test
@@ -90,9 +90,21 @@ class TransactionControllerTest {
 			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
 				.thenReturn(new Page<>(new TransactionBuilder().buildList(4), 1, 3, 8));
 
-			this.controller.list(1, null, null, "::description::");
+			this.controller.list(1, null, null, "::description::", null, null);
 
-			verify(this.listTransactionsUseCase).execute(1, 15, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.of("::description::")));
+			verify(this.listTransactionsUseCase).execute(1, 15, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.of("::description::"), Optional.empty(), Optional.empty()));
+		}
+
+		@Test
+		void given_amount_range_filter_then_pass_it_to_use_case() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(9).setPageSize(20));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(3), 0, 2, 11));
+
+			this.controller.list(3, null, null, null, BigDecimal.valueOf(10.00), BigDecimal.valueOf(500.00));
+
+			verify(this.listTransactionsUseCase).execute(3, 20, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(BigDecimal.valueOf(10.00)), Optional.of(BigDecimal.valueOf(500.00))));
 		}
 
 		@Test
@@ -101,7 +113,7 @@ class TransactionControllerTest {
 			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
 				.thenReturn(new Page<>(new TransactionBuilder().buildList(2), 0, 1, 2L));
 
-			this.controller.list(0, null, null, null);
+			this.controller.list(0, null, null, null, null, null);
 
 			verify(this.transactionListResponseMapper)
 				.map(new Page<>(new TransactionBuilder().buildList(2), 0, 1, 2L));
@@ -115,7 +127,7 @@ class TransactionControllerTest {
 			when(this.transactionListResponseMapper.map(any()))
 				.thenReturn(new TransactionListResponseBuilder().build(5));
 
-			ResponseEntity<TransactionListResponse> response = this.controller.list(0, null, null, null);
+			ResponseEntity<TransactionListResponse> response = this.controller.list(0, null, null, null, null, null);
 
 			assertEquals(200, response.getStatusCode().value());
 			assertEquals(new TransactionListResponseBuilder().build(5), response.getBody());
