@@ -2,9 +2,12 @@ package es.tatai.obolus.back.domain.model;
 
 import es.tatai.obolus.back.Builder;
 import es.tatai.obolus.back.FakeClock;
+import es.tatai.obolus.back.FakeUuid;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public class TransactionFilterBuilder extends Builder<TransactionFilter> {
 
@@ -15,7 +18,8 @@ public class TransactionFilterBuilder extends Builder<TransactionFilter> {
 			Optional.of(FakeClock.date(seed + 100)),
 			Optional.of("::description-" + seed + "::"),
 			Optional.of(BigDecimal.valueOf(seed / 100.0)),
-			Optional.of(BigDecimal.valueOf(100 + seed / 100.0))
+			Optional.of(BigDecimal.valueOf(100 + seed / 100.0)),
+			Optional.of(List.of(FakeUuid.uuid(seed), FakeUuid.uuid(seed + 1)))
 		);
 	}
 

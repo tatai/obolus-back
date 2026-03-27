@@ -1,9 +1,11 @@
 package es.tatai.obolus.back.domain.model;
 
 import es.tatai.obolus.back.FakeClock;
+import es.tatai.obolus.back.FakeUuid;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +19,8 @@ class TransactionFilterTest {
 			Optional.of(FakeClock.date(102)),
 			Optional.of("::description::"),
 			Optional.of(BigDecimal.valueOf(25.50)),
-			Optional.of(BigDecimal.valueOf(150.00))
+			Optional.of(BigDecimal.valueOf(150.00)),
+			Optional.of(List.of(FakeUuid.uuid(4), FakeUuid.uuid(9)))
 		);
 
 		assertEquals(Optional.of(FakeClock.date(2)), filter.fromDate());
@@ -25,6 +28,7 @@ class TransactionFilterTest {
 		assertEquals(Optional.of("::description::"), filter.description());
 		assertEquals(Optional.of(BigDecimal.valueOf(25.50)), filter.minAmount());
 		assertEquals(Optional.of(BigDecimal.valueOf(150.00)), filter.maxAmount());
+		assertEquals(Optional.of(List.of(FakeUuid.uuid(4), FakeUuid.uuid(9))), filter.merchantIds());
 	}
 
 }
