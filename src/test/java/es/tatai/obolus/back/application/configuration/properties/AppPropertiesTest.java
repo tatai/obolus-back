@@ -11,9 +11,12 @@ class AppPropertiesTest {
 
 	@Test
 	void given_values_then_return_them() {
-		AppProperties properties = new AppProperties().setTransactions(new TransactionsPropertiesBuilder().build(3));
+		AppProperties properties = new AppProperties()
+			.setTransactions(new TransactionsPropertiesBuilder().build(3))
+			.setTraining(new TrainingPropertiesBuilder().build(7));
 
 		assertEquals(new TransactionsPropertiesBuilder().build(3), properties.getTransactions());
+		assertEquals(new TrainingPropertiesBuilder().build(7), properties.getTraining());
 	}
 
 }

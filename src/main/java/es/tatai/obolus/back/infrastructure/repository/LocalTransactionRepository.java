@@ -31,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.util.Collections;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -46,6 +47,8 @@ public class LocalTransactionRepository implements TransactionRepository {
 	private final TransactionMapper transactionMapper;
 	private final Sha256Hasher sha256Hasher;
 	private final Clock clock;
+	private final int maxTrainingNamesRepetitions;
+	private final int maxTrainingCategoriesRepetitions;
 
 	@Override
 	public List<Transaction> findAll(int page, int pageSize, TransactionFilter filter) {
@@ -207,14 +210,23 @@ public class LocalTransactionRepository implements TransactionRepository {
 				query.multiselect(
 					transaction.get(TransactionEntity_.text),
 					transaction.get(TransactionEntity_.merchantId),
+					transaction.get(TransactionEntity_.placeId),
+					builder.count(transaction)
+				).groupBy(
+					transaction.get(TransactionEntity_.text),
+					transaction.get(TransactionEntity_.merchantId),
 					transaction.get(TransactionEntity_.placeId)
-				).distinct(true);
+				);
 			}
-		).stream().map((Tuple tuple) -> new TransactionNameGroup(
-			tuple.get(0, String.class),
-			tuple.get(1, UUID.class),
-			Optional.ofNullable(tuple.get(2, UUID.class))
-		)).toList();
+		).stream().flatMap((Tuple tuple) -> {
+			TransactionNameGroup group = new TransactionNameGroup(
+				tuple.get(0, String.class),
+				tuple.get(1, UUID.class),
+				Optional.ofNullable(tuple.get(2, UUID.class))
+			);
+			int copies = (int) Math.min(tuple.get(3, Long.class), this.maxTrainingNamesRepetitions);
+			return Collections.nCopies(copies, group).stream();
+		}).toList();
 	}
 
 	@Override
@@ -224,13 +236,21 @@ public class LocalTransactionRepository implements TransactionRepository {
 				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
 				query.multiselect(
 					transaction.get(TransactionEntity_.merchantId),
+					transaction.get(TransactionEntity_.categoryId),
+					builder.count(transaction)
+				).groupBy(
+					transaction.get(TransactionEntity_.merchantId),
 					transaction.get(TransactionEntity_.categoryId)
-				).distinct(true);
+				);
 			}
-		).stream().map((Tuple tuple) -> new TransactionCategoryGroup(
-			tuple.get(0, UUID.class),
-			tuple.get(1, UUID.class)
-		)).toList();
+		).stream().flatMap((Tuple tuple) -> {
+			TransactionCategoryGroup group = new TransactionCategoryGroup(
+				tuple.get(0, UUID.class),
+				tuple.get(1, UUID.class)
+			);
+			int copies = (int) Math.min(tuple.get(2, Long.class), this.maxTrainingCategoriesRepetitions);
+			return Collections.nCopies(copies, group).stream();
+		}).toList();
 	}
 
 	private List<Predicate> addFilterConditions(

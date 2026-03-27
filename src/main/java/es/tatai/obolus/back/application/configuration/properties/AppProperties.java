@@ -17,5 +17,8 @@ public class AppProperties {
 	@NotNull(message = "Transactions configuration is mandatory")
 	private TransactionsProperties transactions;
 
+	@NotNull(message = "Training configuration is mandatory")
+	private TrainingProperties training;
+
 }
 

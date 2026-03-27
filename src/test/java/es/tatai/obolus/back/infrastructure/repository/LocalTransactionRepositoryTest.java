@@ -37,6 +37,7 @@ import java.time.Clock;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -53,7 +54,6 @@ class LocalTransactionRepositoryTest {
 	@Nested
 	class FindAll {
 
-		@InjectMocks
 		private LocalTransactionRepository repository;
 
 		@Mock
@@ -61,6 +61,19 @@ class LocalTransactionRepositoryTest {
 
 		@Mock
 		private TransactionMapper transactionMapper;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
+				this.transactionMapper,
+				mock(Sha256Hasher.class),
+				Clock.fixed(FakeClock.dateTime(3).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
+			);
+		}
 
 		@Test
 		void given_page_then_load_transactions() {
@@ -122,11 +135,23 @@ class LocalTransactionRepositoryTest {
 	@Nested
 	class Count {
 
-		@InjectMocks
 		private LocalTransactionRepository repository;
 
 		@Mock
 		private Repository<TransactionEntity> transactionRepository;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
+				mock(TransactionMapper.class),
+				mock(Sha256Hasher.class),
+				Clock.fixed(FakeClock.dateTime(6).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
+			);
+		}
 
 		@Test
 		void given_filter_then_count_transactions() {
@@ -160,7 +185,6 @@ class LocalTransactionRepositoryTest {
 	@Nested
 	class Exist {
 
-		@InjectMocks
 		private LocalTransactionRepository repository;
 
 		@Mock
@@ -168,6 +192,19 @@ class LocalTransactionRepositoryTest {
 
 		@Mock
 		private Sha256Hasher sha256Hasher;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
+				mock(TransactionMapper.class),
+				this.sha256Hasher,
+				Clock.fixed(FakeClock.dateTime(8).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
+			);
+		}
 
 		@Test
 		void given_draft_when_transaction_exists_then_return_true() {
@@ -219,11 +256,23 @@ class LocalTransactionRepositoryTest {
 	@Nested
 	class Find {
 
-		@InjectMocks
 		private LocalTransactionRepository repository;
 
 		@Mock
 		private LocalTransactionRepositoryHelper localTransactionRepositoryHelper;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				mock(Repository.class),
+				this.localTransactionRepositoryHelper,
+				mock(TransactionMapper.class),
+				mock(Sha256Hasher.class),
+				Clock.fixed(FakeClock.dateTime(9).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
+			);
+		}
 
 		@Test
 		void given_id_when_transaction_exists_then_return_it() {
@@ -249,11 +298,23 @@ class LocalTransactionRepositoryTest {
 	@Nested
 	class IsValid {
 
-		@InjectMocks
 		private LocalTransactionRepository repository;
 
 		@Mock
 		private Repository<TransactionEntity> transactionRepository;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
+				mock(TransactionMapper.class),
+				mock(Sha256Hasher.class),
+				Clock.fixed(FakeClock.dateTime(11).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
+			);
+		}
 
 		@Test
 		void given_existing_id_then_return_true() {
@@ -292,7 +353,9 @@ class LocalTransactionRepositoryTest {
 				this.localTransactionRepositoryHelper,
 				mock(TransactionMapper.class),
 				this.sha256Hasher,
-				Clock.fixed(FakeClock.dateTime(2).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
+				Clock.fixed(FakeClock.dateTime(2).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
 			);
 		}
 
@@ -376,11 +439,23 @@ class LocalTransactionRepositoryTest {
 	@Nested
 	class Delete {
 
-		@InjectMocks
 		private LocalTransactionRepository repository;
 
 		@Mock
 		private Repository<TransactionEntity> transactionRepository;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
+				mock(TransactionMapper.class),
+				mock(Sha256Hasher.class),
+				Clock.fixed(FakeClock.dateTime(13).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
+			);
+		}
 
 		@Test
 		void given_id_then_delete_transaction() throws ResourceDeleteException, ResourceNotAvailableException, QueryDeleteException {
@@ -411,11 +486,23 @@ class LocalTransactionRepositoryTest {
 	@Nested
 	class FindTrainingNames {
 
-		@InjectMocks
 		private LocalTransactionRepository repository;
 
 		@Mock
 		private Repository<TransactionEntity> transactionRepository;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
+				mock(TransactionMapper.class),
+				mock(Sha256Hasher.class),
+				Clock.fixed(FakeClock.dateTime(4).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				3,
+				1
+			);
+		}
 
 		@Test
 		void given_transactions_then_return_name_groups() {
@@ -423,11 +510,13 @@ class LocalTransactionRepositoryTest {
 			when(tupleWithPlace.get(0, String.class)).thenReturn("::text-a::");
 			when(tupleWithPlace.get(1, UUID.class)).thenReturn(FakeUuid.uuid(3));
 			when(tupleWithPlace.get(2, UUID.class)).thenReturn(FakeUuid.uuid(8));
+			when(tupleWithPlace.get(3, Long.class)).thenReturn(1L);
 
 			Tuple tupleWithoutPlace = mock(Tuple.class);
 			when(tupleWithoutPlace.get(0, String.class)).thenReturn("::text-b::");
 			when(tupleWithoutPlace.get(1, UUID.class)).thenReturn(FakeUuid.uuid(6));
 			when(tupleWithoutPlace.get(2, UUID.class)).thenReturn(null);
+			when(tupleWithoutPlace.get(3, Long.class)).thenReturn(1L);
 
 			when(this.transactionRepository.execute(any())).thenReturn(List.of(tupleWithPlace, tupleWithoutPlace));
 
@@ -442,26 +531,72 @@ class LocalTransactionRepositoryTest {
 			);
 		}
 
+		@Test
+		void given_count_below_max_then_return_that_many_copies() {
+			Tuple tuple = mock(Tuple.class);
+			when(tuple.get(0, String.class)).thenReturn("::text::");
+			when(tuple.get(1, UUID.class)).thenReturn(FakeUuid.uuid(1));
+			when(tuple.get(2, UUID.class)).thenReturn(FakeUuid.uuid(2));
+			when(tuple.get(3, Long.class)).thenReturn(2L);
+
+			when(this.transactionRepository.execute(any())).thenReturn(List.of(tuple));
+
+			List<TransactionNameGroup> result = this.repository.findTrainingNames();
+
+			TransactionNameGroup expectedGroup = new TransactionNameGroup("::text::", FakeUuid.uuid(1), Optional.of(FakeUuid.uuid(2)));
+			assertEquals(List.of(expectedGroup, expectedGroup), result);
+		}
+
+		@Test
+		void given_count_above_max_then_return_max_copies() {
+			Tuple tuple = mock(Tuple.class);
+			when(tuple.get(0, String.class)).thenReturn("::text::");
+			when(tuple.get(1, UUID.class)).thenReturn(FakeUuid.uuid(1));
+			when(tuple.get(2, UUID.class)).thenReturn(FakeUuid.uuid(2));
+			when(tuple.get(3, Long.class)).thenReturn(10L);
+
+			when(this.transactionRepository.execute(any())).thenReturn(List.of(tuple));
+
+			List<TransactionNameGroup> result = this.repository.findTrainingNames();
+
+			TransactionNameGroup expectedGroup = new TransactionNameGroup("::text::", FakeUuid.uuid(1), Optional.of(FakeUuid.uuid(2)));
+			assertEquals(Collections.nCopies(3, expectedGroup), result);
+		}
+
 	}
 
 	@Nested
 	class FindTrainingCategories {
 
-		@InjectMocks
 		private LocalTransactionRepository repository;
 
 		@Mock
 		private Repository<TransactionEntity> transactionRepository;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
+				mock(TransactionMapper.class),
+				mock(Sha256Hasher.class),
+				Clock.fixed(FakeClock.dateTime(5).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				1,
+				3
+			);
+		}
 
 		@Test
 		void given_transactions_then_return_category_groups() {
 			Tuple tuple1 = mock(Tuple.class);
 			when(tuple1.get(0, UUID.class)).thenReturn(FakeUuid.uuid(2));
 			when(tuple1.get(1, UUID.class)).thenReturn(FakeUuid.uuid(9));
+			when(tuple1.get(2, Long.class)).thenReturn(1L);
 
 			Tuple tuple2 = mock(Tuple.class);
 			when(tuple2.get(0, UUID.class)).thenReturn(FakeUuid.uuid(5));
 			when(tuple2.get(1, UUID.class)).thenReturn(FakeUuid.uuid(11));
+			when(tuple2.get(2, Long.class)).thenReturn(1L);
 
 			when(this.transactionRepository.execute(any())).thenReturn(List.of(tuple1, tuple2));
 
@@ -474,6 +609,36 @@ class LocalTransactionRepositoryTest {
 				),
 				result
 			);
+		}
+
+		@Test
+		void given_count_below_max_then_return_that_many_copies() {
+			Tuple tuple = mock(Tuple.class);
+			when(tuple.get(0, UUID.class)).thenReturn(FakeUuid.uuid(3));
+			when(tuple.get(1, UUID.class)).thenReturn(FakeUuid.uuid(7));
+			when(tuple.get(2, Long.class)).thenReturn(2L);
+
+			when(this.transactionRepository.execute(any())).thenReturn(List.of(tuple));
+
+			List<TransactionCategoryGroup> result = this.repository.findTrainingCategories();
+
+			TransactionCategoryGroup expectedGroup = new TransactionCategoryGroup(FakeUuid.uuid(3), FakeUuid.uuid(7));
+			assertEquals(List.of(expectedGroup, expectedGroup), result);
+		}
+
+		@Test
+		void given_count_above_max_then_return_max_copies() {
+			Tuple tuple = mock(Tuple.class);
+			when(tuple.get(0, UUID.class)).thenReturn(FakeUuid.uuid(3));
+			when(tuple.get(1, UUID.class)).thenReturn(FakeUuid.uuid(7));
+			when(tuple.get(2, Long.class)).thenReturn(10L);
+
+			when(this.transactionRepository.execute(any())).thenReturn(List.of(tuple));
+
+			List<TransactionCategoryGroup> result = this.repository.findTrainingCategories();
+
+			TransactionCategoryGroup expectedGroup = new TransactionCategoryGroup(FakeUuid.uuid(3), FakeUuid.uuid(7));
+			assertEquals(Collections.nCopies(3, expectedGroup), result);
 		}
 
 	}
@@ -499,7 +664,9 @@ class LocalTransactionRepositoryTest {
 				mock(LocalTransactionRepositoryHelper.class),
 				this.transactionMapper,
 				this.sha256Hasher,
-				Clock.fixed(FakeClock.dateTime(7).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
+				Clock.fixed(FakeClock.dateTime(7).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
 			);
 		}
 

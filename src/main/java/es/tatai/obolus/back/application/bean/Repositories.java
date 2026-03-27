@@ -1,5 +1,6 @@
 package es.tatai.obolus.back.application.bean;
 
+import es.tatai.obolus.back.application.configuration.properties.AppProperties;
 import es.tatai.obolus.back.domain.repository.AccountRepository;
 import es.tatai.obolus.back.domain.repository.CategoryGroupRepository;
 import es.tatai.obolus.back.domain.repository.CategoryRepository;
@@ -211,9 +212,18 @@ public class Repositories {
 		LocalTransactionRepositoryHelper localTransactionRepositoryHelper,
 		TransactionMapper transactionMapper,
 		Sha256Hasher sha256Hasher,
-		Clock clock
+		Clock clock,
+		AppProperties appProperties
 	) {
-		return new LocalTransactionRepository(transactionEntityRepository, localTransactionRepositoryHelper, transactionMapper, sha256Hasher, clock);
+		return new LocalTransactionRepository(
+			transactionEntityRepository,
+			localTransactionRepositoryHelper,
+			transactionMapper,
+			sha256Hasher,
+			clock,
+			appProperties.getTraining().getMaxNamesRepetitions(),
+			appProperties.getTraining().getMaxCategoriesRepetitions()
+		);
 	}
 
 	@Bean

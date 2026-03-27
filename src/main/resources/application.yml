@@ -31,6 +31,9 @@ logbook:
 app:
   transactions:
     page-size: ${TRANSACTIONS_PAGE_SIZE:50}
+  training:
+    max-names-repetitions: ${TRAINING_MAX_NAMES_REPETITIONS:50}
+    max-categories-repetitions: ${TRAINING_MAX_CATEGORIES_REPETITIONS:50}
 
 external-services:
   prediction:
