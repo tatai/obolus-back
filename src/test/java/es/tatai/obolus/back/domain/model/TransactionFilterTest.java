@@ -21,7 +21,8 @@ class TransactionFilterTest {
 			Optional.of(BigDecimal.valueOf(25.50)),
 			Optional.of(BigDecimal.valueOf(150.00)),
 			Optional.of(List.of(FakeUuid.uuid(4), FakeUuid.uuid(9))),
-			Optional.of(List.of(FakeUuid.uuid(5), FakeUuid.uuid(7)))
+			Optional.of(List.of(FakeUuid.uuid(5), FakeUuid.uuid(7))),
+			Optional.of(List.of(FakeUuid.uuid(6), FakeUuid.uuid(8)))
 		);
 
 		assertEquals(Optional.of(FakeClock.date(2)), filter.fromDate());
@@ -31,6 +32,7 @@ class TransactionFilterTest {
 		assertEquals(Optional.of(BigDecimal.valueOf(150.00)), filter.maxAmount());
 		assertEquals(Optional.of(List.of(FakeUuid.uuid(4), FakeUuid.uuid(9))), filter.merchantIds());
 		assertEquals(Optional.of(List.of(FakeUuid.uuid(5), FakeUuid.uuid(7))), filter.placeIds());
+		assertEquals(Optional.of(List.of(FakeUuid.uuid(6), FakeUuid.uuid(8))), filter.categoryIds());
 	}
 
 }

@@ -58,14 +58,15 @@ public class TransactionController {
 		@RequestParam(name = "minAmount", required = false) BigDecimal minAmount,
 		@RequestParam(name = "maxAmount", required = false) BigDecimal maxAmount,
 		@RequestParam(name = "merchantId", required = false) List<UUID> merchantIds,
-		@RequestParam(name = "placeId", required = false) List<UUID> placeIds
+		@RequestParam(name = "placeId", required = false) List<UUID> placeIds,
+		@RequestParam(name = "categoryId", required = false) List<UUID> categoryIds
 	) {
 		return ResponseEntity.ok(
 			this.transactionListResponseMapper.map(
 				this.listTransactionsUseCase.execute(
 					page,
 					this.appProperties.getTransactions().getPageSize(),
-					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate), Optional.ofNullable(description), Optional.ofNullable(minAmount), Optional.ofNullable(maxAmount), Optional.ofNullable(merchantIds), Optional.ofNullable(placeIds))
+					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate), Optional.ofNullable(description), Optional.ofNullable(minAmount), Optional.ofNullable(maxAmount), Optional.ofNullable(merchantIds), Optional.ofNullable(placeIds), Optional.ofNullable(categoryIds))
 				)
 			)
 		);
