@@ -30,7 +30,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -51,14 +53,22 @@ public class TransactionController {
 	public ResponseEntity<TransactionListResponse> list(
 		@RequestParam(name = "page", defaultValue = "0") int page,
 		@RequestParam(name = "fromDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-		@RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate
+		@RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+		@RequestParam(name = "description", required = false) String description,
+		@RequestParam(name = "minAmount", required = false) BigDecimal minAmount,
+		@RequestParam(name = "maxAmount", required = false) BigDecimal maxAmount,
+		@RequestParam(name = "merchantId", required = false) List<UUID> merchantIds,
+		@RequestParam(name = "placeId", required = false) List<UUID> placeIds,
+		@RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+		@RequestParam(name = "productId", required = false) List<UUID> productIds,
+		@RequestParam(name = "comment", required = false) String comment
 	) {
 		return ResponseEntity.ok(
 			this.transactionListResponseMapper.map(
 				this.listTransactionsUseCase.execute(
 					page,
 					this.appProperties.getTransactions().getPageSize(),
-					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate))
+					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate), Optional.ofNullable(description), Optional.ofNullable(minAmount), Optional.ofNullable(maxAmount), Optional.ofNullable(merchantIds), Optional.ofNullable(placeIds), Optional.ofNullable(categoryIds), Optional.ofNullable(productIds), Optional.ofNullable(comment))
 				)
 			)
 		);

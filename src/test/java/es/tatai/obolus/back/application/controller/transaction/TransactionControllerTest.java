@@ -34,6 +34,7 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -66,9 +67,9 @@ class TransactionControllerTest {
 			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
 				.thenReturn(new Page<>(new TransactionBuilder().buildList(6), 9, 3, 5));
 
-			this.controller.list(0, null, null);
+			this.controller.list(0, null, null, null, null, null, null, null, null, null, null);
 
-			verify(this.listTransactionsUseCase).execute(0, 50, new TransactionFilter(Optional.empty(), Optional.empty()));
+			verify(this.listTransactionsUseCase).execute(0, 50, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
 		}
 
 		@Test
@@ -78,9 +79,93 @@ class TransactionControllerTest {
 			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
 				.thenReturn(new Page<>(new TransactionBuilder().buildList(2), 4, 6, 7));
 
-			this.controller.list(2, FakeClock.date(3), FakeClock.date(103));
+			this.controller.list(2, FakeClock.date(3), FakeClock.date(103), null, null, null, null, null, null, null, null);
 
-			verify(this.listTransactionsUseCase).execute(2, 25, new TransactionFilter(Optional.of(FakeClock.date(3)), Optional.of(FakeClock.date(103))));
+			verify(this.listTransactionsUseCase).execute(2, 25, new TransactionFilter(Optional.of(FakeClock.date(3)), Optional.of(FakeClock.date(103)), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
+		}
+
+		@Test
+		void given_description_filter_then_pass_it_to_use_case() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(7).setPageSize(15));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(4), 1, 3, 8));
+
+			this.controller.list(1, null, null, "::description::", null, null, null, null, null, null, null);
+
+			verify(this.listTransactionsUseCase).execute(1, 15, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.of("::description::"), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
+		}
+
+		@Test
+		void given_merchant_ids_filter_then_pass_it_to_use_case() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(6).setPageSize(30));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(2), 0, 1, 5));
+
+			this.controller.list(4, null, null, null, null, null, List.of(FakeUuid.uuid(11), FakeUuid.uuid(14)), null, null, null, null);
+
+			verify(this.listTransactionsUseCase).execute(4, 30, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(List.of(FakeUuid.uuid(11), FakeUuid.uuid(14))), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
+		}
+
+		@Test
+		void given_place_ids_filter_then_pass_it_to_use_case() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(8).setPageSize(35));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(3), 2, 4, 9));
+
+			this.controller.list(5, null, null, null, null, null, null, List.of(FakeUuid.uuid(16), FakeUuid.uuid(19)), null, null, null);
+
+			verify(this.listTransactionsUseCase).execute(5, 35, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(List.of(FakeUuid.uuid(16), FakeUuid.uuid(19))), Optional.empty(), Optional.empty(), Optional.empty()));
+		}
+
+		@Test
+		void given_category_ids_filter_then_pass_it_to_use_case() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(3).setPageSize(40));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(5), 6, 2, 14));
+
+			this.controller.list(7, null, null, null, null, null, null, null, List.of(FakeUuid.uuid(22), FakeUuid.uuid(25)), null, null);
+
+			verify(this.listTransactionsUseCase).execute(7, 40, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(List.of(FakeUuid.uuid(22), FakeUuid.uuid(25))), Optional.empty(), Optional.empty()));
+		}
+
+		@Test
+		void given_product_ids_filter_then_pass_it_to_use_case() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(1).setPageSize(55));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(4), 3, 7, 12));
+
+			this.controller.list(8, null, null, null, null, null, null, null, null, List.of(FakeUuid.uuid(28), FakeUuid.uuid(31)), null);
+
+			verify(this.listTransactionsUseCase).execute(8, 55, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(List.of(FakeUuid.uuid(28), FakeUuid.uuid(31))), Optional.empty()));
+		}
+
+		@Test
+		void given_comment_filter_then_pass_it_to_use_case() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(2).setPageSize(45));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(3), 5, 1, 10));
+
+			this.controller.list(6, null, null, null, null, null, null, null, null, null, "::comment::");
+
+			verify(this.listTransactionsUseCase).execute(6, 45, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of("::comment::")));
+		}
+
+		@Test
+		void given_amount_range_filter_then_pass_it_to_use_case() {
+			when(this.appProperties.getTransactions())
+				.thenReturn(new TransactionsPropertiesBuilder().build(9).setPageSize(20));
+			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(new TransactionBuilder().buildList(3), 0, 2, 11));
+
+			this.controller.list(3, null, null, null, BigDecimal.valueOf(10.00), BigDecimal.valueOf(500.00), null, null, null, null, null);
+
+			verify(this.listTransactionsUseCase).execute(3, 20, new TransactionFilter(Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(BigDecimal.valueOf(10.00)), Optional.of(BigDecimal.valueOf(500.00)), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
 		}
 
 		@Test
@@ -89,7 +174,7 @@ class TransactionControllerTest {
 			when(this.listTransactionsUseCase.execute(anyInt(), anyInt(), any()))
 				.thenReturn(new Page<>(new TransactionBuilder().buildList(2), 0, 1, 2L));
 
-			this.controller.list(0, null, null);
+			this.controller.list(0, null, null, null, null, null, null, null, null, null, null);
 
 			verify(this.transactionListResponseMapper)
 				.map(new Page<>(new TransactionBuilder().buildList(2), 0, 1, 2L));
@@ -103,7 +188,7 @@ class TransactionControllerTest {
 			when(this.transactionListResponseMapper.map(any()))
 				.thenReturn(new TransactionListResponseBuilder().build(5));
 
-			ResponseEntity<TransactionListResponse> response = this.controller.list(0, null, null);
+			ResponseEntity<TransactionListResponse> response = this.controller.list(0, null, null, null, null, null, null, null, null, null, null);
 
 			assertEquals(200, response.getStatusCode().value());
 			assertEquals(new TransactionListResponseBuilder().build(5), response.getBody());

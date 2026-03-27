@@ -244,6 +244,22 @@ public class LocalTransactionRepository implements TransactionRepository {
 			predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.date), from)));
 		filter.toDate().ifPresent((LocalDate to) ->
 			predicates.add(builder.lessThan(transaction.get(TransactionEntity_.date), to)));
+		filter.description().ifPresent((String desc) ->
+			predicates.add(builder.like(builder.lower(transaction.get(TransactionEntity_.text)), "%" + desc.toLowerCase() + "%")));
+		filter.minAmount().ifPresent((BigDecimal min) ->
+			predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.amount), min)));
+		filter.maxAmount().ifPresent((BigDecimal max) ->
+			predicates.add(builder.lessThanOrEqualTo(transaction.get(TransactionEntity_.amount), max)));
+		filter.merchantIds().ifPresent((List<UUID> ids) ->
+			predicates.add(transaction.get(TransactionEntity_.merchantId).in(ids)));
+		filter.placeIds().ifPresent((List<UUID> ids) ->
+			predicates.add(transaction.get(TransactionEntity_.placeId).in(ids)));
+		filter.categoryIds().ifPresent((List<UUID> ids) ->
+			predicates.add(transaction.get(TransactionEntity_.categoryId).in(ids)));
+		filter.productIds().ifPresent((List<UUID> ids) ->
+			predicates.add(transaction.get(TransactionEntity_.productId).in(ids)));
+		filter.comment().ifPresent((String comm) ->
+			predicates.add(builder.like(builder.lower(transaction.get(TransactionEntity_.comment)), "%" + comm.toLowerCase() + "%")));
 
 		return predicates;
 	}
