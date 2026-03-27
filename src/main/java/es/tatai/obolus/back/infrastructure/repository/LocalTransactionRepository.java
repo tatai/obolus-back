@@ -256,6 +256,8 @@ public class LocalTransactionRepository implements TransactionRepository {
 			predicates.add(transaction.get(TransactionEntity_.placeId).in(ids)));
 		filter.categoryIds().ifPresent((List<UUID> ids) ->
 			predicates.add(transaction.get(TransactionEntity_.categoryId).in(ids)));
+		filter.comment().ifPresent((String comm) ->
+			predicates.add(builder.like(builder.lower(transaction.get(TransactionEntity_.comment)), "%" + comm.toLowerCase() + "%")));
 
 		return predicates;
 	}

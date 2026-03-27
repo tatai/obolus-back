@@ -21,7 +21,8 @@ public class TransactionFilterBuilder extends Builder<TransactionFilter> {
 			Optional.of(BigDecimal.valueOf(100 + seed / 100.0)),
 			Optional.of(List.of(FakeUuid.uuid(seed), FakeUuid.uuid(seed + 1))),
 			Optional.of(List.of(FakeUuid.uuid(seed + 2), FakeUuid.uuid(seed + 3))),
-			Optional.of(List.of(FakeUuid.uuid(seed + 4), FakeUuid.uuid(seed + 5)))
+			Optional.of(List.of(FakeUuid.uuid(seed + 4), FakeUuid.uuid(seed + 5))),
+			Optional.of("::comment-" + seed + "::")
 		);
 	}
 
