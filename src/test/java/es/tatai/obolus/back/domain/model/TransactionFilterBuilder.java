@@ -11,7 +11,8 @@ public class TransactionFilterBuilder extends Builder<TransactionFilter> {
 	public TransactionFilter build(int seed) {
 		return new TransactionFilter(
 			Optional.of(FakeClock.date(seed)),
-			Optional.of(FakeClock.date(seed + 100))
+			Optional.of(FakeClock.date(seed + 100)),
+			Optional.of("::description-" + seed + "::")
 		);
 	}
 

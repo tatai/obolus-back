@@ -51,14 +51,15 @@ public class TransactionController {
 	public ResponseEntity<TransactionListResponse> list(
 		@RequestParam(name = "page", defaultValue = "0") int page,
 		@RequestParam(name = "fromDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-		@RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate
+		@RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+		@RequestParam(name = "description", required = false) String description
 	) {
 		return ResponseEntity.ok(
 			this.transactionListResponseMapper.map(
 				this.listTransactionsUseCase.execute(
 					page,
 					this.appProperties.getTransactions().getPageSize(),
-					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate))
+					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate), Optional.ofNullable(description))
 				)
 			)
 		);

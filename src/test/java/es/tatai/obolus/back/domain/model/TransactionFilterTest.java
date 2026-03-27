@@ -13,6 +13,7 @@ class TransactionFilterTest {
 	void given_from_date_then_store_it() {
 		TransactionFilter filter = new TransactionFilter(
 			Optional.of(FakeClock.date(2)),
+			Optional.empty(),
 			Optional.empty()
 		);
 
@@ -23,10 +24,22 @@ class TransactionFilterTest {
 	void given_to_date_then_store_it() {
 		TransactionFilter filter = new TransactionFilter(
 			Optional.empty(),
-			Optional.of(FakeClock.date(102))
+			Optional.of(FakeClock.date(102)),
+			Optional.empty()
 		);
 
 		assertEquals(Optional.of(FakeClock.date(102)), filter.toDate());
+	}
+
+	@Test
+	void given_description_then_store_it() {
+		TransactionFilter filter = new TransactionFilter(
+			Optional.empty(),
+			Optional.empty(),
+			Optional.of("::description::")
+		);
+
+		assertEquals(Optional.of("::description::"), filter.description());
 	}
 
 }
