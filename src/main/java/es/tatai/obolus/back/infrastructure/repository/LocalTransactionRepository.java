@@ -6,6 +6,7 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionCategoryGroup;
+import es.tatai.obolus.back.domain.model.TransactionCategoryMonthTotal;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionFilter;
@@ -25,8 +26,10 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaDelete;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.CriteriaUpdate;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
@@ -251,6 +254,43 @@ public class LocalTransactionRepository implements TransactionRepository {
 			int copies = (int) Math.min(tuple.get(2, Long.class), this.maxTrainingCategoriesRepetitions);
 			return Collections.nCopies(copies, group).stream();
 		}).toList();
+	}
+
+	@Override
+	public List<TransactionCategoryMonthTotal> aggregateCategoryTotalsByMonth(LocalDate fromDate, LocalDate toDate) {
+		return this.transactionRepository.execute(
+			(CriteriaBuilder builder, CriteriaQuery<Tuple> query) -> {
+				HibernateCriteriaBuilder hibernateBuilder = (HibernateCriteriaBuilder) builder;
+				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
+				Expression<Integer> year = hibernateBuilder.year(transaction.get(TransactionEntity_.date));
+				Expression<Integer> month = hibernateBuilder.month(transaction.get(TransactionEntity_.date));
+
+				query.multiselect(
+					transaction.get(TransactionEntity_.categoryId),
+					year,
+					month,
+					builder.sum(transaction.get(TransactionEntity_.amount))
+				).where(
+					builder.and(
+						builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.date), fromDate),
+						builder.lessThan(transaction.get(TransactionEntity_.date), toDate)
+					)
+				).groupBy(
+					transaction.get(TransactionEntity_.categoryId),
+					year,
+					month
+				).orderBy(
+					builder.asc(year),
+					builder.asc(month),
+					builder.asc(transaction.get(TransactionEntity_.categoryId))
+				);
+			}
+		).stream().map((Tuple tuple) -> new TransactionCategoryMonthTotal(
+			tuple.get(0, UUID.class),
+			tuple.get(1, Integer.class),
+			tuple.get(2, Integer.class),
+			tuple.get(3, BigDecimal.class)
+		)).toList();
 	}
 
 	private List<Predicate> addFilterConditions(

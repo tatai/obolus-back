@@ -6,12 +6,14 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionCategoryGroup;
+import es.tatai.obolus.back.domain.model.TransactionCategoryMonthTotal;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionFilter;
 import es.tatai.obolus.back.domain.model.TransactionNameGroup;
 import es.tatai.obolus.back.domain.model.TransactionUpdateInput;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,5 +39,7 @@ public interface TransactionRepository {
 	List<TransactionNameGroup> findTrainingNames();
 
 	List<TransactionCategoryGroup> findTrainingCategories();
+
+	List<TransactionCategoryMonthTotal> aggregateCategoryTotalsByMonth(LocalDate fromDate, LocalDate toDate);
 
 }

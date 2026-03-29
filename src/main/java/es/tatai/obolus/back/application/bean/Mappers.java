@@ -1,6 +1,7 @@
 package es.tatai.obolus.back.application.bean;
 
 import es.tatai.obolus.back.application.controller.account.AccountResponseMapper;
+import es.tatai.obolus.back.application.controller.analytics.CategoryMonthlyTotalResponseMapper;
 import es.tatai.obolus.back.application.controller.catalog.CatalogAccountResponseMapper;
 import es.tatai.obolus.back.application.controller.catalog.CatalogCategoryGroupResponseMapper;
 import es.tatai.obolus.back.application.controller.catalog.CatalogCategoryResponseMapper;
@@ -32,6 +33,11 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class Mappers {
+
+	@Bean
+	public CategoryMonthlyTotalResponseMapper categoryMonthlyTotalResponseMapper() {
+		return new CategoryMonthlyTotalResponseMapper();
+	}
 
 	@Bean
 	public AccountMapper accountMapper() {
