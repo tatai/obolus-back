@@ -9,6 +9,7 @@ import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Transaction;
 import es.tatai.obolus.back.domain.model.TransactionBuilder;
 import es.tatai.obolus.back.domain.model.TransactionCategoryGroup;
+import es.tatai.obolus.back.domain.model.TransactionCategoryMonthTotal;
 import es.tatai.obolus.back.domain.model.TransactionCreateInput;
 import es.tatai.obolus.back.domain.model.TransactionDraft;
 import es.tatai.obolus.back.domain.model.TransactionDraftBuilder;
@@ -34,6 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Arrays;
@@ -748,6 +750,71 @@ class LocalTransactionRepositoryTest {
 						Optional.empty()
 					))
 			);
+		}
+
+	}
+
+	@Nested
+	class AggregateCategoryTotalsByMonth {
+
+		private LocalTransactionRepository repository;
+
+		@Mock
+		private Repository<TransactionEntity> transactionRepository;
+
+		@BeforeEach
+		void setUp() {
+			this.repository = new LocalTransactionRepository(
+				this.transactionRepository,
+				mock(LocalTransactionRepositoryHelper.class),
+				mock(TransactionMapper.class),
+				mock(Sha256Hasher.class),
+				Clock.fixed(FakeClock.dateTime(6).toInstant(ZoneOffset.UTC), ZoneId.of("UTC")),
+				0,
+				0
+			);
+		}
+
+		@Test
+		void given_date_range_then_return_aggregated_totals() {
+			Tuple tuple1 = mock(Tuple.class);
+			when(tuple1.get(0, UUID.class)).thenReturn(FakeUuid.uuid(5));
+			when(tuple1.get(1, Integer.class)).thenReturn(2024);
+			when(tuple1.get(2, Integer.class)).thenReturn(3);
+			when(tuple1.get(3, BigDecimal.class)).thenReturn(BigDecimal.valueOf(450.00));
+
+			Tuple tuple2 = mock(Tuple.class);
+			when(tuple2.get(0, UUID.class)).thenReturn(FakeUuid.uuid(11));
+			when(tuple2.get(1, Integer.class)).thenReturn(2024);
+			when(tuple2.get(2, Integer.class)).thenReturn(6);
+			when(tuple2.get(3, BigDecimal.class)).thenReturn(BigDecimal.valueOf(980.00));
+
+			when(this.transactionRepository.execute(any())).thenReturn(List.of(tuple1, tuple2));
+
+			List<TransactionCategoryMonthTotal> result = this.repository.aggregateCategoryTotalsByMonth(
+				LocalDate.of(2024, 1, 1),
+				LocalDate.of(2025, 1, 1)
+			);
+
+			assertEquals(
+				List.of(
+					new TransactionCategoryMonthTotal(FakeUuid.uuid(5), 2024, 3, BigDecimal.valueOf(450.00)),
+					new TransactionCategoryMonthTotal(FakeUuid.uuid(11), 2024, 6, BigDecimal.valueOf(980.00))
+				),
+				result
+			);
+		}
+
+		@Test
+		void given_empty_result_then_return_empty_list() {
+			when(this.transactionRepository.execute(any())).thenReturn(List.of());
+
+			List<TransactionCategoryMonthTotal> result = this.repository.aggregateCategoryTotalsByMonth(
+				LocalDate.of(2023, 6, 1),
+				LocalDate.of(2024, 6, 1)
+			);
+
+			assertEquals(List.of(), result);
 		}
 
 	}
