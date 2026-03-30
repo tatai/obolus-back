@@ -60,6 +60,11 @@ class DateExtractorTest {
 		}
 
 		@Test
+		void given_iso_format_datetime_then_parse_date_part() {
+			assertEquals(Optional.of(LocalDate.of(2026, 2, 10)), this.dateExtractor.extract("2026-02-10 18:36:57"));
+		}
+
+		@Test
 		void given_unparseable_value_then_return_empty() {
 			assertEquals(Optional.empty(), this.dateExtractor.extract("::invalid-date::"));
 		}
@@ -94,6 +99,11 @@ class DateExtractorTest {
 		@Test
 		void given_european_short_year_format_date_then_parse_value() {
 			assertEquals(Optional.of(LocalDate.of(2024, 9, 7)), this.dateExtractor.extract("7/9/24"));
+		}
+
+		@Test
+		void given_iso_format_datetime_then_parse_date_part() {
+			assertEquals(Optional.of(LocalDate.of(2025, 6, 3)), this.dateExtractor.extract("2025-06-03 09:14:22"));
 		}
 
 		@Test
@@ -136,6 +146,11 @@ class DateExtractorTest {
 		@Test
 		void given_american_short_year_format_date_then_parse_value() {
 			assertEquals(Optional.of(LocalDate.of(2023, 4, 28)), this.dateExtractor.extract("4/28/23"));
+		}
+
+		@Test
+		void given_iso_format_datetime_then_parse_date_part() {
+			assertEquals(Optional.of(LocalDate.of(2024, 12, 1)), this.dateExtractor.extract("2024-12-01 23:59:00"));
 		}
 
 		@Test
