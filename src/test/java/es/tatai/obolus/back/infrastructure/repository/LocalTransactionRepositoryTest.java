@@ -249,8 +249,7 @@ class LocalTransactionRepositoryTest {
 				Optional.of(BigDecimal.valueOf(15.0))
 			));
 
-			verify(this.sha256Hasher).hash(FakeClock.date(23).toString() + "::text::" + BigDecimal.valueOf(15.0)
-				.toPlainString());
+			verify(this.sha256Hasher).hash(FakeClock.date(23).toString() + "::text::" + "15.0000");
 		}
 
 	}
@@ -394,8 +393,7 @@ class LocalTransactionRepositoryTest {
 				)
 			);
 
-			verify(this.sha256Hasher).hash(FakeClock.date(3).toString() + "::text::" + BigDecimal.valueOf(30.00)
-				.toPlainString());
+			verify(this.sha256Hasher).hash(FakeClock.date(3).toString() + "::text::" + "30.0000");
 		}
 
 		@Test
@@ -707,8 +705,7 @@ class LocalTransactionRepositoryTest {
 				Optional.of("::comment::")
 			));
 
-			verify(this.sha256Hasher).hash(FakeClock.date(1).toString() + "::text::" + BigDecimal.valueOf(42.50)
-				.toPlainString());
+			verify(this.sha256Hasher).hash(FakeClock.date(1).toString() + "::text::" + "42.5000");
 		}
 
 		@Test

@@ -33,6 +33,7 @@ import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.util.Collections;
 import java.time.LocalDate;
@@ -202,7 +203,7 @@ public class LocalTransactionRepository implements TransactionRepository {
 	}
 
 	private String hashFor(LocalDate date, String text, BigDecimal amount) {
-		return this.sha256Hasher.hash(date.toString() + text + amount.toPlainString());
+		return this.sha256Hasher.hash(date.toString() + text + amount.setScale(4, RoundingMode.HALF_UP).toPlainString());
 	}
 
 	@Override
