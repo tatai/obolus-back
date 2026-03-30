@@ -95,7 +95,7 @@ class ProcessTransactionsFileUseCaseTest {
 			.thenReturn(Optional.of(new ProductConfiguration(
 				FakeUuid.uuid(3),
 				"::file-type::",
-				new ProjectFileConfiguration(4, 3, 7, 2, 't')
+				new ProjectFileConfiguration(4, 3, 7, 2, 't', Optional.empty())
 			)));
 		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
@@ -140,14 +140,14 @@ class ProcessTransactionsFileUseCaseTest {
 			.thenReturn(Optional.of(new ProductConfiguration(
 				FakeUuid.uuid(5),
 				"::file-type-5::",
-				new ProjectFileConfiguration(5, 105, 205, 305, 'F')
+				new ProjectFileConfiguration(5, 105, 205, 305, 'F', Optional.empty())
 			)));
 		when(this.tabularDataParserFactory.create(any())).thenReturn(this.tabularDataParser);
 		when(this.transactionExtractorFactory.create(any())).thenReturn(this.transactionExtractor);
 
 		this.useCase.execute(FakeUuid.uuid(3), "::file-content::".getBytes());
 
-		verify(this.transactionExtractorFactory).create(new ProjectFileConfiguration(5, 105, 205, 305, 'F'));
+		verify(this.transactionExtractorFactory).create(new ProjectFileConfiguration(5, 105, 205, 305, 'F', Optional.empty()));
 	}
 
 	@Test

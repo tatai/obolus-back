@@ -11,7 +11,8 @@ public class ProjectFileConfigurationResponseBuilder extends Builder<ProjectFile
 			seed + 100,
 			seed + 200,
 			seed + 300,
-			(char) ('A' + (seed % 26))
+			(char) ('A' + (seed % 26)),
+			null
 		);
 	}
 

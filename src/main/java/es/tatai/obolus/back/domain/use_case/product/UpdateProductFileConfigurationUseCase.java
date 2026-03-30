@@ -32,7 +32,8 @@ public class UpdateProductFileConfigurationUseCase {
 				input.dateColumn(),
 				input.textColumn(),
 				input.amountColumn(),
-				separator
+				separator,
+				input.feeColumn()
 			)
 		);
 	}

@@ -218,7 +218,7 @@ class LocalProductRepositoryTest {
 					)
 				);
 			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
-				.thenReturn(new ProjectFileConfigurationEntity(2, 3, 4, 7, 'w'));
+				.thenReturn(new ProjectFileConfigurationEntity(2, 3, 4, 7, 'w', null));
 
 			Optional<ProductConfiguration> configuration = this.repository.configuration(FakeUuid.uuid(7));
 
@@ -226,7 +226,7 @@ class LocalProductRepositoryTest {
 				Optional.of(new ProductConfiguration(
 					FakeUuid.uuid(1),
 					"::file-type::",
-					new ProjectFileConfiguration(2, 3, 4, 7, 'w')
+					new ProjectFileConfiguration(2, 3, 4, 7, 'w', Optional.empty())
 				)),
 				configuration
 			);
@@ -461,11 +461,11 @@ class LocalProductRepositoryTest {
 			this.repository.updateConfiguration(
 				FakeUuid.uuid(4),
 				"csv",
-				new ProjectFileConfiguration(1, 2, 3, 4, 'S')
+				new ProjectFileConfiguration(1, 2, 3, 4, 'S', Optional.empty())
 			);
 
 			verify(this.jsonHydrator).dehydrate(
-				new ProjectFileConfigurationEntity(1, 2, 3, 4, 'S')
+				new ProjectFileConfigurationEntity(1, 2, 3, 4, 'S', null)
 			);
 		}
 
@@ -485,7 +485,7 @@ class LocalProductRepositoryTest {
 			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
 				.thenReturn(new ProjectFileConfigurationEntityBuilder().build(3));
 
-			this.repository.updateConfiguration(FakeUuid.uuid(9), "xlsx", new ProjectFileConfiguration(5, 6, 7, 8, 'T'));
+			this.repository.updateConfiguration(FakeUuid.uuid(9), "xlsx", new ProjectFileConfiguration(5, 6, 7, 8, 'T', Optional.empty()));
 
 			verify(this.productRepository).update(any(), eq(ProductEntity.class));
 		}
@@ -496,7 +496,7 @@ class LocalProductRepositoryTest {
 
 			assertThrows(
 				ResourceUpdateException.class,
-				() -> this.repository.updateConfiguration(FakeUuid.uuid(2), "csv", new ProjectFileConfiguration(0, 1, 2, 3, 'A'))
+				() -> this.repository.updateConfiguration(FakeUuid.uuid(2), "csv", new ProjectFileConfiguration(0, 1, 2, 3, 'A', Optional.empty()))
 			);
 		}
 
@@ -507,7 +507,7 @@ class LocalProductRepositoryTest {
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.repository.updateConfiguration(FakeUuid.uuid(7), "xlsx", new ProjectFileConfiguration(1, 2, 3, 4, 'B'))
+				() -> this.repository.updateConfiguration(FakeUuid.uuid(7), "xlsx", new ProjectFileConfiguration(1, 2, 3, 4, 'B', Optional.empty()))
 			);
 		}
 
@@ -527,7 +527,7 @@ class LocalProductRepositoryTest {
 			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
 				.thenReturn(new ProjectFileConfigurationEntityBuilder().build(4));
 
-			this.repository.updateConfiguration(FakeUuid.uuid(8), "csv", new ProjectFileConfiguration(2, 3, 4, 5, 'C'));
+			this.repository.updateConfiguration(FakeUuid.uuid(8), "csv", new ProjectFileConfiguration(2, 3, 4, 5, 'C', Optional.empty()));
 
 			verify(this.productRepository).fetchOne(any());
 		}
@@ -546,19 +546,19 @@ class LocalProductRepositoryTest {
 				);
 			when(this.jsonHydrator.dehydrate(any())).thenReturn("::json::");
 			when(this.jsonHydrator.hydrate(any(), eq(ProjectFileConfigurationEntity.class)))
-				.thenReturn(new ProjectFileConfigurationEntity(5, 6, 7, 8, 'D'));
+				.thenReturn(new ProjectFileConfigurationEntity(5, 6, 7, 8, 'D', null));
 
 			ProductConfiguration configuration = this.repository.updateConfiguration(
 				FakeUuid.uuid(1),
 				"xlsx",
-				new ProjectFileConfiguration(5, 6, 7, 8, 'D')
+				new ProjectFileConfiguration(5, 6, 7, 8, 'D', Optional.empty())
 			);
 
 			assertEquals(
 				new ProductConfiguration(
 					FakeUuid.uuid(3),
 					"xlsx",
-					new ProjectFileConfiguration(5, 6, 7, 8, 'D')
+					new ProjectFileConfiguration(5, 6, 7, 8, 'D', Optional.empty())
 				),
 				configuration
 			);

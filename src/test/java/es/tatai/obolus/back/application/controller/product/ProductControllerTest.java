@@ -316,7 +316,7 @@ class ProductControllerTest {
 			verify(this.updateProductFileConfigurationUseCase).execute(
 				FakeUuid.uuid(4),
 				"csv",
-				new UpdateProductFileConfigurationInput(1, 2, 3, 4, ",")
+				new UpdateProductFileConfigurationInput(1, 2, 3, 4, ",", Optional.empty())
 			);
 		}
 
@@ -337,7 +337,7 @@ class ProductControllerTest {
 			verify(this.updateProductFileConfigurationUseCase).execute(
 				FakeUuid.uuid(9),
 				"xlsx",
-				new UpdateProductFileConfigurationInput(5, 6, 7, 8, null)
+				new UpdateProductFileConfigurationInput(5, 6, 7, 8, null, Optional.empty())
 			);
 		}
 

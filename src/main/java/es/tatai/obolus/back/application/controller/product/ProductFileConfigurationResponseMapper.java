@@ -16,7 +16,8 @@ public class ProductFileConfigurationResponseMapper {
 				fileConfiguration.dateColumn(),
 				fileConfiguration.textColumn(),
 				fileConfiguration.amountColumn(),
-				fileConfiguration.separator()
+				fileConfiguration.separator(),
+				fileConfiguration.feeColumn().orElse(null)
 			)
 		);
 	}

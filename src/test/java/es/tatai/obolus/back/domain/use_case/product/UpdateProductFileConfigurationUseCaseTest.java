@@ -15,6 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,13 +39,13 @@ class UpdateProductFileConfigurationUseCaseTest {
 		this.useCase.execute(
 			FakeUuid.uuid(5),
 			"csv",
-			new UpdateProductFileConfigurationInput(1, 2, 3, 4, ",")
+			new UpdateProductFileConfigurationInput(1, 2, 3, 4, ",", Optional.empty())
 		);
 
 		verify(this.productRepository).updateConfiguration(
 			FakeUuid.uuid(5),
 			"csv",
-			new ProjectFileConfiguration(1, 2, 3, 4, ',')
+			new ProjectFileConfiguration(1, 2, 3, 4, ',', Optional.empty())
 		);
 	}
 
@@ -54,13 +56,13 @@ class UpdateProductFileConfigurationUseCaseTest {
 		this.useCase.execute(
 			FakeUuid.uuid(2),
 			"xlsx",
-			new UpdateProductFileConfigurationInput(6, 7, 8, 9, null)
+			new UpdateProductFileConfigurationInput(6, 7, 8, 9, null, Optional.empty())
 		);
 
 		verify(this.productRepository).updateConfiguration(
 			FakeUuid.uuid(2),
 			"xlsx",
-			new ProjectFileConfiguration(6, 7, 8, 9, ',')
+			new ProjectFileConfiguration(6, 7, 8, 9, ',', Optional.empty())
 		);
 	}
 

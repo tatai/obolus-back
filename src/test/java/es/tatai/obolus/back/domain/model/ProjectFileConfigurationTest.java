@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(MockitoExtension.class)
@@ -16,7 +18,8 @@ class ProjectFileConfigurationTest {
 			2,
 			8,
 			6,
-			'c'
+			'c',
+			Optional.empty()
 		);
 
 		assertEquals(5, projectFileConfiguration.startRow());
@@ -24,6 +27,7 @@ class ProjectFileConfigurationTest {
 		assertEquals(8, projectFileConfiguration.textColumn());
 		assertEquals(6, projectFileConfiguration.amountColumn());
 		assertEquals('c', projectFileConfiguration.separator());
+		assertEquals(Optional.empty(), projectFileConfiguration.feeColumn());
 	}
 
 }

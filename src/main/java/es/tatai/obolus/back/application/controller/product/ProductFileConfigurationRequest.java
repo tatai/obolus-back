@@ -43,4 +43,7 @@ public class ProductFileConfigurationRequest {
 	@JsonProperty("separator")
 	private String separator;
 
+	@JsonProperty("feeColumn")
+	private Integer feeColumn;
+
 }

@@ -7,6 +7,8 @@ import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Product;
 import es.tatai.obolus.back.domain.model.UpdateProductFileConfigurationInput;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
+
+import java.util.Optional;
 import es.tatai.obolus.back.domain.use_case.product.UpdateProductFileConfigurationUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -90,7 +92,8 @@ public class ProductController {
 					request.getDateColumn(),
 					request.getTextColumn(),
 					request.getAmountColumn(),
-					request.getSeparator()
+					request.getSeparator(),
+					Optional.ofNullable(request.getFeeColumn())
 				)
 			)
 		));

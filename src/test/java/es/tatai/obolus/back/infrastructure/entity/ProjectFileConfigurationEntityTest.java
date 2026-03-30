@@ -16,7 +16,8 @@ class ProjectFileConfigurationEntityTest {
 			7,
 			4,
 			3,
-			'a'
+			'a',
+			null
 		);
 
 		assertEquals(2, entity.startRow());
@@ -24,6 +25,7 @@ class ProjectFileConfigurationEntityTest {
 		assertEquals(4, entity.textColumn());
 		assertEquals(3, entity.amountColumn());
 		assertEquals('a', entity.separator());
+		assertEquals(null, entity.feeColumn());
 	}
 
 }

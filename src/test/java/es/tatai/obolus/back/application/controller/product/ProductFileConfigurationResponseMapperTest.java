@@ -5,6 +5,8 @@ import es.tatai.obolus.back.domain.model.ProductConfiguration;
 import es.tatai.obolus.back.domain.model.ProjectFileConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ProductFileConfigurationResponseMapperTest {
@@ -17,7 +19,7 @@ class ProductFileConfigurationResponseMapperTest {
 			new ProductConfiguration(
 				FakeUuid.uuid(3),
 				"csv",
-				new ProjectFileConfiguration(1, 2, 3, 4, 'S')
+				new ProjectFileConfiguration(1, 2, 3, 4, 'S', Optional.empty())
 			)
 		);
 
@@ -30,7 +32,7 @@ class ProductFileConfigurationResponseMapperTest {
 			new ProductConfiguration(
 				FakeUuid.uuid(7),
 				"xlsx",
-				new ProjectFileConfiguration(5, 6, 7, 8, 'T')
+				new ProjectFileConfiguration(5, 6, 7, 8, 'T', Optional.empty())
 			)
 		);
 
@@ -43,12 +45,12 @@ class ProductFileConfigurationResponseMapperTest {
 			new ProductConfiguration(
 				FakeUuid.uuid(9),
 				"csv",
-				new ProjectFileConfiguration(2, 4, 6, 8, 'W')
+				new ProjectFileConfiguration(2, 4, 6, 8, 'W', Optional.empty())
 			)
 		);
 
 		assertEquals(
-			new ProjectFileConfigurationResponse(2, 4, 6, 8, 'W'),
+			new ProjectFileConfigurationResponse(2, 4, 6, 8, 'W', null),
 			response.configuration()
 		);
 	}
