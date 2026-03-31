@@ -65,6 +65,21 @@ class DateExtractorTest {
 		}
 
 		@Test
+		void given_named_month_english_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2025, 8, 15)), this.dateExtractor.extract("15 Aug 2025"));
+		}
+
+		@Test
+		void given_named_month_spanish_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2026, 2, 23)), this.dateExtractor.extract("23 feb 2026"));
+		}
+
+		@Test
+		void given_named_month_spanish_locale_only_abbreviation_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2024, 8, 5)), this.dateExtractor.extract("5 ago 2024"));
+		}
+
+		@Test
 		void given_unparseable_value_then_return_empty() {
 			assertEquals(Optional.empty(), this.dateExtractor.extract("::invalid-date::"));
 		}
@@ -117,6 +132,16 @@ class DateExtractorTest {
 		}
 
 		@Test
+		void given_named_month_english_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2023, 11, 9)), this.dateExtractor.extract("9 Nov 2023"));
+		}
+
+		@Test
+		void given_named_month_spanish_format_date_then_parse_value() {
+			assertEquals(Optional.of(LocalDate.of(2025, 1, 17)), this.dateExtractor.extract("17 ene 2025"));
+		}
+
+		@Test
 		void given_unparseable_value_then_return_empty() {
 			assertEquals(Optional.empty(), this.dateExtractor.extract("::invalid-date::"));
 		}
@@ -166,6 +191,11 @@ class DateExtractorTest {
 		@Test
 		void given_european_short_year_only_date_then_return_empty() {
 			assertEquals(Optional.empty(), this.dateExtractor.extract("28/4/25"));
+		}
+
+		@Test
+		void given_named_month_format_date_then_return_empty() {
+			assertEquals(Optional.empty(), this.dateExtractor.extract("23 feb 2026"));
 		}
 
 		@Test
