@@ -21,6 +21,8 @@
 		<flyway.version>11.20.2</flyway.version>
 		<database-query.version>1.0.0</database-query.version>
 		<apache-poi.version>5.3.0</apache-poi.version>
+		<commons-csv.version>1.12.0</commons-csv.version>
+		<commons-io.version>2.17.0</commons-io.version>
 		<jakarta-persistence-api.version>3.1.0</jakarta-persistence-api.version>
 		<jakarta-annotation-api.version>2.1.1</jakarta-annotation-api.version>
 		<jakarta-xml.version>3.0.1</jakarta-xml.version>
@@ -210,6 +212,18 @@
 			<groupId>org.apache.poi</groupId>
 			<artifactId>poi-ooxml</artifactId>
 			<version>${apache-poi.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-csv</artifactId>
+			<version>${commons-csv.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<version>${commons-io.version}</version>
 		</dependency>
 
 		<dependency>
