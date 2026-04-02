@@ -29,16 +29,16 @@ import jakarta.persistence.criteria.CriteriaUpdate;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
-import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
-import java.util.Collections;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -130,7 +130,10 @@ public class LocalTransactionRepository implements TransactionRepository {
 	}
 
 	@Override
-	public Transaction update(UUID id, TransactionUpdateInput input) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Transaction update(
+		UUID id,
+		TransactionUpdateInput input
+	) throws ResourceUpdateException, ResourceNotAvailableException {
 		String hash = this.hashFor(input.date(), input.text(), input.amount());
 		int affectedRows;
 		try {
@@ -203,7 +206,8 @@ public class LocalTransactionRepository implements TransactionRepository {
 	}
 
 	private String hashFor(LocalDate date, String text, BigDecimal amount) {
-		return this.sha256Hasher.hash(date.toString() + text + amount.setScale(4, RoundingMode.HALF_UP).toPlainString());
+		return this.sha256Hasher.hash(date.toString() + text + amount.setScale(4, RoundingMode.HALF_UP)
+			.toPlainString());
 	}
 
 	@Override
@@ -228,7 +232,7 @@ public class LocalTransactionRepository implements TransactionRepository {
 				tuple.get(1, UUID.class),
 				Optional.ofNullable(tuple.get(2, UUID.class))
 			);
-			int copies = (int) Math.min(tuple.get(3, Long.class), this.maxTrainingNamesRepetitions);
+			int copies = (int)Math.min(tuple.get(3, Long.class), this.maxTrainingNamesRepetitions);
 			return Collections.nCopies(copies, group).stream();
 		}).toList();
 	}
@@ -252,7 +256,7 @@ public class LocalTransactionRepository implements TransactionRepository {
 				tuple.get(0, UUID.class),
 				tuple.get(1, UUID.class)
 			);
-			int copies = (int) Math.min(tuple.get(2, Long.class), this.maxTrainingCategoriesRepetitions);
+			int copies = (int)Math.min(tuple.get(2, Long.class), this.maxTrainingCategoriesRepetitions);
 			return Collections.nCopies(copies, group).stream();
 		}).toList();
 	}
@@ -261,7 +265,7 @@ public class LocalTransactionRepository implements TransactionRepository {
 	public List<TransactionCategoryMonthTotal> aggregateCategoryTotalsByMonth(LocalDate fromDate, LocalDate toDate) {
 		return this.transactionRepository.execute(
 			(CriteriaBuilder builder, CriteriaQuery<Tuple> query) -> {
-				HibernateCriteriaBuilder hibernateBuilder = (HibernateCriteriaBuilder) builder;
+				HibernateCriteriaBuilder hibernateBuilder = (HibernateCriteriaBuilder)builder;
 				Root<TransactionEntity> transaction = query.from(TransactionEntity.class);
 				Expression<Integer> year = hibernateBuilder.year(transaction.get(TransactionEntity_.date));
 				Expression<Integer> month = hibernateBuilder.month(transaction.get(TransactionEntity_.date));
@@ -306,7 +310,10 @@ public class LocalTransactionRepository implements TransactionRepository {
 		filter.toDate().ifPresent((LocalDate to) ->
 			predicates.add(builder.lessThan(transaction.get(TransactionEntity_.date), to)));
 		filter.description().ifPresent((String desc) ->
-			predicates.add(builder.like(builder.lower(transaction.get(TransactionEntity_.text)), "%" + desc.toLowerCase() + "%")));
+			predicates.add(builder.like(
+				builder.lower(transaction.get(TransactionEntity_.text)),
+				"%" + desc.toLowerCase() + "%"
+			)));
 		filter.minAmount().ifPresent((BigDecimal min) ->
 			predicates.add(builder.greaterThanOrEqualTo(transaction.get(TransactionEntity_.amount), min)));
 		filter.maxAmount().ifPresent((BigDecimal max) ->
@@ -320,7 +327,10 @@ public class LocalTransactionRepository implements TransactionRepository {
 		filter.productIds().ifPresent((List<UUID> ids) ->
 			predicates.add(transaction.get(TransactionEntity_.productId).in(ids)));
 		filter.comment().ifPresent((String comm) ->
-			predicates.add(builder.like(builder.lower(transaction.get(TransactionEntity_.comment)), "%" + comm.toLowerCase() + "%")));
+			predicates.add(builder.like(
+				builder.lower(transaction.get(TransactionEntity_.comment)),
+				"%" + comm.toLowerCase() + "%"
+			)));
 
 		return predicates;
 	}

@@ -71,11 +71,13 @@ public class CategoryController {
 	) throws ResourceUpdateException, ResourceNotAvailableException {
 		return ResponseEntity.ok(
 			this.categoryResponseMapper.map(
-				this.categoryRepository.update(id, new CategoryUpdateInput(
-					request.getName(),
-					request.getCategoryGroup().get().id(),
-					request.getExpense()
-				))
+				this.categoryRepository.update(
+					id, new CategoryUpdateInput(
+						request.getName(),
+						request.getCategoryGroup().get().id(),
+						request.getExpense()
+					)
+				)
 			)
 		);
 	}

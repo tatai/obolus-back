@@ -142,7 +142,10 @@ class LocalPredictionServiceTest {
 			));
 
 			verify(this.predictionApi).trainName(new TrainNamePayload(List.of(
-				new TrainNameSamplePayload("::tx-text-1::", new TrainNameLabelsPayload("::store-name::", "::place-name::")),
+				new TrainNameSamplePayload(
+					"::tx-text-1::",
+					new TrainNameLabelsPayload("::store-name::", "::place-name::")
+				),
 				new TrainNameSamplePayload("::tx-text-2::", new TrainNameLabelsPayload("::merchant-name::", null))
 			)));
 		}
@@ -179,9 +182,11 @@ class LocalPredictionServiceTest {
 			when(this.predictionApi.trainName(any())).thenReturn(call);
 			when(call.execute()).thenThrow(new IOException("connection reset"));
 
-			assertThrows(ApiRequestException.class, () -> this.predictionService.trainName(List.of(
-				new NameTrainingSample("::tx-text-5::", "::label-c::", Optional.empty())
-			)));
+			assertThrows(
+				ApiRequestException.class, () -> this.predictionService.trainName(List.of(
+					new NameTrainingSample("::tx-text-5::", "::label-c::", Optional.empty())
+				))
+			);
 		}
 
 	}
@@ -244,9 +249,11 @@ class LocalPredictionServiceTest {
 			when(this.predictionApi.trainCategory(any())).thenReturn(call);
 			when(call.execute()).thenThrow(new IOException("socket closed"));
 
-			assertThrows(ApiRequestException.class, () -> this.predictionService.trainCategory(List.of(
-				new CategoryTrainingSample("::merchant-e::", "::category-v::")
-			)));
+			assertThrows(
+				ApiRequestException.class, () -> this.predictionService.trainCategory(List.of(
+					new CategoryTrainingSample("::merchant-e::", "::category-v::")
+				))
+			);
 		}
 
 	}

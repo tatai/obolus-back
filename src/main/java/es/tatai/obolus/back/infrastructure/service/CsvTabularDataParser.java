@@ -22,13 +22,13 @@ public class CsvTabularDataParser implements TabularDataParser {
 			.build();
 
 		int rowIndex = 0;
-		try (CSVParser parser = CSVParser.parse(new String(content, StandardCharsets.UTF_8), format)) {
-			for (CSVRecord record : parser) {
+		try(CSVParser parser = CSVParser.parse(new String(content, StandardCharsets.UTF_8), format)) {
+			for(CSVRecord record : parser) {
 				List<String> cells = new ArrayList<>();
-				record.forEach((String cell) -> cells.add(cell));
+				record.forEach(cells::add);
 				dataBuilder.addRow(new TabularRow(rowIndex++, cells));
 			}
-		} catch (Exception e) {
+		} catch(Exception e) {
 			throw new InvalidTabularDataException("Failed to parse CSV content", e);
 		}
 

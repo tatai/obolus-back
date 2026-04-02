@@ -13,7 +13,7 @@ public class UpdateProductFileConfigurationInputBuilder extends Builder<UpdatePr
 			seed + 1,
 			seed + 2,
 			seed + 3,
-			String.valueOf((char) ('A' + (seed % 26))),
+			String.valueOf((char)('A' + (seed % 26))),
 			Optional.empty()
 		);
 	}

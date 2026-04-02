@@ -17,7 +17,10 @@ class TransactionCategoryResponseTest {
 
 		assertEquals(FakeUuid.uuid(5), response.id());
 		assertEquals("::category-name::", response.name());
-		assertEquals(new TransactionCategoryGroupResponse(FakeUuid.uuid(9), "::category-group-name::"), response.categoryGroup());
+		assertEquals(
+			new TransactionCategoryGroupResponse(FakeUuid.uuid(9), "::category-group-name::"),
+			response.categoryGroup()
+		);
 	}
 
 }

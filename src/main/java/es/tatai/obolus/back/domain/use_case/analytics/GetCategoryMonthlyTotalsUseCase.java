@@ -21,7 +21,10 @@ public class GetCategoryMonthlyTotalsUseCase {
 	private final CategoryRepository categoryRepository;
 
 	public List<CategoryMonthlyTotal> execute(LocalDate fromDate, LocalDate toDate) {
-		List<TransactionCategoryMonthTotal> aggregates = this.transactionRepository.aggregateCategoryTotalsByMonth(fromDate, toDate);
+		List<TransactionCategoryMonthTotal> aggregates = this.transactionRepository.aggregateCategoryTotalsByMonth(
+			fromDate,
+			toDate
+		);
 
 		Map<UUID, Category> categories = this.categoryRepository.findAll().stream()
 			.collect(Collectors.toMap(Category::id, Function.identity()));

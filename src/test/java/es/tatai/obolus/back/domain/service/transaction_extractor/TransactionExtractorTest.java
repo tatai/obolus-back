@@ -193,8 +193,16 @@ class TransactionExtractorTest {
 
 		assertEquals(
 			Arrays.asList(
-				new TransactionDraft(Optional.of(FakeClock.date(5)), Optional.of("::text::"), Optional.of(new BigDecimal("3.23"))),
-				new TransactionDraft(Optional.of(FakeClock.date(5)), Optional.of("::text::"), Optional.of(new BigDecimal("-0.03")))
+				new TransactionDraft(
+					Optional.of(FakeClock.date(5)),
+					Optional.of("::text::"),
+					Optional.of(new BigDecimal("3.23"))
+				),
+				new TransactionDraft(
+					Optional.of(FakeClock.date(5)),
+					Optional.of("::text::"),
+					Optional.of(new BigDecimal("-0.03"))
+				)
 			),
 			transactionDrafts
 		);
@@ -222,7 +230,11 @@ class TransactionExtractorTest {
 		List<TransactionDraft> transactionDrafts = this.extractor.extract(this.tabularData);
 
 		assertEquals(
-			List.of(new TransactionDraft(Optional.of(FakeClock.date(7)), Optional.of("::text::"), Optional.of(new BigDecimal("2.74")))),
+			List.of(new TransactionDraft(
+				Optional.of(FakeClock.date(7)),
+				Optional.of("::text::"),
+				Optional.of(new BigDecimal("2.74"))
+			)),
 			transactionDrafts
 		);
 	}
@@ -249,7 +261,11 @@ class TransactionExtractorTest {
 		List<TransactionDraft> transactionDrafts = this.extractor.extract(this.tabularData);
 
 		assertEquals(
-			List.of(new TransactionDraft(Optional.of(FakeClock.date(2)), Optional.of("::text::"), Optional.of(new BigDecimal("-3.75")))),
+			List.of(new TransactionDraft(
+				Optional.of(FakeClock.date(2)),
+				Optional.of("::text::"),
+				Optional.of(new BigDecimal("-3.75"))
+			)),
 			transactionDrafts
 		);
 	}
@@ -298,7 +314,11 @@ class TransactionExtractorTest {
 		List<TransactionDraft> transactionDrafts = this.extractor.extract(this.tabularData);
 
 		assertEquals(
-			List.of(new TransactionDraft(Optional.of(FakeClock.date(4)), Optional.of("::text::"), Optional.of(BigDecimal.ZERO))),
+			List.of(new TransactionDraft(
+				Optional.of(FakeClock.date(4)),
+				Optional.of("::text::"),
+				Optional.of(BigDecimal.ZERO)
+			)),
 			transactionDrafts
 		);
 	}

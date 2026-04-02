@@ -12,8 +12,8 @@ public class LocalTabularDataParserFactory implements TabularDataParserFactory {
 
 	@Override
 	public TabularDataParser create(String fileType) {
-		return switch (fileType.toUpperCase()) {
-			case "CSV"  -> this.csvTabularDataParser;
+		return switch(fileType.toUpperCase()) {
+			case "CSV" -> this.csvTabularDataParser;
 			case "XLSX" -> this.excelTabularDataParser;
 			default -> throw new IllegalArgumentException("Unsupported file type: " + fileType);
 		};

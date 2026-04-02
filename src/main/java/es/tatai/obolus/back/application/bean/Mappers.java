@@ -96,7 +96,12 @@ public class Mappers {
 		ProductRepository productRepository,
 		CategoryRepository categoryRepository
 	) {
-		return new TransactionResponseMapper(merchantRepository, placeRepository, productRepository, categoryRepository);
+		return new TransactionResponseMapper(
+			merchantRepository,
+			placeRepository,
+			productRepository,
+			categoryRepository
+		);
 	}
 
 	@Bean

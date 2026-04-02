@@ -10,11 +10,11 @@ public class ValidProductFileConfigurationValidator implements ConstraintValidat
 
 	@Override
 	public boolean isValid(ProductFileConfigurationRequest request, ConstraintValidatorContext context) {
-		if (isNull(request) || isNull(request.getFileType())) {
+		if(isNull(request) || isNull(request.getFileType())) {
 			return true;
 		}
 
-		if ("csv".equals(request.getFileType())) {
+		if("csv".equals(request.getFileType())) {
 			return validateCsvFields(request, context);
 		}
 
@@ -26,12 +26,13 @@ public class ValidProductFileConfigurationValidator implements ConstraintValidat
 
 		boolean valid = true;
 
-		if (isNull(request.getSeparator())) {
+		if(isNull(request.getSeparator())) {
 			context.buildConstraintViolationWithTemplate("required")
 				.addPropertyNode("separator")
 				.addConstraintViolation();
 			valid = false;
-		} else if (request.getSeparator().length() != 1) {
+		}
+		else if(request.getSeparator().length() != 1) {
 			context.buildConstraintViolationWithTemplate("length")
 				.addPropertyNode("separator")
 				.addConstraintViolation();

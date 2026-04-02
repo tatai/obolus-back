@@ -39,7 +39,9 @@ public class CategoryGroupOnRequestDeserializer extends JsonDeserializer<Categor
 			return CategoryGroupOnRequest.invalid();
 		}
 
-		return this.categoryGroupRepository.find(id).map(CategoryGroupOnRequest::available).orElse(CategoryGroupOnRequest.unavailable());
+		return this.categoryGroupRepository.find(id)
+			.map(CategoryGroupOnRequest::available)
+			.orElse(CategoryGroupOnRequest.unavailable());
 	}
 
 }

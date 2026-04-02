@@ -34,7 +34,11 @@ class UpdateProductFileConfigurationUseCaseTest {
 
 	@Test
 	void given_csv_type_and_input_then_pass_provided_fields_to_repository() throws ResourceUpdateException, ResourceNotAvailableException {
-		when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(3));
+		when(this.productRepository.updateConfiguration(
+			any(),
+			any(),
+			any()
+		)).thenReturn(new ProductConfigurationBuilder().build(3));
 
 		this.useCase.execute(
 			FakeUuid.uuid(5),
@@ -51,7 +55,11 @@ class UpdateProductFileConfigurationUseCaseTest {
 
 	@Test
 	void given_xlsx_type_and_input_then_pass_default_separator_to_repository() throws ResourceUpdateException, ResourceNotAvailableException {
-		when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(7));
+		when(this.productRepository.updateConfiguration(
+			any(),
+			any(),
+			any()
+		)).thenReturn(new ProductConfigurationBuilder().build(7));
 
 		this.useCase.execute(
 			FakeUuid.uuid(2),
@@ -68,7 +76,11 @@ class UpdateProductFileConfigurationUseCaseTest {
 
 	@Test
 	void given_type_and_input_when_configuration_is_updated_then_return_result() throws ResourceUpdateException, ResourceNotAvailableException {
-		when(this.productRepository.updateConfiguration(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(4));
+		when(this.productRepository.updateConfiguration(
+			any(),
+			any(),
+			any()
+		)).thenReturn(new ProductConfigurationBuilder().build(4));
 
 		ProductConfiguration result = this.useCase.execute(
 			FakeUuid.uuid(8),
@@ -85,17 +97,29 @@ class UpdateProductFileConfigurationUseCaseTest {
 
 		assertThrows(
 			ResourceUpdateException.class,
-			() -> this.useCase.execute(FakeUuid.uuid(6), "csv", new UpdateProductFileConfigurationInputBuilder().build(9))
+			() -> this.useCase.execute(
+				FakeUuid.uuid(6),
+				"csv",
+				new UpdateProductFileConfigurationInputBuilder().build(9)
+			)
 		);
 	}
 
 	@Test
 	void given_type_and_input_when_product_is_not_available_then_propagate_error() throws ResourceUpdateException, ResourceNotAvailableException {
-		when(this.productRepository.updateConfiguration(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
+		when(this.productRepository.updateConfiguration(
+			any(),
+			any(),
+			any()
+		)).thenThrow(ResourceNotAvailableException.class);
 
 		assertThrows(
 			ResourceNotAvailableException.class,
-			() -> this.useCase.execute(FakeUuid.uuid(1), "xlsx", new UpdateProductFileConfigurationInputBuilder().build(7))
+			() -> this.useCase.execute(
+				FakeUuid.uuid(1),
+				"xlsx",
+				new UpdateProductFileConfigurationInputBuilder().build(7)
+			)
 		);
 	}
 

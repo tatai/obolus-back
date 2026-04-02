@@ -42,7 +42,7 @@ public class TransactionExtractor {
 			.flatMap(dateExtractor::extract);
 		Optional<String> text = this.textExtractor.extract(row, this.fileConfiguration.textColumn());
 
-		if (this.fileConfiguration.feeColumn().isEmpty()) {
+		if(this.fileConfiguration.feeColumn().isEmpty()) {
 			return Stream.of(new TransactionDraft(
 				date,
 				text,

@@ -29,7 +29,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -543,7 +542,11 @@ class LocalTransactionRepositoryTest {
 
 			List<TransactionNameGroup> result = this.repository.findTrainingNames();
 
-			TransactionNameGroup expectedGroup = new TransactionNameGroup("::text::", FakeUuid.uuid(1), Optional.of(FakeUuid.uuid(2)));
+			TransactionNameGroup expectedGroup = new TransactionNameGroup(
+				"::text::",
+				FakeUuid.uuid(1),
+				Optional.of(FakeUuid.uuid(2))
+			);
 			assertEquals(List.of(expectedGroup, expectedGroup), result);
 		}
 
@@ -559,7 +562,11 @@ class LocalTransactionRepositoryTest {
 
 			List<TransactionNameGroup> result = this.repository.findTrainingNames();
 
-			TransactionNameGroup expectedGroup = new TransactionNameGroup("::text::", FakeUuid.uuid(1), Optional.of(FakeUuid.uuid(2)));
+			TransactionNameGroup expectedGroup = new TransactionNameGroup(
+				"::text::",
+				FakeUuid.uuid(1),
+				Optional.of(FakeUuid.uuid(2))
+			);
 			assertEquals(Collections.nCopies(3, expectedGroup), result);
 		}
 

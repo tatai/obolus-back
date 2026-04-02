@@ -1,7 +1,7 @@
 package es.tatai.obolus.back.application.controller.analytics;
 
-import es.tatai.obolus.back.domain.model.CategoryMonthlyTotal;
 import es.tatai.obolus.back.domain.model.CategoryGroup;
+import es.tatai.obolus.back.domain.model.CategoryMonthlyTotal;
 
 public class CategoryMonthlyTotalResponseMapper {
 

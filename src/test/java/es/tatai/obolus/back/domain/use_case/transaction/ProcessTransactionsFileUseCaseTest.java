@@ -38,9 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyChar;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ProcessTransactionsFileUseCaseTest {
@@ -147,7 +145,14 @@ class ProcessTransactionsFileUseCaseTest {
 
 		this.useCase.execute(FakeUuid.uuid(3), "::file-content::".getBytes());
 
-		verify(this.transactionExtractorFactory).create(new ProjectFileConfiguration(5, 105, 205, 305, 'F', Optional.empty()));
+		verify(this.transactionExtractorFactory).create(new ProjectFileConfiguration(
+			5,
+			105,
+			205,
+			305,
+			'F',
+			Optional.empty()
+		));
 	}
 
 	@Test

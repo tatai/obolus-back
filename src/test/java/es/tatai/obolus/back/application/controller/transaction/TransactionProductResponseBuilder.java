@@ -7,7 +7,11 @@ public class TransactionProductResponseBuilder extends Builder<TransactionProduc
 
 	@Override
 	public TransactionProductResponse build(int seed) {
-		return new TransactionProductResponse(FakeUuid.uuid(seed), "::product-name-" + seed + "::", new TransactionAccountResponseBuilder().build(seed));
+		return new TransactionProductResponse(
+			FakeUuid.uuid(seed),
+			"::product-name-" + seed + "::",
+			new TransactionAccountResponseBuilder().build(seed)
+		);
 	}
 
 }

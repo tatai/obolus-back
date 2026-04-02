@@ -7,8 +7,6 @@ import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Product;
 import es.tatai.obolus.back.domain.model.UpdateProductFileConfigurationInput;
 import es.tatai.obolus.back.domain.repository.ProductRepository;
-
-import java.util.Optional;
 import es.tatai.obolus.back.domain.use_case.product.UpdateProductFileConfigurationUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +18,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -75,7 +74,8 @@ public class ProductController {
 		return this.productRepository.configuration(id)
 			.map(this.productFileConfigurationResponseMapper::map)
 			.map(ResponseEntity::ok)
-			.orElseThrow(() -> new ResourceNotAvailableException("No file configuration found for product with id " + id));
+			.orElseThrow(() -> new ResourceNotAvailableException("No file configuration found for product with id "
+				+ id));
 	}
 
 	@PostMapping("/products/{id}/file-configuration")

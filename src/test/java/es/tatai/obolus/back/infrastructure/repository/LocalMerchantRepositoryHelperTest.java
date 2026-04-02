@@ -6,7 +6,6 @@ import es.tatai.obolus.back.domain.model.MerchantBuilder;
 import es.tatai.obolus.back.infrastructure.entity.MerchantEntity;
 import es.tatai.obolus.back.infrastructure.entity.MerchantEntityBuilder;
 import es.tatai.tools.database_query.Repository;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

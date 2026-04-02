@@ -30,7 +30,10 @@ public interface TransactionRepository {
 
 	Transaction create(TransactionCreateInput input) throws ResourceCreateException;
 
-	Transaction update(UUID id, TransactionUpdateInput input) throws ResourceUpdateException, ResourceNotAvailableException;
+	Transaction update(
+		UUID id,
+		TransactionUpdateInput input
+	) throws ResourceUpdateException, ResourceNotAvailableException;
 
 	void delete(UUID id) throws ResourceDeleteException, ResourceNotAvailableException;
 

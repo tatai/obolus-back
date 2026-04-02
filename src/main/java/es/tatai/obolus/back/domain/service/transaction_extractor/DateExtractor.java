@@ -47,6 +47,7 @@ public class DateExtractor {
 		NAMED_MONTH_EN,
 		NAMED_MONTH_ES
 	);
+	private final List<DateTimeFormatter> formatters;
 
 	public static DateExtractor european() {
 		return new DateExtractor(EUROPEAN_FORMATTERS);
@@ -59,8 +60,6 @@ public class DateExtractor {
 	public static DateExtractor autoDetect() {
 		return new DateExtractor(AUTO_DETECT_FORMATTERS);
 	}
-
-	private final List<DateTimeFormatter> formatters;
 
 	public Optional<LocalDate> extract(String value) {
 		for(DateTimeFormatter formatter : this.formatters) {

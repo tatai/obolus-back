@@ -45,7 +45,12 @@ public class UseCases {
 		PlaceRepository placeRepository,
 		CategoryRepository categoryRepository
 	) {
-		return new TransactionDraftPredictor(predictionService, merchantRepository, placeRepository, categoryRepository);
+		return new TransactionDraftPredictor(
+			predictionService,
+			merchantRepository,
+			placeRepository,
+			categoryRepository
+		);
 	}
 
 	@Bean
@@ -56,7 +61,13 @@ public class UseCases {
 		CategoryRepository categoryRepository,
 		PredictionService predictionService
 	) {
-		return new TrainModelsUseCase(transactionRepository, merchantRepository, placeRepository, categoryRepository, predictionService);
+		return new TrainModelsUseCase(
+			transactionRepository,
+			merchantRepository,
+			placeRepository,
+			categoryRepository,
+			predictionService
+		);
 	}
 
 	@Bean

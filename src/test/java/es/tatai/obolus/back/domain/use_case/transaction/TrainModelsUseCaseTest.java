@@ -100,8 +100,22 @@ class TrainModelsUseCaseTest {
 			new Merchant(FakeUuid.uuid(6), "::name::", "::merchant-label::", FakeClock.dateTime(3))
 		));
 		when(this.categoryRepository.findAll()).thenReturn(List.of(
-			new Category(FakeUuid.uuid(9), "::name::", "::category-a-label::", new CategoryGroupBuilder().build(1), true, FakeClock.dateTime(5)),
-			new Category(FakeUuid.uuid(11), "::name::", "::category-b-label::", new CategoryGroupBuilder().build(2), false, FakeClock.dateTime(7))
+			new Category(
+				FakeUuid.uuid(9),
+				"::name::",
+				"::category-a-label::",
+				new CategoryGroupBuilder().build(1),
+				true,
+				FakeClock.dateTime(5)
+			),
+			new Category(
+				FakeUuid.uuid(11),
+				"::name::",
+				"::category-b-label::",
+				new CategoryGroupBuilder().build(2),
+				false,
+				FakeClock.dateTime(7)
+			)
 		));
 		when(this.transactionRepository.findTrainingCategories()).thenReturn(List.of(
 			new TransactionCategoryGroup(FakeUuid.uuid(6), FakeUuid.uuid(9)),

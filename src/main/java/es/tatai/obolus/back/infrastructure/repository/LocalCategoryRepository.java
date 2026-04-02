@@ -151,7 +151,8 @@ public class LocalCategoryRepository implements CategoryRepository {
 			categoryEntity = this.categoryRepository.insert(
 				new CategoryEntity()
 					.setName(name)
-					.setLabel(this.labelGenerator.generate(categoryGroup.name()) + "-" + this.labelGenerator.generate(name))
+					.setLabel(this.labelGenerator.generate(categoryGroup.name()) + "-" + this.labelGenerator.generate(
+						name))
 					.setCategoryGroupId(categoryGroup.id())
 					.setExpense(true)
 					.setCreatedAt(LocalDateTime.now(this.clock))
@@ -164,7 +165,10 @@ public class LocalCategoryRepository implements CategoryRepository {
 	}
 
 	@Override
-	public Category update(UUID id, CategoryUpdateInput input) throws ResourceUpdateException, ResourceNotAvailableException {
+	public Category update(
+		UUID id,
+		CategoryUpdateInput input
+	) throws ResourceUpdateException, ResourceNotAvailableException {
 		int affectedRows;
 		try {
 			affectedRows = this.categoryRepository.update(

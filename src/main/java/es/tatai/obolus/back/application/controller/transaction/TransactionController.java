@@ -52,8 +52,14 @@ public class TransactionController {
 	@GetMapping("/transactions")
 	public ResponseEntity<TransactionListResponse> list(
 		@RequestParam(name = "page", defaultValue = "0") int page,
-		@RequestParam(name = "fromDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-		@RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+		@RequestParam(
+			name = "fromDate",
+			required = false
+		) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+		@RequestParam(
+			name = "toDate",
+			required = false
+		) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
 		@RequestParam(name = "description", required = false) String description,
 		@RequestParam(name = "minAmount", required = false) BigDecimal minAmount,
 		@RequestParam(name = "maxAmount", required = false) BigDecimal maxAmount,
@@ -68,7 +74,18 @@ public class TransactionController {
 				this.listTransactionsUseCase.execute(
 					page,
 					this.appProperties.getTransactions().getPageSize(),
-					new TransactionFilter(Optional.ofNullable(fromDate), Optional.ofNullable(toDate), Optional.ofNullable(description), Optional.ofNullable(minAmount), Optional.ofNullable(maxAmount), Optional.ofNullable(merchantIds), Optional.ofNullable(placeIds), Optional.ofNullable(categoryIds), Optional.ofNullable(productIds), Optional.ofNullable(comment))
+					new TransactionFilter(
+						Optional.ofNullable(fromDate),
+						Optional.ofNullable(toDate),
+						Optional.ofNullable(description),
+						Optional.ofNullable(minAmount),
+						Optional.ofNullable(maxAmount),
+						Optional.ofNullable(merchantIds),
+						Optional.ofNullable(placeIds),
+						Optional.ofNullable(categoryIds),
+						Optional.ofNullable(productIds),
+						Optional.ofNullable(comment)
+					)
 				)
 			)
 		);

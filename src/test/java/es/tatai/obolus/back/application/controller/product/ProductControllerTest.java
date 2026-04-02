@@ -246,8 +246,10 @@ class ProductControllerTest {
 
 		@Test
 		void given_id_then_load_configuration() throws ResourceNotAvailableException {
-			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(4)));
-			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(8));
+			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(
+				4)));
+			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(
+				8));
 
 			this.controller.getFileConfiguration(FakeUuid.uuid(2));
 
@@ -256,8 +258,10 @@ class ProductControllerTest {
 
 		@Test
 		void given_id_when_configuration_is_available_then_map_it() throws ResourceNotAvailableException {
-			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(6)));
-			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(3));
+			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(
+				6)));
+			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(
+				3));
 
 			this.controller.getFileConfiguration(FakeUuid.uuid(5));
 
@@ -266,10 +270,13 @@ class ProductControllerTest {
 
 		@Test
 		void given_id_when_configuration_is_available_then_return_it() throws ResourceNotAvailableException {
-			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(3)));
-			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(7));
+			when(this.productRepository.configuration(any())).thenReturn(Optional.of(new ProductConfigurationBuilder().build(
+				3)));
+			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(
+				7));
 
-			ResponseEntity<ProductFileConfigurationResponse> response = this.controller.getFileConfiguration(FakeUuid.uuid(9));
+			ResponseEntity<ProductFileConfigurationResponse> response = this.controller.getFileConfiguration(FakeUuid.uuid(
+				9));
 
 			assertEquals(200, response.getStatusCode().value());
 			assertEquals(new ProductFileConfigurationResponseBuilder().build(7), response.getBody());
@@ -300,7 +307,11 @@ class ProductControllerTest {
 
 		@Test
 		void given_csv_request_then_pass_input_to_use_case() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(3));
+			when(this.updateProductFileConfigurationUseCase.execute(
+				any(),
+				any(),
+				any()
+			)).thenReturn(new ProductConfigurationBuilder().build(3));
 
 			this.controller.updateFileConfiguration(
 				FakeUuid.uuid(4),
@@ -322,7 +333,11 @@ class ProductControllerTest {
 
 		@Test
 		void given_xlsx_request_then_pass_input_with_null_fields_to_use_case() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(7));
+			when(this.updateProductFileConfigurationUseCase.execute(
+				any(),
+				any(),
+				any()
+			)).thenReturn(new ProductConfigurationBuilder().build(7));
 
 			this.controller.updateFileConfiguration(
 				FakeUuid.uuid(9),
@@ -343,17 +358,29 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_when_configuration_is_updated_then_map_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(5));
+			when(this.updateProductFileConfigurationUseCase.execute(
+				any(),
+				any(),
+				any()
+			)).thenReturn(new ProductConfigurationBuilder().build(5));
 
-			this.controller.updateFileConfiguration(FakeUuid.uuid(2), new ProductFileConfigurationRequestBuilder().build(6));
+			this.controller.updateFileConfiguration(
+				FakeUuid.uuid(2),
+				new ProductFileConfigurationRequestBuilder().build(6)
+			);
 
 			verify(this.productFileConfigurationResponseMapper).map(new ProductConfigurationBuilder().build(5));
 		}
 
 		@Test
 		void given_request_when_configuration_is_updated_then_return_it() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenReturn(new ProductConfigurationBuilder().build(2));
-			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(9));
+			when(this.updateProductFileConfigurationUseCase.execute(
+				any(),
+				any(),
+				any()
+			)).thenReturn(new ProductConfigurationBuilder().build(2));
+			when(this.productFileConfigurationResponseMapper.map(any())).thenReturn(new ProductFileConfigurationResponseBuilder().build(
+				9));
 
 			ResponseEntity<ProductFileConfigurationResponse> response = this.controller.updateFileConfiguration(
 				FakeUuid.uuid(7),
@@ -366,21 +393,29 @@ class ProductControllerTest {
 
 		@Test
 		void given_request_when_update_throws_error_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenThrow(ResourceUpdateException.class);
+			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenThrow(
+				ResourceUpdateException.class);
 
 			assertThrows(
 				ResourceUpdateException.class,
-				() -> this.controller.updateFileConfiguration(FakeUuid.uuid(8), new ProductFileConfigurationRequestBuilder().build(1))
+				() -> this.controller.updateFileConfiguration(
+					FakeUuid.uuid(8),
+					new ProductFileConfigurationRequestBuilder().build(1)
+				)
 			);
 		}
 
 		@Test
 		void given_request_when_product_is_not_available_then_expect_error() throws ResourceUpdateException, ResourceNotAvailableException {
-			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenThrow(ResourceNotAvailableException.class);
+			when(this.updateProductFileConfigurationUseCase.execute(any(), any(), any())).thenThrow(
+				ResourceNotAvailableException.class);
 
 			assertThrows(
 				ResourceNotAvailableException.class,
-				() -> this.controller.updateFileConfiguration(FakeUuid.uuid(6), new ProductFileConfigurationRequestBuilder().build(4))
+				() -> this.controller.updateFileConfiguration(
+					FakeUuid.uuid(6),
+					new ProductFileConfigurationRequestBuilder().build(4)
+				)
 			);
 		}
 	}

@@ -7,7 +7,6 @@ import es.tatai.obolus.back.FakeUuid;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public class TransactionFilterBuilder extends Builder<TransactionFilter> {
 

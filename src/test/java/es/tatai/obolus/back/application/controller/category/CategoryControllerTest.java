@@ -240,10 +240,15 @@ class CategoryControllerTest {
 
 			this.controller.update(
 				FakeUuid.uuid(3),
-				new CategoryUpdateRequest().setName("::name::").setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(7))).setExpense(false)
+				new CategoryUpdateRequest().setName("::name::")
+					.setCategoryGroup(CategoryGroupOnRequest.available(new CategoryGroupBuilder().build(7)))
+					.setExpense(false)
 			);
 
-			verify(this.categoryRepository).update(FakeUuid.uuid(3), new CategoryUpdateInput("::name::", FakeUuid.uuid(7), false));
+			verify(this.categoryRepository).update(
+				FakeUuid.uuid(3),
+				new CategoryUpdateInput("::name::", FakeUuid.uuid(7), false)
+			);
 		}
 
 		@Test

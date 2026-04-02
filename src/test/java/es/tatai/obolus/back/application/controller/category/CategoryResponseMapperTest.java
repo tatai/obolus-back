@@ -58,7 +58,12 @@ class CategoryResponseMapperTest {
 		);
 
 		assertEquals(
-			new CategoryResponse(FakeUuid.uuid(7), "::category-name::", new CategoryGroupResponseBuilder().build(5), false),
+			new CategoryResponse(
+				FakeUuid.uuid(7),
+				"::category-name::",
+				new CategoryGroupResponseBuilder().build(5),
+				false
+			),
 			response
 		);
 	}

@@ -29,8 +29,16 @@ public class TransactionResponseMapper {
 			transaction.amount(),
 			new TransactionMerchantResponse(merchant.id(), merchant.name()),
 			place.map((Place foundPlace) -> new TransactionPlaceResponse(foundPlace.id(), foundPlace.name())),
-			new TransactionProductResponse(product.id(), product.name(), new TransactionAccountResponse(product.account().id(), product.account().name())),
-			new TransactionCategoryResponse(category.id(), category.name(), new TransactionCategoryGroupResponse(category.categoryGroup().id(), category.categoryGroup().name())),
+			new TransactionProductResponse(
+				product.id(),
+				product.name(),
+				new TransactionAccountResponse(product.account().id(), product.account().name())
+			),
+			new TransactionCategoryResponse(
+				category.id(),
+				category.name(),
+				new TransactionCategoryGroupResponse(category.categoryGroup().id(), category.categoryGroup().name())
+			),
 			transaction.comment()
 		);
 	}

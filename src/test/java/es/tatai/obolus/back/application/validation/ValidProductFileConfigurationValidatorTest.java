@@ -69,7 +69,9 @@ class ValidProductFileConfigurationValidatorTest {
 		Set<ConstraintViolation<ProductFileConfigurationRequest>> violations = this.validator.validate(request);
 
 		ConstraintViolation<ProductFileConfigurationRequest> violation = violations.stream()
-			.filter((ConstraintViolation<ProductFileConfigurationRequest> v) -> v.getPropertyPath().toString().equals("separator"))
+			.filter((ConstraintViolation<ProductFileConfigurationRequest> v) -> v.getPropertyPath()
+				.toString()
+				.equals("separator"))
 			.findFirst()
 			.orElseThrow();
 		assertEquals("required", violation.getMessage());
@@ -88,7 +90,9 @@ class ValidProductFileConfigurationValidatorTest {
 		Set<ConstraintViolation<ProductFileConfigurationRequest>> violations = this.validator.validate(request);
 
 		ConstraintViolation<ProductFileConfigurationRequest> violation = violations.stream()
-			.filter((ConstraintViolation<ProductFileConfigurationRequest> v) -> v.getPropertyPath().toString().equals("separator"))
+			.filter((ConstraintViolation<ProductFileConfigurationRequest> v) -> v.getPropertyPath()
+				.toString()
+				.equals("separator"))
 			.findFirst()
 			.orElseThrow();
 		assertEquals("length", violation.getMessage());

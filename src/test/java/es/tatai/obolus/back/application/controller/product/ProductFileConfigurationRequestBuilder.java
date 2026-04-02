@@ -12,8 +12,8 @@ public class ProductFileConfigurationRequestBuilder extends Builder<ProductFileC
 			.setDateColumn(seed + 1)
 			.setTextColumn(seed + 2)
 			.setAmountColumn(seed + 3);
-		if (seed % 2 == 0) {
-			request.setSeparator(String.valueOf((char) ('A' + (seed % 26))));
+		if(seed % 2 == 0) {
+			request.setSeparator(String.valueOf((char)('A' + (seed % 26))));
 		}
 		return request;
 	}

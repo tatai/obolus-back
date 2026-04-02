@@ -127,7 +127,11 @@ public class LocalPredictionService implements PredictionService {
 		}
 
 		if(!response.isSuccessful()) {
-			log.error("Prediction train category API returned error status {}: {}", response.code(), response.message());
+			log.error(
+				"Prediction train category API returned error status {}: {}",
+				response.code(),
+				response.message()
+			);
 			return 0;
 		}
 

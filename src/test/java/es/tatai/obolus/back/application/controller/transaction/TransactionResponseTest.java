@@ -20,8 +20,16 @@ class TransactionResponseTest {
 			BigDecimal.valueOf(99.50),
 			new TransactionMerchantResponse(FakeUuid.uuid(9), "::merchant::"),
 			Optional.of(new TransactionPlaceResponse(FakeUuid.uuid(2), "::place::")),
-			new TransactionProductResponse(FakeUuid.uuid(7), "::product::", new TransactionAccountResponse(FakeUuid.uuid(3), "::account::")),
-			new TransactionCategoryResponse(FakeUuid.uuid(5), "::category::", new TransactionCategoryGroupResponse(FakeUuid.uuid(9), "::category-group::")),
+			new TransactionProductResponse(
+				FakeUuid.uuid(7),
+				"::product::",
+				new TransactionAccountResponse(FakeUuid.uuid(3), "::account::")
+			),
+			new TransactionCategoryResponse(
+				FakeUuid.uuid(5),
+				"::category::",
+				new TransactionCategoryGroupResponse(FakeUuid.uuid(9), "::category-group::")
+			),
 			Optional.of("::comment::")
 		);
 
@@ -31,8 +39,20 @@ class TransactionResponseTest {
 		assertEquals(BigDecimal.valueOf(99.50), response.amount());
 		assertEquals(new TransactionMerchantResponse(FakeUuid.uuid(9), "::merchant::"), response.merchant());
 		assertEquals(Optional.of(new TransactionPlaceResponse(FakeUuid.uuid(2), "::place::")), response.place());
-		assertEquals(new TransactionProductResponse(FakeUuid.uuid(7), "::product::", new TransactionAccountResponse(FakeUuid.uuid(3), "::account::")), response.product());
-		assertEquals(new TransactionCategoryResponse(FakeUuid.uuid(5), "::category::", new TransactionCategoryGroupResponse(FakeUuid.uuid(9), "::category-group::")), response.category());
+		assertEquals(
+			new TransactionProductResponse(
+				FakeUuid.uuid(7),
+				"::product::",
+				new TransactionAccountResponse(FakeUuid.uuid(3), "::account::")
+			), response.product()
+		);
+		assertEquals(
+			new TransactionCategoryResponse(
+				FakeUuid.uuid(5),
+				"::category::",
+				new TransactionCategoryGroupResponse(FakeUuid.uuid(9), "::category-group::")
+			), response.category()
+		);
 		assertEquals(Optional.of("::comment::"), response.comment());
 	}
 

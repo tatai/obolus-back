@@ -1,6 +1,5 @@
 package es.tatai.obolus.back.application.controller.analytics;
 
-import es.tatai.obolus.back.domain.model.CategoryMonthlyTotal;
 import es.tatai.obolus.back.domain.model.CategoryMonthlyTotalBuilder;
 import es.tatai.obolus.back.domain.use_case.analytics.GetCategoryMonthlyTotalsUseCase;
 import org.junit.jupiter.api.Test;

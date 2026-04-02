@@ -5,4 +5,5 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record TrainModelsResponse(
 	@JsonProperty("nameSamplesCount") int nameSamplesCount,
 	@JsonProperty("categorySamplesCount") int categorySamplesCount
-) {}
+) {
+}

@@ -14,7 +14,12 @@ class CategoryMonthlyTotalResponseTest {
 	@Test
 	void given_values_then_return_them() {
 		CategoryMonthlyTotalCategoryResponse category = new CategoryMonthlyTotalCategoryResponseBuilder().build(7);
-		CategoryMonthlyTotalResponse response = new CategoryMonthlyTotalResponse(category, 2023, 11, BigDecimal.valueOf(475.00));
+		CategoryMonthlyTotalResponse response = new CategoryMonthlyTotalResponse(
+			category,
+			2023,
+			11,
+			BigDecimal.valueOf(475.00)
+		);
 
 		assertEquals(category, response.category());
 		assertEquals(2023, response.year());
