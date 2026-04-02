@@ -65,6 +65,11 @@ class DateExtractorTest {
 		}
 
 		@Test
+		void given_iso_format_datetime_with_single_digit_hour_then_parse_date_part() {
+			assertEquals(Optional.of(LocalDate.of(2026, 3, 1)), this.dateExtractor.extract("2026-03-01 4:56:17"));
+		}
+
+		@Test
 		void given_named_month_english_format_date_then_parse_value() {
 			assertEquals(Optional.of(LocalDate.of(2025, 8, 15)), this.dateExtractor.extract("15 Aug 2025"));
 		}
@@ -122,6 +127,11 @@ class DateExtractorTest {
 		}
 
 		@Test
+		void given_iso_format_datetime_with_single_digit_hour_then_parse_date_part() {
+			assertEquals(Optional.of(LocalDate.of(2024, 5, 19)), this.dateExtractor.extract("2024-05-19 7:03:45"));
+		}
+
+		@Test
 		void given_american_only_date_then_return_empty() {
 			assertEquals(Optional.empty(), this.dateExtractor.extract("3/25/2024"));
 		}
@@ -176,6 +186,11 @@ class DateExtractorTest {
 		@Test
 		void given_iso_format_datetime_then_parse_date_part() {
 			assertEquals(Optional.of(LocalDate.of(2024, 12, 1)), this.dateExtractor.extract("2024-12-01 23:59:00"));
+		}
+
+		@Test
+		void given_iso_format_datetime_with_single_digit_hour_then_parse_date_part() {
+			assertEquals(Optional.of(LocalDate.of(2025, 9, 22)), this.dateExtractor.extract("2025-09-22 5:11:30"));
 		}
 
 		@Test

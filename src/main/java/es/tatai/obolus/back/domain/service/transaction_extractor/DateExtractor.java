@@ -25,7 +25,7 @@ public class DateExtractor {
 		.toFormatter(Locale.forLanguageTag("es"));
 
 	private static final List<DateTimeFormatter> EUROPEAN_FORMATTERS = List.of(
-		DateTimeFormatter.ofPattern("yyyy-MM-dd[ HH:mm:ss]"),
+		DateTimeFormatter.ofPattern("yyyy-MM-dd[ H:mm:ss]"),
 		DateTimeFormatter.ofPattern("d/M/yyyy"),
 		DateTimeFormatter.ofPattern("d/M/yy"),
 		NAMED_MONTH_EN,
@@ -33,13 +33,13 @@ public class DateExtractor {
 	);
 
 	private static final List<DateTimeFormatter> AMERICAN_FORMATTERS = List.of(
-		DateTimeFormatter.ofPattern("yyyy-MM-dd[ HH:mm:ss]"),
+		DateTimeFormatter.ofPattern("yyyy-MM-dd[ H:mm:ss]"),
 		DateTimeFormatter.ofPattern("M/d/yyyy"),
 		DateTimeFormatter.ofPattern("M/d/yy")
 	);
 
 	private static final List<DateTimeFormatter> AUTO_DETECT_FORMATTERS = List.of(
-		DateTimeFormatter.ofPattern("yyyy-MM-dd[ HH:mm:ss]"),
+		DateTimeFormatter.ofPattern("yyyy-MM-dd[ H:mm:ss]"),
 		DateTimeFormatter.ofPattern("d/M/yyyy"),
 		DateTimeFormatter.ofPattern("M/d/yyyy"),
 		DateTimeFormatter.ofPattern("d/M/yy"),
