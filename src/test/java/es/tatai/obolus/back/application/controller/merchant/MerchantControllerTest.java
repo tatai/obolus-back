@@ -1,11 +1,18 @@
 package es.tatai.obolus.back.application.controller.merchant;
 
 import es.tatai.obolus.back.FakeUuid;
+import es.tatai.obolus.back.application.configuration.properties.AppProperties;
+import es.tatai.obolus.back.application.configuration.properties.MerchantsProperties;
 import es.tatai.obolus.back.domain.exception.ResourceCreateException;
 import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
+import es.tatai.obolus.back.domain.model.Merchant;
 import es.tatai.obolus.back.domain.model.MerchantBuilder;
+import es.tatai.obolus.back.domain.model.MerchantFilter;
+import es.tatai.obolus.back.domain.model.Page;
 import es.tatai.obolus.back.domain.repository.MerchantRepository;
+import es.tatai.obolus.back.domain.use_case.merchant.ListMerchantsUseCase;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,10 +22,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,56 +37,65 @@ class MerchantControllerTest {
 
 	@Nested
 	class ListMerchants {
-		@InjectMocks
+
 		private MerchantController controller;
 
 		@Mock
-		private MerchantRepository merchantRepository;
+		private ListMerchantsUseCase listMerchantsUseCase;
 
 		@Mock
-		private MerchantResponseMapper merchantResponseMapper;
+		private MerchantListResponseMapper merchantListResponseMapper;
 
-		@Test
-		void given_request_then_load_merchants() {
-			this.controller.list();
+		@Mock
+		private AppProperties appProperties;
 
-			verify(this.merchantRepository).findAll();
+		@BeforeEach
+		void setUp() {
+			this.controller = new MerchantController(
+				this.listMerchantsUseCase,
+				null,
+				null,
+				this.merchantListResponseMapper,
+				this.appProperties
+			);
+			when(this.appProperties.getMerchants()).thenReturn(new MerchantsProperties().setPageSize(25));
+			when(this.listMerchantsUseCase.execute(anyInt(), anyInt(), any()))
+				.thenReturn(new Page<>(List.of(), 0, 0, 0));
 		}
 
 		@Test
-		void given_request_when_merchants_are_loaded_then_map_them() {
-			when(this.merchantRepository.findAll())
-				.thenReturn(Arrays.asList(
-					new MerchantBuilder().build(8),
-					new MerchantBuilder().build(6)
-				));
+		void given_request_then_execute_use_case_with_filter() {
+			this.controller.list(0, "::name::");
 
-			this.controller.list();
+			verify(this.listMerchantsUseCase).execute(0, 25, new MerchantFilter(Optional.of("::name::")));
+		}
 
-			verify(this.merchantResponseMapper).map(new MerchantBuilder().build(8));
-			verify(this.merchantResponseMapper).map(new MerchantBuilder().build(6));
+		@Test
+		void given_request_without_name_then_execute_use_case_with_empty_filter() {
+			this.controller.list(2, null);
+
+			verify(this.listMerchantsUseCase).execute(2, 25, new MerchantFilter(Optional.empty()));
+		}
+
+		@Test
+		void given_request_when_use_case_returns_page_then_map_it() {
+			Page<Merchant> page = new Page<>(new MerchantBuilder().buildList(3), 1, 4, 9L);
+			when(this.listMerchantsUseCase.execute(anyInt(), anyInt(), any())).thenReturn(page);
+
+			this.controller.list(1, null);
+
+			verify(this.merchantListResponseMapper).map(page);
 		}
 
 		@Test
 		void given_request_when_merchants_are_available_then_return_them() {
-			when(this.merchantRepository.findAll())
-				.thenReturn(new MerchantBuilder().buildList(2));
-			when(this.merchantResponseMapper.map(any()))
-				.thenReturn(new MerchantResponseBuilder().build(8))
-				.thenReturn(new MerchantResponseBuilder().build(6));
+			when(this.merchantListResponseMapper.map(any()))
+				.thenReturn(new MerchantListResponseBuilder().build(4));
 
-			ResponseEntity<MerchantListResponse> response = this.controller.list();
+			ResponseEntity<MerchantListResponse> response = this.controller.list(0, null);
 
 			assertEquals(200, response.getStatusCode().value());
-			assertEquals(
-				new MerchantListResponse(
-					Arrays.asList(
-						new MerchantResponseBuilder().build(8),
-						new MerchantResponseBuilder().build(6)
-					)
-				),
-				response.getBody()
-			);
+			assertEquals(new MerchantListResponseBuilder().build(4), response.getBody());
 		}
 	}
 

@@ -7,9 +7,12 @@ import es.tatai.obolus.back.domain.exception.ResourceNotAvailableException;
 import es.tatai.obolus.back.domain.exception.ResourceUpdateException;
 import es.tatai.obolus.back.domain.model.Merchant;
 import es.tatai.obolus.back.domain.model.MerchantBuilder;
+import es.tatai.obolus.back.domain.model.MerchantFilter;
+import es.tatai.obolus.back.domain.model.MerchantFilterBuilder;
 import es.tatai.obolus.back.domain.service.LabelGenerator;
 import es.tatai.obolus.back.infrastructure.entity.MerchantEntity;
 import es.tatai.obolus.back.infrastructure.entity.MerchantEntityBuilder;
+import es.tatai.tools.database_query.Page;
 import es.tatai.tools.database_query.Repository;
 import es.tatai.tools.database_query.exception.QueryExecuteException;
 import es.tatai.tools.database_query.exception.QueryInsertException;
@@ -88,6 +91,91 @@ class LocalMerchantRepositoryTest {
 				),
 				merchants
 			);
+		}
+	}
+
+	@Nested
+	class FindAllPaginated {
+
+		@InjectMocks
+		private LocalMerchantRepository repository;
+
+		@Mock
+		private Repository<MerchantEntity> merchantRepository;
+
+		@Mock
+		private MerchantMapper merchantMapper;
+
+		@Test
+		void given_input_then_load_merchants() {
+			this.repository.findAll(0, 20, new MerchantFilterBuilder().build(4));
+
+			verify(this.merchantRepository).execute(any(), eq(MerchantEntity.class), any(Page.class));
+		}
+
+		@Test
+		void given_input_when_entities_are_loaded_then_create_merchants() {
+			when(this.merchantRepository.execute(any(), eq(MerchantEntity.class), any(Page.class)))
+				.thenReturn(Arrays.asList(
+					new MerchantEntityBuilder().build(2),
+					new MerchantEntityBuilder().build(9),
+					new MerchantEntityBuilder().build(5)
+				));
+
+			this.repository.findAll(0, 30, new MerchantFilterBuilder().build(7));
+
+			verify(this.merchantMapper).map(new MerchantEntityBuilder().build(2));
+			verify(this.merchantMapper).map(new MerchantEntityBuilder().build(9));
+			verify(this.merchantMapper).map(new MerchantEntityBuilder().build(5));
+		}
+
+		@Test
+		void given_merchants_then_return_them() {
+			when(this.merchantRepository.execute(any(), eq(MerchantEntity.class), any(Page.class)))
+				.thenReturn(new MerchantEntityBuilder().buildList(4));
+			when(this.merchantMapper.map(any()))
+				.thenReturn(new MerchantBuilder().build(3))
+				.thenReturn(new MerchantBuilder().build(6))
+				.thenReturn(new MerchantBuilder().build(1))
+				.thenReturn(new MerchantBuilder().build(8));
+
+			List<Merchant> merchants = this.repository.findAll(1, 10, new MerchantFilter(Optional.empty()));
+
+			assertEquals(
+				Arrays.asList(
+					new MerchantBuilder().build(3),
+					new MerchantBuilder().build(6),
+					new MerchantBuilder().build(1),
+					new MerchantBuilder().build(8)
+				),
+				merchants
+			);
+		}
+	}
+
+	@Nested
+	class Count {
+
+		@InjectMocks
+		private LocalMerchantRepository repository;
+
+		@Mock
+		private Repository<MerchantEntity> merchantRepository;
+
+		@Test
+		void given_filter_then_count_merchants() {
+			this.repository.count(new MerchantFilterBuilder().build(3));
+
+			verify(this.merchantRepository).count(any());
+		}
+
+		@Test
+		void given_filter_then_return_count() {
+			when(this.merchantRepository.count(any())).thenReturn(17L);
+
+			long count = this.repository.count(new MerchantFilterBuilder().build(8));
+
+			assertEquals(17L, count);
 		}
 	}
 

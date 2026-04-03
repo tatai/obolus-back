@@ -10,6 +10,7 @@ import es.tatai.obolus.back.application.controller.catalog.CatalogPlaceResponseM
 import es.tatai.obolus.back.application.controller.catalog.CatalogProductResponseMapper;
 import es.tatai.obolus.back.application.controller.category.CategoryResponseMapper;
 import es.tatai.obolus.back.application.controller.category_group.CategoryGroupResponseMapper;
+import es.tatai.obolus.back.application.controller.merchant.MerchantListResponseMapper;
 import es.tatai.obolus.back.application.controller.merchant.MerchantResponseMapper;
 import es.tatai.obolus.back.application.controller.place.PlaceResponseMapper;
 import es.tatai.obolus.back.application.controller.product.ProductFileConfigurationResponseMapper;
@@ -117,6 +118,11 @@ public class Mappers {
 	@Bean
 	public MerchantResponseMapper merchantResponseMapper() {
 		return new MerchantResponseMapper();
+	}
+
+	@Bean
+	public MerchantListResponseMapper merchantListResponseMapper(MerchantResponseMapper merchantResponseMapper) {
+		return new MerchantListResponseMapper(merchantResponseMapper);
 	}
 
 	@Bean

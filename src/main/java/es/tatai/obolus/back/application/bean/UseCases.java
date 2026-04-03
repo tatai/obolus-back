@@ -9,6 +9,7 @@ import es.tatai.obolus.back.domain.service.PredictionService;
 import es.tatai.obolus.back.domain.service.TabularDataParserFactory;
 import es.tatai.obolus.back.domain.service.transaction_extractor.TransactionExtractorFactory;
 import es.tatai.obolus.back.domain.use_case.analytics.GetCategoryMonthlyTotalsUseCase;
+import es.tatai.obolus.back.domain.use_case.merchant.ListMerchantsUseCase;
 import es.tatai.obolus.back.domain.use_case.product.UpdateProductFileConfigurationUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.ListTransactionsUseCase;
 import es.tatai.obolus.back.domain.use_case.transaction.ProcessTransactionsFileUseCase;
@@ -19,6 +20,11 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class UseCases {
+
+	@Bean
+	public ListMerchantsUseCase listMerchantsUseCase(MerchantRepository merchantRepository) {
+		return new ListMerchantsUseCase(merchantRepository);
+	}
 
 	@Bean
 	public GetCategoryMonthlyTotalsUseCase getCategoryMonthlyTotalsUseCase(

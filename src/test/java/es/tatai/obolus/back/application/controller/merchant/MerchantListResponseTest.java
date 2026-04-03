@@ -11,9 +11,17 @@ class MerchantListResponseTest {
 
 	@Test
 	void given_values_then_return_them() {
-		MerchantListResponse response = new MerchantListResponse(new MerchantResponseBuilder().buildList(5));
+		MerchantListResponse response = new MerchantListResponse(
+			new MerchantResponseBuilder().buildList(3),
+			2,
+			7,
+			14L
+		);
 
-		assertEquals(new MerchantResponseBuilder().buildList(5), response.merchants());
+		assertEquals(new MerchantResponseBuilder().buildList(3), response.merchants());
+		assertEquals(2, response.page());
+		assertEquals(7, response.totalPages());
+		assertEquals(14L, response.totalItems());
 	}
 
 }

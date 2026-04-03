@@ -6,6 +6,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record MerchantListResponse(@JsonProperty("merchants") List<MerchantResponse> merchants) {
+public record MerchantListResponse(
+	@JsonProperty("merchants") List<MerchantResponse> merchants,
+	@JsonProperty("page") int page,
+	@JsonProperty("totalPages") int totalPages,
+	@JsonProperty("totalItems") long totalItems
+) {
 
 }
