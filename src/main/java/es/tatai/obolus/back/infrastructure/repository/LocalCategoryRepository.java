@@ -48,7 +48,10 @@ public class LocalCategoryRepository implements CategoryRepository {
 						category.get(CategoryEntity_.categoryGroupId),
 						categoryGroup.get(CategoryGroupEntity_.id)
 					))
-					.orderBy(builder.asc(category.get(CategoryEntity_.name)));
+					.orderBy(
+						builder.asc(categoryGroup.get(CategoryGroupEntity_.name)),
+						builder.asc(category.get(CategoryEntity_.name))
+					);
 			}
 		);
 
